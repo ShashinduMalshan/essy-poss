@@ -39,7 +39,8 @@ String localizeAuthError(
         : l10n.authErrorPinLockedGeneric,
     'userInactive' => l10n.authErrorUserInactive,
     'membershipNotFound' || 'unauthorized' => l10n.authErrorUnauthorized,
-    'duplicateUsername' => l10n.authErrorDuplicateUsername,
+    'duplicateUsername' => l10n.cashiersErrorDuplicateUsername,
+    'lastOwnerProtected' => l10n.cashiersErrorLastOwnerProtected,
     'sessionExpired' ||
     'sessionNotAuthenticated' =>
       l10n.authErrorSessionExpired,

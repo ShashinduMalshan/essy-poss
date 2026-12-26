@@ -18,6 +18,7 @@ import 'package:essy_pos_flutter/features/authentication/presentation/pin_lock_s
 import 'package:essy_pos_flutter/features/authentication/presentation/splash_screen.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_providers.dart';
+import 'package:essy_pos_flutter/features/cashiers/presentation/cashiers_management_screen.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/category_providers.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
 import 'package:essy_pos_flutter/features/checkout/presentation/checkout_providers.dart';
@@ -448,7 +449,7 @@ void main() {
         container.read(appRouterProvider).go(AppRoutes.moreCashiers);
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const Key('route_gate_more_cashiers')),
+          find.byKey(CashiersManagementScreen.screenKey),
           findsOneWidget,
         );
 
@@ -462,7 +463,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const Key('route_gate_more_cashiers')),
+          find.byKey(CashiersManagementScreen.screenKey),
           findsNothing,
         );
 

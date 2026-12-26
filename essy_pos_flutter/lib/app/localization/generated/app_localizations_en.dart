@@ -1070,4 +1070,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorGeneric => 'Could not complete authentication locally. Please try again.';
+
+  @override
+  String get moreManageCashiersTitle => 'Manage Cashiers';
+
+  @override
+  String get moreManageCashiersSubtitle => 'Add staff, edit roles, and reset PINs';
+
+  @override
+  String get moreShopSettingsTitle => 'Shop Settings';
+
+  @override
+  String get moreShopSettingsSubtitle => 'Shop name, phone, and auto-lock timeout';
+
+  @override
+  String get moreLockCounterCta => 'Lock Counter';
+
+  @override
+  String get cashiersTitle => 'Cashier Management';
+
+  @override
+  String get cashiersAddCta => 'Add Cashier';
+
+  @override
+  String get cashiersFilterActive => 'Active';
+
+  @override
+  String get cashiersFilterInactive => 'Inactive';
+
+  @override
+  String get cashiersFilterAll => 'All';
+
+  @override
+  String get cashiersStatusActive => 'ACTIVE';
+
+  @override
+  String get cashiersStatusInactive => 'INACTIVE';
+
+  @override
+  String get cashiersEmptyActive => 'No active staff accounts.';
+
+  @override
+  String get cashiersEmptyInactive => 'No inactive staff accounts.';
+
+  @override
+  String get cashiersCreateTitle => 'Add Cashier';
+
+  @override
+  String get cashiersEditTitle => 'Edit Cashier';
+
+  @override
+  String get cashiersResetPinTitle => 'Reset Cashier PIN';
+
+  @override
+  String get cashiersFieldFullName => 'Full Name';
+
+  @override
+  String get cashiersFieldUsername => 'Username or Mobile';
+
+  @override
+  String get cashiersFieldRole => 'Role';
+
+  @override
+  String get cashiersFieldPin => 'PIN (4 to 6 digits)';
+
+  @override
+  String get cashiersFieldConfirmPin => 'Confirm PIN';
+
+  @override
+  String get cashiersFieldNewPin => 'New PIN (4 to 6 digits)';
+
+  @override
+  String get cashiersActionEdit => 'Edit';
+
+  @override
+  String get cashiersActionResetPin => 'Reset PIN';
+
+  @override
+  String get cashiersActionDeactivate => 'Deactivate';
+
+  @override
+  String get cashiersActionActivate => 'Activate';
+
+  @override
+  String get cashiersDeactivateConfirmTitle => 'Deactivate Cashier?';
+
+  @override
+  String cashiersDeactivateConfirmMessage(String name) {
+    return '$name will no longer be able to sign in to this shop. Past sales records remain preserved.';
+  }
+
+  @override
+  String get cashiersSavedSuccess => 'Cashier account created.';
+
+  @override
+  String get cashiersUpdatedSuccess => 'Cashier details updated.';
+
+  @override
+  String get cashiersDeactivatedSuccess => 'Cashier deactivated for this shop.';
+
+  @override
+  String get cashiersActivatedSuccess => 'Cashier reactivated for this shop.';
+
+  @override
+  String get cashiersPinResetSuccess => 'Cashier PIN updated.';
+
+  @override
+  String get cashiersValidationUsernameRequired => 'Enter a username or mobile number.';
+
+  @override
+  String get cashiersErrorLastOwnerProtected => 'Cannot deactivate or demote the last active shop owner.';
+
+  @override
+  String get cashiersErrorDuplicateUsername => 'This username or mobile number is already in use.';
+
+  @override
+  String get shopSettingsTitle => 'Shop Settings';
+
+  @override
+  String get shopSettingsShopNameLabel => 'Shop Name';
+
+  @override
+  String get shopSettingsPhoneLabel => 'Shop Contact Number (Optional)';
+
+  @override
+  String get shopSettingsLockTimeoutLabel => 'Auto-Lock After Inactivity';
+
+  @override
+  String get shopSettingsTimeout1Min => '1 min';
+
+  @override
+  String get shopSettingsTimeout3Min => '3 min';
+
+  @override
+  String get shopSettingsTimeout5Min => '5 min';
+
+  @override
+  String get shopSettingsTimeout10Min => '10 min';
+
+  @override
+  String get shopSettingsTimeoutNever => 'Never';
+
+  @override
+  String get shopSettingsSaveCta => 'Save Settings';
+
+  @override
+  String get shopSettingsSavedSuccess => 'Shop settings saved locally.';
 }

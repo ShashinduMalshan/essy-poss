@@ -5,6 +5,7 @@ import 'package:essy_pos_flutter/features/authentication/presentation/owner_onbo
 import 'package:essy_pos_flutter/features/authentication/presentation/pin_lock_screen.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/splash_screen.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/sell_cart_workspace_screen.dart';
+import 'package:essy_pos_flutter/features/cashiers/presentation/cashiers_management_screen.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/categories_screen.dart';
 import 'package:essy_pos_flutter/features/checkout/presentation/receipt_detail_screen.dart';
 import 'package:essy_pos_flutter/features/inventory/presentation/inventory_overview_screen.dart';
@@ -17,6 +18,7 @@ import 'package:essy_pos_flutter/features/products/presentation/product_form_scr
 import 'package:essy_pos_flutter/features/products/presentation/products_screen.dart';
 import 'package:essy_pos_flutter/features/sales/presentation/sales_receipts_screen.dart';
 import 'package:essy_pos_flutter/features/settings/presentation/more_foundation_placeholder_screen.dart';
+import 'package:essy_pos_flutter/features/settings/presentation/shop_settings_screen.dart';
 import 'package:essy_pos_flutter/shared/widgets/adaptive_pos_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,21 +295,13 @@ GoRouter createEssyRouter({
                   GoRoute(
                     path: 'cashiers',
                     pageBuilder: (context, state) => const NoTransitionPage(
-                      child: _AuthRouteGatePlaceholder(
-                        screenKey: Key('route_gate_more_cashiers'),
-                        title: 'Cashier Management',
-                        subtitle: 'OWNER-only route gate active.',
-                      ),
+                      child: CashiersManagementScreen(),
                     ),
                   ),
                   GoRoute(
                     path: 'shop-settings',
                     pageBuilder: (context, state) => const NoTransitionPage(
-                      child: _AuthRouteGatePlaceholder(
-                        screenKey: Key('route_gate_more_shop_settings'),
-                        title: 'Shop Settings',
-                        subtitle: 'OWNER-only route gate active.',
-                      ),
+                      child: ShopSettingsScreen(),
                     ),
                   ),
                 ],
@@ -355,37 +349,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
-
-/// Minimal neutral placeholder for Step-1 auth & OWNER-only route gates.
-/// Replaced with full trilingual Material 3 screens in Phase 3B-3 Step 3/4.
-class _AuthRouteGatePlaceholder extends StatelessWidget {
-  const _AuthRouteGatePlaceholder({
-    required this.screenKey,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final Key screenKey;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: screenKey,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              Text(subtitle, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

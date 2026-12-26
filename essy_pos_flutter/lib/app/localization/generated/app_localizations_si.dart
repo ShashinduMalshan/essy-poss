@@ -1070,4 +1070,150 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get authErrorGeneric => 'පිවිසුම සම්පූර්ණ කිරීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get moreManageCashiersTitle => 'අයකැමි කළමනාකරණය';
+
+  @override
+  String get moreManageCashiersSubtitle => 'සේවකයන් එක් කරන්න, භූමිකා සහ PIN සකසන්න';
+
+  @override
+  String get moreShopSettingsTitle => 'වෙළඳසැල් සැකසුම්';
+
+  @override
+  String get moreShopSettingsSubtitle => 'වෙළඳසැලේ නම, දුරකථන අංකය සහ ස්වයං-අගුළු කාලය';
+
+  @override
+  String get moreLockCounterCta => 'කවුන්ටරය අගුළු දමන්න';
+
+  @override
+  String get cashiersTitle => 'අයකැමි කළමනාකරණය';
+
+  @override
+  String get cashiersAddCta => 'අයකැමි එක් කරන්න';
+
+  @override
+  String get cashiersFilterActive => 'සක්‍රිය';
+
+  @override
+  String get cashiersFilterInactive => 'අක්‍රිය';
+
+  @override
+  String get cashiersFilterAll => 'සියල්ල';
+
+  @override
+  String get cashiersStatusActive => 'සක්‍රිය';
+
+  @override
+  String get cashiersStatusInactive => 'අක්‍රිය';
+
+  @override
+  String get cashiersEmptyActive => 'සක්‍රිය අයකැමි ගිණුම් නොමැත.';
+
+  @override
+  String get cashiersEmptyInactive => 'අක්‍රිය අයකැමි ගිණුම් නොමැත.';
+
+  @override
+  String get cashiersCreateTitle => 'නව අයකැමි';
+
+  @override
+  String get cashiersEditTitle => 'අයකැමි සංස්කරණය';
+
+  @override
+  String get cashiersResetPinTitle => 'PIN අංකය වෙනස් කරන්න';
+
+  @override
+  String get cashiersFieldFullName => 'සම්පූර්ණ නම';
+
+  @override
+  String get cashiersFieldUsername => 'පරිශීලක නම හෝ දුරකථන අංකය';
+
+  @override
+  String get cashiersFieldRole => 'භූමිකාව';
+
+  @override
+  String get cashiersFieldPin => 'PIN අංකය (ඉලක්කම් 4 - 6)';
+
+  @override
+  String get cashiersFieldConfirmPin => 'PIN අංකය තහවුරු කරන්න';
+
+  @override
+  String get cashiersFieldNewPin => 'නව PIN අංකය (ඉලක්කම් 4 - 6)';
+
+  @override
+  String get cashiersActionEdit => 'සංස්කරණය';
+
+  @override
+  String get cashiersActionResetPin => 'PIN වෙනස් කරන්න';
+
+  @override
+  String get cashiersActionDeactivate => 'අක්‍රිය කරන්න';
+
+  @override
+  String get cashiersActionActivate => 'සක්‍රිය කරන්න';
+
+  @override
+  String get cashiersDeactivateConfirmTitle => 'අයකැමි අක්‍රිය කරන්නද?';
+
+  @override
+  String cashiersDeactivateConfirmMessage(String name) {
+    return '$name හට මෙම වෙළඳසැලට පිවිසිය නොහැකි වේ. පෙර විකුණුම් වාර්තා සුරැකී පවතී.';
+  }
+
+  @override
+  String get cashiersSavedSuccess => 'අයකැමි ගිණුම සාදන ලදී.';
+
+  @override
+  String get cashiersUpdatedSuccess => 'අයකැමි තොරතුරු යාවත්කාලීන විය.';
+
+  @override
+  String get cashiersDeactivatedSuccess => 'අයකැමි මෙම වෙළඳසැල සඳහා අක්‍රිය විය.';
+
+  @override
+  String get cashiersActivatedSuccess => 'අයකැමි නැවත සක්‍රිය විය.';
+
+  @override
+  String get cashiersPinResetSuccess => 'අයකැමි PIN අංකය යාවත්කාලීන විය.';
+
+  @override
+  String get cashiersValidationUsernameRequired => 'පරිශීලක නම හෝ දුරකථන අංකය ඇතුළත් කරන්න.';
+
+  @override
+  String get cashiersErrorLastOwnerProtected => 'අවසන් සක්‍රිය හිමිකරු අක්‍රිය කිරීමට හෝ පහත හෙළීමට නොහැක.';
+
+  @override
+  String get cashiersErrorDuplicateUsername => 'මෙම පරිශීලක නම දැනටමත් භාවිතයේ ඇත.';
+
+  @override
+  String get shopSettingsTitle => 'වෙළඳසැල් සැකසුම්';
+
+  @override
+  String get shopSettingsShopNameLabel => 'වෙළඳසැලේ නම';
+
+  @override
+  String get shopSettingsPhoneLabel => 'දුරකථන අංකය (විකල්ප)';
+
+  @override
+  String get shopSettingsLockTimeoutLabel => 'ස්වයං-අගුළු කාලය';
+
+  @override
+  String get shopSettingsTimeout1Min => 'මිනි. 1';
+
+  @override
+  String get shopSettingsTimeout3Min => 'මිනි. 3';
+
+  @override
+  String get shopSettingsTimeout5Min => 'මිනි. 5';
+
+  @override
+  String get shopSettingsTimeout10Min => 'මිනි. 10';
+
+  @override
+  String get shopSettingsTimeoutNever => 'නැත';
+
+  @override
+  String get shopSettingsSaveCta => 'සැකසුම් සුරකින්න';
+
+  @override
+  String get shopSettingsSavedSuccess => 'වෙළඳසැල් සැකසුම් සුරැකිණි.';
 }

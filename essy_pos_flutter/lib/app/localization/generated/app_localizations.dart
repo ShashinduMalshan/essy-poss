@@ -2046,6 +2046,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not complete authentication locally. Please try again.'**
   String get authErrorGeneric;
+
+  /// No description provided for @moreManageCashiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Cashiers'**
+  String get moreManageCashiersTitle;
+
+  /// No description provided for @moreManageCashiersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff, edit roles, and reset PINs'**
+  String get moreManageCashiersSubtitle;
+
+  /// No description provided for @moreShopSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Settings'**
+  String get moreShopSettingsTitle;
+
+  /// No description provided for @moreShopSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name, phone, and auto-lock timeout'**
+  String get moreShopSettingsSubtitle;
+
+  /// No description provided for @moreLockCounterCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Counter'**
+  String get moreLockCounterCta;
+
+  /// No description provided for @cashiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier Management'**
+  String get cashiersTitle;
+
+  /// No description provided for @cashiersAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cashier'**
+  String get cashiersAddCta;
+
+  /// No description provided for @cashiersFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cashiersFilterActive;
+
+  /// No description provided for @cashiersFilterInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get cashiersFilterInactive;
+
+  /// No description provided for @cashiersFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cashiersFilterAll;
+
+  /// No description provided for @cashiersStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get cashiersStatusActive;
+
+  /// No description provided for @cashiersStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'INACTIVE'**
+  String get cashiersStatusInactive;
+
+  /// No description provided for @cashiersEmptyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active staff accounts.'**
+  String get cashiersEmptyActive;
+
+  /// No description provided for @cashiersEmptyInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'No inactive staff accounts.'**
+  String get cashiersEmptyInactive;
+
+  /// No description provided for @cashiersCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cashier'**
+  String get cashiersCreateTitle;
+
+  /// No description provided for @cashiersEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Cashier'**
+  String get cashiersEditTitle;
+
+  /// No description provided for @cashiersResetPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Cashier PIN'**
+  String get cashiersResetPinTitle;
+
+  /// No description provided for @cashiersFieldFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get cashiersFieldFullName;
+
+  /// No description provided for @cashiersFieldUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or Mobile'**
+  String get cashiersFieldUsername;
+
+  /// No description provided for @cashiersFieldRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get cashiersFieldRole;
+
+  /// No description provided for @cashiersFieldPin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN (4 to 6 digits)'**
+  String get cashiersFieldPin;
+
+  /// No description provided for @cashiersFieldConfirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get cashiersFieldConfirmPin;
+
+  /// No description provided for @cashiersFieldNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN (4 to 6 digits)'**
+  String get cashiersFieldNewPin;
+
+  /// No description provided for @cashiersActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cashiersActionEdit;
+
+  /// No description provided for @cashiersActionResetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset PIN'**
+  String get cashiersActionResetPin;
+
+  /// No description provided for @cashiersActionDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get cashiersActionDeactivate;
+
+  /// No description provided for @cashiersActionActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get cashiersActionActivate;
+
+  /// No description provided for @cashiersDeactivateConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate Cashier?'**
+  String get cashiersDeactivateConfirmTitle;
+
+  /// No description provided for @cashiersDeactivateConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer be able to sign in to this shop. Past sales records remain preserved.'**
+  String cashiersDeactivateConfirmMessage(String name);
+
+  /// No description provided for @cashiersSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier account created.'**
+  String get cashiersSavedSuccess;
+
+  /// No description provided for @cashiersUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier details updated.'**
+  String get cashiersUpdatedSuccess;
+
+  /// No description provided for @cashiersDeactivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier deactivated for this shop.'**
+  String get cashiersDeactivatedSuccess;
+
+  /// No description provided for @cashiersActivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier reactivated for this shop.'**
+  String get cashiersActivatedSuccess;
+
+  /// No description provided for @cashiersPinResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier PIN updated.'**
+  String get cashiersPinResetSuccess;
+
+  /// No description provided for @cashiersValidationUsernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a username or mobile number.'**
+  String get cashiersValidationUsernameRequired;
+
+  /// No description provided for @cashiersErrorLastOwnerProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot deactivate or demote the last active shop owner.'**
+  String get cashiersErrorLastOwnerProtected;
+
+  /// No description provided for @cashiersErrorDuplicateUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'This username or mobile number is already in use.'**
+  String get cashiersErrorDuplicateUsername;
+
+  /// No description provided for @shopSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Settings'**
+  String get shopSettingsTitle;
+
+  /// No description provided for @shopSettingsShopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Name'**
+  String get shopSettingsShopNameLabel;
+
+  /// No description provided for @shopSettingsPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Contact Number (Optional)'**
+  String get shopSettingsPhoneLabel;
+
+  /// No description provided for @shopSettingsLockTimeoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Lock After Inactivity'**
+  String get shopSettingsLockTimeoutLabel;
+
+  /// No description provided for @shopSettingsTimeout1Min.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get shopSettingsTimeout1Min;
+
+  /// No description provided for @shopSettingsTimeout3Min.
+  ///
+  /// In en, this message translates to:
+  /// **'3 min'**
+  String get shopSettingsTimeout3Min;
+
+  /// No description provided for @shopSettingsTimeout5Min.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min'**
+  String get shopSettingsTimeout5Min;
+
+  /// No description provided for @shopSettingsTimeout10Min.
+  ///
+  /// In en, this message translates to:
+  /// **'10 min'**
+  String get shopSettingsTimeout10Min;
+
+  /// No description provided for @shopSettingsTimeoutNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get shopSettingsTimeoutNever;
+
+  /// No description provided for @shopSettingsSaveCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Settings'**
+  String get shopSettingsSaveCta;
+
+  /// No description provided for @shopSettingsSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop settings saved locally.'**
+  String get shopSettingsSavedSuccess;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,10 +1,14 @@
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
 import 'package:essy_pos_flutter/app/localization/locale_controller.dart';
+import 'package:essy_pos_flutter/app/router/app_router.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/app/theme/theme_mode_controller.dart';
+import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/shared/widgets/phase1_placeholder_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Phase 1 More/Settings screen providing live trilingual (`en`, `si`, `ta`)
 /// language switching and Material 3 Light/Dark/System appearance controls,
@@ -19,6 +23,10 @@ class MoreFoundationPlaceholderScreen extends ConsumerWidget {
     final spacing = context.essySpacing;
     final activeLocale = ref.watch(localeControllerProvider);
     final activeThemeMode = ref.watch(themeModeControllerProvider);
+    final canManageCashiers =
+        ref.watch(hasPermissionProvider(PosPermission.manageCashiers));
+    final canManageShopSettings =
+        ref.watch(hasPermissionProvider(PosPermission.manageShopSettings));
 
     return Phase1PlaceholderView(
       sectionKey: 'more',
@@ -30,6 +38,49 @@ class MoreFoundationPlaceholderScreen extends ConsumerWidget {
       extraContent: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (canManageCashiers || canManageShopSettings) ...[
+            Card(
+              child: Column(
+                children: [
+                  if (canManageCashiers)
+                    ListTile(
+                      key: const Key('more_manage_cashiers_tile'),
+                      minTileHeight: 56,
+                      leading: const Icon(Icons.group_outlined),
+                      title: Text(l10n.moreManageCashiersTitle),
+                      subtitle: Text(l10n.moreManageCashiersSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.go(AppRoutes.moreCashiers),
+                    ),
+                  if (canManageCashiers && canManageShopSettings)
+                    const Divider(height: 1),
+                  if (canManageShopSettings)
+                    ListTile(
+                      key: const Key('more_shop_settings_tile'),
+                      minTileHeight: 56,
+                      leading: const Icon(Icons.store_outlined),
+                      title: Text(l10n.moreShopSettingsTitle),
+                      subtitle: Text(l10n.moreShopSettingsSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.go(AppRoutes.moreShopSettings),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(height: spacing.md),
+          ],
+          SizedBox(
+            height: 48,
+            child: OutlinedButton.icon(
+              key: const Key('more_lock_counter_button'),
+              onPressed: () => ref
+                  .read(authSessionControllerProvider.notifier)
+                  .lockSession(),
+              icon: const Icon(Icons.lock_outline_rounded, size: 18),
+              label: Text(l10n.moreLockCounterCta),
+            ),
+          ),
+          SizedBox(height: spacing.md),
           Card(
             child: Padding(
               padding: EdgeInsets.all(spacing.lg),

@@ -1070,4 +1070,150 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get authErrorGeneric => 'உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get moreManageCashiersTitle => 'காசாளர் மேலாண்மை';
+
+  @override
+  String get moreManageCashiersSubtitle => 'பணியாளர்களை சேர்க்க, திருத்த மற்றும் PIN மாற்ற';
+
+  @override
+  String get moreShopSettingsTitle => 'கடை அமைப்புகள்';
+
+  @override
+  String get moreShopSettingsSubtitle => 'கடை பெயர், தொலைபேசி மற்றும் தானியங்கி பூட்டு';
+
+  @override
+  String get moreLockCounterCta => 'கவுண்டரை பூட்டு';
+
+  @override
+  String get cashiersTitle => 'காசாளர் மேலாண்மை';
+
+  @override
+  String get cashiersAddCta => 'காசாளரை சேர்';
+
+  @override
+  String get cashiersFilterActive => 'செயலில்';
+
+  @override
+  String get cashiersFilterInactive => 'செயலற்றவை';
+
+  @override
+  String get cashiersFilterAll => 'அனைத்தும்';
+
+  @override
+  String get cashiersStatusActive => 'செயலில்';
+
+  @override
+  String get cashiersStatusInactive => 'செயலற்றது';
+
+  @override
+  String get cashiersEmptyActive => 'செயலில் உள்ள கணக்குகள் இல்லை.';
+
+  @override
+  String get cashiersEmptyInactive => 'செயலற்ற கணக்குகள் இல்லை.';
+
+  @override
+  String get cashiersCreateTitle => 'புதிய காசாளர்';
+
+  @override
+  String get cashiersEditTitle => 'காசாளர் திருத்தம்';
+
+  @override
+  String get cashiersResetPinTitle => 'PIN மாற்றவும்';
+
+  @override
+  String get cashiersFieldFullName => 'முழுப் பெயர்';
+
+  @override
+  String get cashiersFieldUsername => 'பயனர்பெயர் அல்லது மொபைல்';
+
+  @override
+  String get cashiersFieldRole => 'பதவி';
+
+  @override
+  String get cashiersFieldPin => 'PIN (4 - 6 இலக்கங்கள்)';
+
+  @override
+  String get cashiersFieldConfirmPin => 'PIN உறுதிப்படுத்தவும்';
+
+  @override
+  String get cashiersFieldNewPin => 'புதிய PIN (4 - 6 இலக்கங்கள்)';
+
+  @override
+  String get cashiersActionEdit => 'திருத்து';
+
+  @override
+  String get cashiersActionResetPin => 'PIN மாற்று';
+
+  @override
+  String get cashiersActionDeactivate => 'செயலிழக்கச் செய்';
+
+  @override
+  String get cashiersActionActivate => 'செயல்படுத்து';
+
+  @override
+  String get cashiersDeactivateConfirmTitle => 'காசாளரை செயலிழக்கச் செய்யவா?';
+
+  @override
+  String cashiersDeactivateConfirmMessage(String name) {
+    return '$name இந்த கடையில் உள்நுழைய முடியாது. கடந்த விற்பனை பதிவுகள் பாதுகாப்பாக இருக்கும்.';
+  }
+
+  @override
+  String get cashiersSavedSuccess => 'காசாளர் கணக்கு உருவாக்கப்பட்டது.';
+
+  @override
+  String get cashiersUpdatedSuccess => 'காசாளர் விவரங்கள் புதுப்பிக்கப்பட்டன.';
+
+  @override
+  String get cashiersDeactivatedSuccess => 'காசாளர் செயலிழக்கச் செய்யப்பட்டார்.';
+
+  @override
+  String get cashiersActivatedSuccess => 'காசாளர் மீண்டும் செயல்படுத்தப்பட்டார்.';
+
+  @override
+  String get cashiersPinResetSuccess => 'காசாளர் PIN புதுப்பிக்கப்பட்டது.';
+
+  @override
+  String get cashiersValidationUsernameRequired => 'பயனர்பெயர் அல்லது மொபைல் எண்ணை உள்ளிடவும்.';
+
+  @override
+  String get cashiersErrorLastOwnerProtected => 'கடைசி செயலில் உள்ள உரிமையாளரை செயலிழக்கச் செய்ய முடியாது.';
+
+  @override
+  String get cashiersErrorDuplicateUsername => 'இந்த பயனர்பெயர் ஏற்கனவே பயன்பாட்டில் உள்ளது.';
+
+  @override
+  String get shopSettingsTitle => 'கடை அமைப்புகள்';
+
+  @override
+  String get shopSettingsShopNameLabel => 'கடையின் பெயர்';
+
+  @override
+  String get shopSettingsPhoneLabel => 'தொடர்பு எண் (விருப்பம்)';
+
+  @override
+  String get shopSettingsLockTimeoutLabel => 'தானியங்கி பூட்டு நேரம்';
+
+  @override
+  String get shopSettingsTimeout1Min => '1 நிமிடம்';
+
+  @override
+  String get shopSettingsTimeout3Min => '3 நிமிடம்';
+
+  @override
+  String get shopSettingsTimeout5Min => '5 நிமிடம்';
+
+  @override
+  String get shopSettingsTimeout10Min => '10 நிமிடம்';
+
+  @override
+  String get shopSettingsTimeoutNever => 'இல்லை';
+
+  @override
+  String get shopSettingsSaveCta => 'அமைப்புகளை சேமி';
+
+  @override
+  String get shopSettingsSavedSuccess => 'கடை அமைப்புகள் சேமிக்கப்பட்டன.';
 }
