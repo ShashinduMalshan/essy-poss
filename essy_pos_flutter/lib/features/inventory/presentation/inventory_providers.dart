@@ -1,6 +1,7 @@
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/inventory/data/drift_inventory_repository.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_models.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_repository.dart';
@@ -28,18 +29,19 @@ final adjustStockUseCaseProvider = Provider<AdjustStockUseCase>((ref) {
 
 final authenticatedInventoryContextProvider =
     Provider<InventoryOperationContext?>((ref) {
-  final snapshot = ref.watch(shopFoundationBootstrapProvider).valueOrNull;
-  if (snapshot == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return null;
   }
   return InventoryOperationContext(
-    shopId: snapshot.shopId,
-    deviceId: snapshot.deviceId,
-    userId: snapshot.activeUserId,
+    shopId: session.shopId,
+    deviceId: session.deviceId,
+    userId: session.userId,
   );
 });
 
-final inventoryOverviewProvider = StreamProvider<InventoryOverviewSummary>((ref) {
+final inventoryOverviewProvider =
+    StreamProvider<InventoryOverviewSummary>((ref) {
   final ctx = ref.watch(authenticatedInventoryContextProvider);
   if (ctx == null) {
     return const Stream<InventoryOverviewSummary>.empty();
@@ -96,8 +98,9 @@ final activeInventoryProductsProvider =
       );
 });
 
-final stockMovementHistoryProvider = StreamProvider.family<
-    List<StockMovementModel>, StockMovementFilter>((ref, filter) {
+final stockMovementHistoryProvider =
+    StreamProvider.family<List<StockMovementModel>, StockMovementFilter>(
+        (ref, filter) {
   final ctx = ref.watch(authenticatedInventoryContextProvider);
   if (ctx == null) {
     return const Stream<List<StockMovementModel>>.empty();

@@ -8,6 +8,7 @@ import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/data/drift_cart_repository.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/checkout/data/drift_checkout_repository.dart';
@@ -451,6 +452,9 @@ void main() {
       );
       addTearDown(container.dispose);
       await container.read(shopFoundationBootstrapProvider.future);
+      await container
+          .read(authSessionControllerProvider.notifier)
+          .initializeSession();
       await cartRepo.addProduct(scope: cartScope, productId: biscuit.id);
 
       final controller = container.read(checkoutControllerProvider.notifier);
@@ -693,6 +697,9 @@ void main() {
       );
       try {
         await container2.read(shopFoundationBootstrapProvider.future);
+        await container2
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         final receipts = await container2.read(recentReceiptsProvider.future);
         expect(receipts.length, 1);
         expect(receipts.single.saleId, committed.saleId);

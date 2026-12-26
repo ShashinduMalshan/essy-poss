@@ -507,20 +507,18 @@ class DriftProductRepository implements ProductRepository {
     required String shopId,
     required String productId,
   }) {
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_selectWithCategorySql
           WHERE p.shop_id = ?1 AND p.id = ?2
           LIMIT 1
           ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withString(productId),
-          ],
-          readsFrom: {_db.products, _db.categories},
-        )
-        .map(_mapRow);
+      variables: [
+        Variable.withString(shopId),
+        Variable.withString(productId),
+      ],
+      readsFrom: {_db.products, _db.categories},
+    ).map(_mapRow);
   }
 
   @override
@@ -542,7 +540,8 @@ class DriftProductRepository implements ProductRepository {
   }
 
   @override
-  Future<PosResult<ProductModel>> createProduct(CreateProductInput input) async {
+  Future<PosResult<ProductModel>> createProduct(
+      CreateProductInput input) async {
     final validationError = ProductValidator.validateCreate(input);
     if (validationError != null) {
       return PosError(
@@ -567,7 +566,7 @@ class DriftProductRepository implements ProductRepository {
             userId: input.userId,
           ),
           permission: PosPermission.manageProducts,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<ProductModel>(auth.message, code: auth.code);
@@ -705,7 +704,8 @@ class DriftProductRepository implements ProductRepository {
   }
 
   @override
-  Future<PosResult<ProductModel>> updateProduct(UpdateProductInput input) async {
+  Future<PosResult<ProductModel>> updateProduct(
+      UpdateProductInput input) async {
     final validationError = ProductValidator.validateUpdate(input);
     if (validationError != null) {
       return PosError(
@@ -729,7 +729,7 @@ class DriftProductRepository implements ProductRepository {
             userId: input.userId,
           ),
           permission: PosPermission.manageProducts,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<ProductModel>(auth.message, code: auth.code);
@@ -883,7 +883,7 @@ class DriftProductRepository implements ProductRepository {
             userId: userId,
           ),
           permission: PosPermission.manageProducts,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<ProductModel>(auth.message, code: auth.code);

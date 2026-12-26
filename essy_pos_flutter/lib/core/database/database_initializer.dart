@@ -15,6 +15,7 @@ class DatabaseInitializer {
     required EssyPosDatabase database,
     required TimeProvider timeProvider,
     Uuid? uuid,
+    this.seedAuthenticatedSession = true,
   })  : _database = database,
         _timeProvider = timeProvider,
         _uuid = uuid ?? const Uuid();
@@ -22,6 +23,10 @@ class DatabaseInitializer {
   final EssyPosDatabase _database;
   final TimeProvider _timeProvider;
   final Uuid _uuid;
+
+  /// When `true` (default for starter shop / test fixtures), seeds an initial
+  /// `AUTHENTICATED` `auth_sessions` row for the starter owner on `C1`.
+  final bool seedAuthenticatedSession;
 
   String? _cachedShopId;
   Future<String>? _inFlightInitialization;
@@ -75,21 +80,36 @@ class DatabaseInitializer {
     final catHouseholdId = _uuid.v4();
 
     final starterCatalog = <_SeedProduct>[
-      _SeedProduct('Nadu Rice (Loose)', '8901001000011', catRiceId, 22000, 19500, 50000, 10000, UnitType.KG, 25),
-      _SeedProduct('Samba Rice 5kg Pack', '4792001001054', catRiceId, 125000, 114000, 15000, 4000, UnitType.PACK, 14),
-      _SeedProduct('Red Dhal (Mysore Parippu)', '8901001000028', catRiceId, 31000, 27500, 35000, 8000, UnitType.KG, 30),
-      _SeedProduct('White Sugar (Loose)', '8901001000035', catCookingId, 26000, 23500, 40000, 10000, UnitType.KG, 28),
-      _SeedProduct('Anchor Full Cream Milk 400g', '4791045001123', catDairyId, 105000, 98000, 24000, 6000, UnitType.PACK, 22),
-      _SeedProduct('Farm Fresh Egg (White)', '8901001000042', catDairyId, 4800, 4200, 120000, 30000, UnitType.PCS, 35),
-      _SeedProduct('Roast Paan / Bread 450g', '8901001000059', catDairyId, 15000, 12500, 18000, 5000, UnitType.PCS, 26),
-      _SeedProduct('Ceylon Tea Dust 200g', '4792022003013', catTeaId, 46000, 41000, 20000, 5000, UnitType.PACK, 18),
-      _SeedProduct('Milo Packet 180ml', '4791028004189', catTeaId, 13000, 11200, 36000, 10000, UnitType.PCS, 20),
-      _SeedProduct('Munchee Cream Cracker 190g', '4791016001190', catBiscuitsId, 17000, 14800, 30000, 8000, UnitType.PACK, 24),
-      _SeedProduct('Munchee Lemon Puff 200g', '4791016002203', catBiscuitsId, 20000, 17500, 22000, 5000, UnitType.PACK, 16),
-      _SeedProduct('Coconut Oil 1L Bottle', '4792055001109', catCookingId, 72000, 65000, 14000, 4000, UnitType.L, 15),
-      _SeedProduct('Chilli Powder 100g', '4792033001107', catCookingId, 19000, 15500, 25000, 6000, UnitType.PACK, 17),
-      _SeedProduct('Sunlight Soap Bar 110g', '4791009001114', catHouseholdId, 14500, 12800, 40000, 10000, UnitType.PCS, 19),
-      _SeedProduct('Signal Toothpaste 120g', '4791009002128', catHouseholdId, 26000, 22800, 8000, 10000, UnitType.PCS, 10),
+      _SeedProduct('Nadu Rice (Loose)', '8901001000011', catRiceId, 22000,
+          19500, 50000, 10000, UnitType.KG, 25),
+      _SeedProduct('Samba Rice 5kg Pack', '4792001001054', catRiceId, 125000,
+          114000, 15000, 4000, UnitType.PACK, 14),
+      _SeedProduct('Red Dhal (Mysore Parippu)', '8901001000028', catRiceId,
+          31000, 27500, 35000, 8000, UnitType.KG, 30),
+      _SeedProduct('White Sugar (Loose)', '8901001000035', catCookingId, 26000,
+          23500, 40000, 10000, UnitType.KG, 28),
+      _SeedProduct('Anchor Full Cream Milk 400g', '4791045001123', catDairyId,
+          105000, 98000, 24000, 6000, UnitType.PACK, 22),
+      _SeedProduct('Farm Fresh Egg (White)', '8901001000042', catDairyId, 4800,
+          4200, 120000, 30000, UnitType.PCS, 35),
+      _SeedProduct('Roast Paan / Bread 450g', '8901001000059', catDairyId,
+          15000, 12500, 18000, 5000, UnitType.PCS, 26),
+      _SeedProduct('Ceylon Tea Dust 200g', '4792022003013', catTeaId, 46000,
+          41000, 20000, 5000, UnitType.PACK, 18),
+      _SeedProduct('Milo Packet 180ml', '4791028004189', catTeaId, 13000, 11200,
+          36000, 10000, UnitType.PCS, 20),
+      _SeedProduct('Munchee Cream Cracker 190g', '4791016001190', catBiscuitsId,
+          17000, 14800, 30000, 8000, UnitType.PACK, 24),
+      _SeedProduct('Munchee Lemon Puff 200g', '4791016002203', catBiscuitsId,
+          20000, 17500, 22000, 5000, UnitType.PACK, 16),
+      _SeedProduct('Coconut Oil 1L Bottle', '4792055001109', catCookingId,
+          72000, 65000, 14000, 4000, UnitType.L, 15),
+      _SeedProduct('Chilli Powder 100g', '4792033001107', catCookingId, 19000,
+          15500, 25000, 6000, UnitType.PACK, 17),
+      _SeedProduct('Sunlight Soap Bar 110g', '4791009001114', catHouseholdId,
+          14500, 12800, 40000, 10000, UnitType.PCS, 19),
+      _SeedProduct('Signal Toothpaste 120g', '4791009002128', catHouseholdId,
+          26000, 22800, 8000, 10000, UnitType.PCS, 10),
     ];
 
     await _database.transaction(() async {
@@ -170,6 +190,21 @@ class DatabaseInitializer {
               createdAtEpochMs: now,
             ),
           );
+
+      if (seedAuthenticatedSession) {
+        await _database.into(_database.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: deviceId,
+                shopId: shopId,
+                userId: ownerId,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: now,
+                authenticatedAtEpochMs: now,
+                updatedAtEpochMs: now,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+      }
 
       final categoryEntries = <CategoriesCompanion>[
         CategoriesCompanion.insert(

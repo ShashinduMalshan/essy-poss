@@ -58,7 +58,8 @@ class _CashCheckoutDialogState extends ConsumerState<CashCheckoutDialog> {
     super.dispose();
   }
 
-  int? get _parsedCashCents => LkrMoney.parseToCentsOrNull(_cashController.text);
+  int? get _parsedCashCents =>
+      LkrMoney.parseToCentsOrNull(_cashController.text);
 
   void _setCashCents(int cents) {
     setState(() {

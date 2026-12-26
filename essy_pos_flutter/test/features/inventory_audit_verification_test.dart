@@ -6,6 +6,7 @@ import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/inventory/data/drift_inventory_repository.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_models.dart';
 import 'package:essy_pos_flutter/features/inventory/presentation/inventory_providers.dart';
@@ -35,6 +36,9 @@ void main() {
 
         final snap =
             await container.read(shopFoundationBootstrapProvider.future);
+        await container
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession(shopId: snap.shopId, deviceId: snap.deviceId);
         final prodRepo = DriftProductRepository(
           database: db,
           timeProvider: clock,

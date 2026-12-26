@@ -1,9 +1,9 @@
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
-import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/categories/domain/category_model.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/category_providers.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_model.dart';
@@ -74,7 +74,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   int? _parseNonNegativeQuantityMilli(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.isEmpty || trimmed == '0' || trimmed == '0.0' || trimmed == '0.00') {
+    if (trimmed.isEmpty ||
+        trimmed == '0' ||
+        trimmed == '0.0' ||
+        trimmed == '0.00') {
       return 0;
     }
     return LkrMoney.parseQuantityToMilliOrNull(trimmed);
@@ -82,8 +85,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
@@ -133,9 +136,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       if (widget.isEditing) {
         result = await repo.updateProduct(
           UpdateProductInput(
-            shopId: bootstrap.shopId,
-            deviceId: bootstrap.deviceId,
-            userId: bootstrap.activeUserId,
+            shopId: session.shopId,
+            deviceId: session.deviceId,
+            userId: session.userId,
             productId: widget.productId!,
             name: _nameController.text,
             sku: _skuController.text,
@@ -150,9 +153,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       } else {
         result = await repo.createProduct(
           CreateProductInput(
-            shopId: bootstrap.shopId,
-            deviceId: bootstrap.deviceId,
-            userId: bootstrap.activeUserId,
+            shopId: session.shopId,
+            deviceId: session.deviceId,
+            userId: session.userId,
             name: _nameController.text,
             sku: _skuController.text,
             barcode: _barcodeController.text,
@@ -199,8 +202,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final spacing = context.essySpacing;
-    final categories =
-        ref.watch(allShopCategoriesProvider).valueOrNull ?? const <CategoryModel>[];
+    final categories = ref.watch(allShopCategoriesProvider).valueOrNull ??
+        const <CategoryModel>[];
 
     if (widget.isEditing) {
       final existingAsync = ref.watch(productDetailProvider(widget.productId!));
@@ -226,10 +229,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final selectableCategories = categories
         .where((c) => c.isActive || c.id == _selectedCategoryId)
         .toList(growable: false);
-    final effectiveCategoryId = selectableCategories
-            .any((c) => c.id == _selectedCategoryId)
-        ? _selectedCategoryId
-        : null;
+    final effectiveCategoryId =
+        selectableCategories.any((c) => c.id == _selectedCategoryId)
+            ? _selectedCategoryId
+            : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -266,7 +269,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   key: const Key('product_form_name'),
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: l10n.productsFieldName),
+                  decoration:
+                      InputDecoration(labelText: l10n.productsFieldName),
                 ),
                 SizedBox(height: spacing.md),
                 DropdownButtonFormField<String?>(

@@ -411,6 +411,17 @@ void main() {
               createdAtEpochMs: now,
             ),
           );
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: deviceBId,
+              shopId: shopBId,
+              userId: shopCtx.activeUserId,
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: now,
+              authenticatedAtEpochMs: now,
+              updatedAtEpochMs: now,
+            ),
+          );
 
       // Shop B can reuse exact same category name, barcode, and SKU as Shop A
       final shopBCat = (await categoryRepo.createCategory(

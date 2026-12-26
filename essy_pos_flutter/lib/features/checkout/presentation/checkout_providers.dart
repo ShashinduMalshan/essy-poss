@@ -1,5 +1,6 @@
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/checkout/data/drift_checkout_repository.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_repository.dart';
@@ -14,21 +15,23 @@ final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
   );
 });
 
-final completeCashSaleUseCaseProvider = Provider<CompleteCashSaleUseCase>((ref) {
+final completeCashSaleUseCaseProvider =
+    Provider<CompleteCashSaleUseCase>((ref) {
   return CompleteCashSaleUseCase(ref.watch(checkoutRepositoryProvider));
 });
 
-/// Authenticated checkout session context derived strictly from app state.
+/// Authenticated checkout session context derived strictly from
+/// [authenticatedSessionContextProvider] (never from UI arguments).
 final authenticatedCheckoutContextProvider =
     Provider<AuthenticatedCheckoutContext?>((ref) {
-  final snapshot = ref.watch(shopFoundationBootstrapProvider).valueOrNull;
-  if (snapshot == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return null;
   }
   return AuthenticatedCheckoutContext(
-    shopId: snapshot.shopId,
-    deviceId: snapshot.deviceId,
-    cashierId: snapshot.activeUserId,
+    shopId: session.shopId,
+    deviceId: session.deviceId,
+    cashierId: session.userId,
   );
 });
 
@@ -82,9 +85,8 @@ class CheckoutControllerState {
     bool clearReceipt = false,
   }) {
     return CheckoutControllerState(
-      clientTransactionId: clearToken
-          ? null
-          : (clientTransactionId ?? this.clientTransactionId),
+      clientTransactionId:
+          clearToken ? null : (clientTransactionId ?? this.clientTransactionId),
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       lastReceipt: clearReceipt ? null : (lastReceipt ?? this.lastReceipt),

@@ -6,6 +6,7 @@ import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/data/drift_cart_repository.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_providers.dart';
@@ -458,6 +459,12 @@ void main() {
       );
       final snapshot1 =
           await container1.read(shopFoundationBootstrapProvider.future);
+      await container1
+          .read(authSessionControllerProvider.notifier)
+          .initializeSession(
+            shopId: snapshot1.shopId,
+            deviceId: snapshot1.deviceId,
+          );
       final prodRepo1 = DriftProductRepository(database: db1, timeProvider: clock);
       final biscuit = (await prodRepo1.findByExactBarcode(
         shopId: snapshot1.shopId,
@@ -490,6 +497,9 @@ void main() {
       );
       try {
         await container2.read(shopFoundationBootstrapProvider.future);
+        await container2
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         final restoredCart = await container2.read(activeCartProvider.future);
         expect(restoredCart.itemCount, 2);
         expect(restoredCart.totalQuantityMilli, 3500);

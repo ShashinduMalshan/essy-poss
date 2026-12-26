@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/data/drift_auth_repository.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_models.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_repository.dart';
@@ -240,8 +241,7 @@ class DriftInventoryRepository implements InventoryRepository {
           final updatedProduct = await (_db.select(_db.products)
                 ..where(
                   (t) =>
-                      t.id.equals(product.id) &
-                      t.shopId.equals(context.shopId),
+                      t.id.equals(product.id) & t.shopId.equals(context.shopId),
                 )
                 ..limit(1))
               .getSingle();
@@ -324,68 +324,23 @@ class DriftInventoryRepository implements InventoryRepository {
   Future<PosError<StockAdjustmentResult>?> _validateContextInTx(
     InventoryOperationContext context,
   ) async {
-    final shop = await (_db.select(_db.shops)
-          ..where((t) => t.id.equals(context.shopId))
-          ..limit(1))
-        .getSingleOrNull();
-    if (shop == null) {
-      return const PosError<StockAdjustmentResult>(
-        'Active shop record not found.',
-        code: 'shopNotFound',
-      );
-    }
-
-    final device = await (_db.select(_db.devices)
-          ..where(
-            (t) =>
-                t.id.equals(context.deviceId) &
-                t.shopId.equals(context.shopId),
-          )
-          ..limit(1))
-        .getSingleOrNull();
-    if (device == null) {
-      return const PosError<StockAdjustmentResult>(
-        'Device is not registered for this shop.',
-        code: 'deviceNotFound',
-      );
-    }
-
-    if (context.userId.trim().isEmpty) {
-      return const PosError<StockAdjustmentResult>(
-        'Authenticated user is required.',
-        code: 'userNotAuthenticated',
-      );
-    }
-
-    final user = await (_db.select(_db.users)
-          ..where((t) => t.id.equals(context.userId) & t.isActive.equals(true))
-          ..limit(1))
-        .getSingleOrNull();
-    if (user == null) {
-      return const PosError<StockAdjustmentResult>(
-        'User account is inactive or not found.',
-        code: 'userNotAuthenticated',
-      );
-    }
-
-    final membership = await (_db.select(_db.shopMembers)
-          ..where(
-            (t) =>
-                t.shopId.equals(context.shopId) &
-                t.userId.equals(context.userId) &
-                t.isActive.equals(true),
-          )
-          ..limit(1))
-        .getSingleOrNull();
-    if (membership == null ||
-        !RolePermissionPolicy.allows(
-          membership.role,
-          PosPermission.manageInventory,
-        )) {
-      return const PosError<StockAdjustmentResult>(
-        'User is not authorized to modify inventory for this shop.',
-        code: 'userUnauthorized',
-      );
+    final auth = await DriftAuthRepository.authorizeActorInTx(
+      db: _db,
+      actor: AuthActorContext(
+        shopId: context.shopId,
+        deviceId: context.deviceId,
+        userId: context.userId,
+      ),
+      permission: PosPermission.manageInventory,
+      nowEpochMs: _timeProvider.nowEpochMs(),
+    );
+    if (auth is PosError<UserRole>) {
+      final mappedCode = switch (auth.code) {
+        'userInactive' => 'userNotAuthenticated',
+        'unauthorized' => 'userUnauthorized',
+        _ => auth.code,
+      };
+      return PosError<StockAdjustmentResult>(auth.message, code: mappedCode);
     }
     return null;
   }
@@ -435,20 +390,18 @@ class DriftInventoryRepository implements InventoryRepository {
     required String shopId,
     required String productId,
   }) {
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_selectProductStockSql
           WHERE p.shop_id = ?1 AND p.id = ?2
           LIMIT 1
           ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withString(productId),
-          ],
-          readsFrom: {_db.products, _db.categories},
-        )
-        .map(_mapProductStockRow);
+      variables: [
+        Variable.withString(shopId),
+        Variable.withString(productId),
+      ],
+      readsFrom: {_db.products, _db.categories},
+    ).map(_mapProductStockRow);
   }
 
   @override
@@ -476,9 +429,8 @@ class DriftInventoryRepository implements InventoryRepository {
   }) {
     final safeLimit = limit.clamp(1, 200);
     final safeOffset = offset < 0 ? 0 : offset;
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_selectProductStockSql
           WHERE p.shop_id = ?1
             AND p.is_active = 1
@@ -486,14 +438,13 @@ class DriftInventoryRepository implements InventoryRepository {
           ORDER BY p.current_stock_milli ASC, p.name_search_key ASC
           LIMIT ?2 OFFSET ?3
           ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withInt(safeLimit),
-            Variable.withInt(safeOffset),
-          ],
-          readsFrom: {_db.products, _db.categories},
-        )
-        .map(_mapProductStockRow);
+      variables: [
+        Variable.withString(shopId),
+        Variable.withInt(safeLimit),
+        Variable.withInt(safeOffset),
+      ],
+      readsFrom: {_db.products, _db.categories},
+    ).map(_mapProductStockRow);
   }
 
   @override
@@ -523,9 +474,8 @@ class DriftInventoryRepository implements InventoryRepository {
   }) {
     final safeLimit = limit.clamp(1, 200);
     final safeOffset = offset < 0 ? 0 : offset;
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_selectProductStockSql
           WHERE p.shop_id = ?1
             AND p.is_active = 1
@@ -533,14 +483,13 @@ class DriftInventoryRepository implements InventoryRepository {
           ORDER BY p.name_search_key ASC
           LIMIT ?2 OFFSET ?3
           ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withInt(safeLimit),
-            Variable.withInt(safeOffset),
-          ],
-          readsFrom: {_db.products, _db.categories},
-        )
-        .map(_mapProductStockRow);
+      variables: [
+        Variable.withString(shopId),
+        Variable.withInt(safeLimit),
+        Variable.withInt(safeOffset),
+      ],
+      readsFrom: {_db.products, _db.categories},
+    ).map(_mapProductStockRow);
   }
 
   @override
@@ -761,17 +710,15 @@ class DriftInventoryRepository implements InventoryRepository {
   Selectable<ProductStockItem> _activeProductsForValuationSelectable(
     String shopId,
   ) {
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_selectProductStockSql
           WHERE p.shop_id = ?1 AND p.is_active = 1
           ORDER BY p.category_id ASC, p.name_search_key ASC
           ''',
-          variables: [Variable.withString(shopId)],
-          readsFrom: {_db.products, _db.categories},
-        )
-        .map(_mapProductStockRow);
+      variables: [Variable.withString(shopId)],
+      readsFrom: {_db.products, _db.categories},
+    ).map(_mapProductStockRow);
   }
 
   @override

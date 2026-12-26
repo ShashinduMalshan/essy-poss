@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/data/drift_cart_repository.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/checkout/data/drift_checkout_repository.dart';
@@ -115,13 +116,49 @@ void main() {
       final tokenA =
           (await repo.getOrCreateCheckoutSession(context: ctxA) as PosSuccess<String>)
               .data;
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: deviceBId,
+              shopId: shopA.shopId,
+              userId: cashierAId,
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: now,
+              authenticatedAtEpochMs: now,
+              updatedAtEpochMs: now,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
       final tokenADeviceB =
           (await repo.getOrCreateCheckoutSession(context: ctxADeviceB)
                   as PosSuccess<String>)
               .data;
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: deviceBId,
+              shopId: shopA.shopId,
+              userId: cashierBId,
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: now,
+              authenticatedAtEpochMs: now,
+              updatedAtEpochMs: now,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
       final tokenB =
           (await repo.getOrCreateCheckoutSession(context: ctxB) as PosSuccess<String>)
               .data;
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: deviceCId,
+              shopId: shopBId,
+              userId: cashierCId,
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: now,
+              authenticatedAtEpochMs: now,
+              updatedAtEpochMs: now,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
       final tokenC =
           (await repo.getOrCreateCheckoutSession(context: ctxC) as PosSuccess<String>)
               .data;
@@ -373,6 +410,9 @@ void main() {
       );
       try {
         snap1 = await container1.read(shopFoundationBootstrapProvider.future);
+        await container1
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession(shopId: snap1.shopId, deviceId: snap1.deviceId);
         final prodRepo1 =
             DriftProductRepository(database: db1, timeProvider: clock);
         final cartRepo1 = DriftCartRepository(database: db1, timeProvider: clock);
@@ -415,6 +455,9 @@ void main() {
       );
       try {
         await container2.read(shopFoundationBootstrapProvider.future);
+        await container2
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         final controller2 = container2.read(checkoutControllerProvider.notifier);
 
         // 1. No sale exists before checkout; recoverPendingCheckout returns null without losing session
@@ -481,6 +524,9 @@ void main() {
       );
       try {
         await container1.read(shopFoundationBootstrapProvider.future);
+        await container1
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         persistedToken = (await container1
             .read(checkoutControllerProvider.notifier)
             .ensureSessionToken())!;
@@ -500,6 +546,9 @@ void main() {
       );
       try {
         await container2.read(shopFoundationBootstrapProvider.future);
+        await container2
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         final controller2 = container2.read(checkoutControllerProvider.notifier);
 
         expect(await controller2.recoverPendingCheckout(), isNull);

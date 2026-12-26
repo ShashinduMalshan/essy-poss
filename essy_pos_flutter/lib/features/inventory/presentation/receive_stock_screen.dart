@@ -53,12 +53,14 @@ class _ReceiveStockScreenState extends ConsumerState<ReceiveStockScreen> {
 
   Future<void> _submit(List<ProductModel> products) async {
     final l10n = AppLocalizations.of(context);
-    final selected = products.where((p) => p.id == _selectedProductId).firstOrNull;
+    final selected =
+        products.where((p) => p.id == _selectedProductId).firstOrNull;
     if (selected == null) {
       setState(() => _localError = l10n.inventoryErrorSelectProduct);
       return;
     }
-    final parsedMilli = LkrMoney.parseQuantityToMilliOrNull(_qtyController.text);
+    final parsedMilli =
+        LkrMoney.parseQuantityToMilliOrNull(_qtyController.text);
     if (parsedMilli == null) {
       setState(() => _localError = l10n.cartErrorQuantityPositive);
       return;

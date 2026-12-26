@@ -1,5 +1,6 @@
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/data/drift_cart_repository.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_repository.dart';
@@ -12,16 +13,17 @@ final cartRepositoryProvider = Provider<CartRepository>((ref) {
   );
 });
 
-/// Resolves the active shop + cashier + device cart scope from the initialized shop snapshot.
+/// Resolves the active shop + cashier + device cart scope strictly from the
+/// live verified [authenticatedSessionContextProvider].
 final activeCartScopeProvider = Provider<CartScope?>((ref) {
-  final snapshot = ref.watch(shopFoundationBootstrapProvider).valueOrNull;
-  if (snapshot == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return null;
   }
   return CartScope(
-    shopId: snapshot.shopId,
-    cashierId: snapshot.activeUserId,
-    deviceId: snapshot.deviceId,
+    shopId: session.shopId,
+    cashierId: session.userId,
+    deviceId: session.deviceId,
   );
 });
 

@@ -118,12 +118,33 @@ void main() {
           'userNotAuthenticated',
         );
 
-        // 3. Unauthorized CASHIER cannot update or deactivate products
+        // 3. Unauthorized CASHIER (with a valid authenticated session) cannot update or deactivate products
+        const cashierDeviceId = 'device-sec01-cashier';
+        await db.into(db.devices).insert(
+              DevicesCompanion.insert(
+                id: cashierDeviceId,
+                shopId: shopA.shopId,
+                deviceName: 'Cashier Terminal',
+                deviceCode: 'C2',
+                registeredAtEpochMs: clock.nowEpochMs(),
+              ),
+            );
+        await db.into(db.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: cashierDeviceId,
+                shopId: shopA.shopId,
+                userId: cashierAId,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: clock.nowEpochMs(),
+                authenticatedAtEpochMs: clock.nowEpochMs(),
+                updatedAtEpochMs: clock.nowEpochMs(),
+              ),
+            );
         expect(
           (await productRepo.updateProduct(
             UpdateProductInput(
               shopId: shopA.shopId,
-              deviceId: shopA.deviceId,
+              deviceId: cashierDeviceId,
               userId: cashierAId,
               productId: biscuit.id,
               name: 'Cashier Tamper',
@@ -138,7 +159,7 @@ void main() {
         expect(
           (await productRepo.setProductActiveStatus(
             shopId: shopA.shopId,
-            deviceId: shopA.deviceId,
+            deviceId: cashierDeviceId,
             userId: cashierAId,
             productId: biscuit.id,
             isActive: false,
@@ -197,10 +218,12 @@ void main() {
         for (final badUser in ['', cashierAId]) {
           final expectedCode =
               badUser.isEmpty ? 'userNotAuthenticated' : 'unauthorized';
+          final deviceForActor =
+              badUser.isEmpty ? shopA.deviceId : cashierDeviceId;
           expect(
             (await categoryRepo.createCategory(
               shopId: shopA.shopId,
-              deviceId: shopA.deviceId,
+              deviceId: deviceForActor,
               userId: badUser,
               name: 'Blocked Cat $badUser',
             ) as PosError<CategoryModel>)
@@ -210,7 +233,7 @@ void main() {
           expect(
             (await categoryRepo.updateCategory(
               shopId: shopA.shopId,
-              deviceId: shopA.deviceId,
+              deviceId: deviceForActor,
               userId: badUser,
               categoryId: firstCat.id,
               name: 'Tampered Cat',
@@ -221,7 +244,7 @@ void main() {
           expect(
             (await categoryRepo.setCategoryActiveStatus(
               shopId: shopA.shopId,
-              deviceId: shopA.deviceId,
+              deviceId: deviceForActor,
               userId: badUser,
               categoryId: firstCat.id,
               isActive: false,
@@ -232,7 +255,7 @@ void main() {
           expect(
             (await categoryRepo.deleteCategoryIfEmpty(
               shopId: shopA.shopId,
-              deviceId: shopA.deviceId,
+              deviceId: deviceForActor,
               userId: badUser,
               categoryId: emptyCat.id,
             ) as PosError<void>)
@@ -289,12 +312,33 @@ void main() {
         ))!;
         final checkoutUseCase = CompleteCashSaleUseCase(checkoutRepo);
 
-        // 1. Cashier completes 1 older sale
+        // 1. Cashier completes 1 older sale on their authenticated terminal
+        const cashierDeviceId = 'device-sec03-cashier';
+        await db.into(db.devices).insert(
+              DevicesCompanion.insert(
+                id: cashierDeviceId,
+                shopId: shopA.shopId,
+                deviceName: 'Cashier Counter 2',
+                deviceCode: 'C2',
+                registeredAtEpochMs: clock.nowEpochMs(),
+              ),
+            );
+        await db.into(db.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: cashierDeviceId,
+                shopId: shopA.shopId,
+                userId: cashierAId,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: clock.nowEpochMs(),
+                authenticatedAtEpochMs: clock.nowEpochMs(),
+                updatedAtEpochMs: clock.nowEpochMs(),
+              ),
+            );
         await cartRepo.addProduct(
           scope: CartScope(
             shopId: shopA.shopId,
             cashierId: cashierAId,
-            deviceId: shopA.deviceId,
+            deviceId: cashierDeviceId,
           ),
           productId: biscuit.id,
           quantityMilli: 1000,
@@ -302,7 +346,7 @@ void main() {
         final cashierReceipt = (await checkoutUseCase.execute(
           context: AuthenticatedCheckoutContext(
             shopId: shopA.shopId,
-            deviceId: shopA.deviceId,
+            deviceId: cashierDeviceId,
             cashierId: cashierAId,
           ),
           request: const CheckoutRequest(

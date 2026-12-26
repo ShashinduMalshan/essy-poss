@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/database_initializer.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
@@ -121,7 +122,7 @@ void main() {
       expect((adjOut as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 14750);
 
       // 5. Damaged goods (-0.750 kg -> 14.000 kg)
-      clock.setEpochMs(clock.nowEpochMs() + 60000);
+      clock.setEpochMs(clock.nowEpochMs() + 30000);
       final dmg = await adjustStock.execute(
         context: opCtx,
         request: StockAdjustmentRequest(
@@ -135,7 +136,14 @@ void main() {
       expect((dmg as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 14000);
 
       // 6. Expired goods (-10.000 kg -> 4.000 kg, now low-stock!)
-      clock.setEpochMs(clock.nowEpochMs() + 60000);
+      clock.setEpochMs(clock.nowEpochMs() + 30000);
+      await (db.update(db.authSessions)
+            ..where((t) => t.deviceId.equals(shopCtx.deviceId)))
+          .write(
+        AuthSessionsCompanion(
+          lastActivityEpochMs: Value(clock.nowEpochMs()),
+        ),
+      );
       final exp = await adjustStock.execute(
         context: opCtx,
         request: StockAdjustmentRequest(
@@ -339,6 +347,17 @@ void main() {
               userId: 'user-b-inv',
               role: UserRole.OWNER,
               createdAtEpochMs: now,
+            ),
+          );
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: 'dev-b-inv',
+              shopId: 'shop-b-inv',
+              userId: 'user-b-inv',
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: now,
+              authenticatedAtEpochMs: now,
+              updatedAtEpochMs: now,
             ),
           );
 

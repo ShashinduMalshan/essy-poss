@@ -99,7 +99,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             _SearchAndFilterHeader(
               searchController: _searchController,
               filter: filter,
-              categories: categoriesAsync.valueOrNull ?? const <CategoryModel>[],
+              categories:
+                  categoriesAsync.valueOrNull ?? const <CategoryModel>[],
               onOpenCategories: () => context.go(AppRoutes.categories),
               onCreateProduct: () => context.go(AppRoutes.productNew),
               onQueryChanged: (q) => ref
@@ -122,8 +123,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             const Divider(height: 1),
             Expanded(
               child: productsAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, __) => Center(
                   child: Padding(
                     padding: EdgeInsets.all(spacing.lg),
@@ -262,16 +262,14 @@ class _SearchAndFilterHeader extends StatelessWidget {
                   chipKey: const Key('mode_chip_auto'),
                   label: l10n.productsSearchModeAuto,
                   selected: filter.searchMode == ProductSearchMode.auto,
-                  onSelected: () =>
-                      onSearchModeChanged(ProductSearchMode.auto),
+                  onSelected: () => onSearchModeChanged(ProductSearchMode.auto),
                 ),
                 SizedBox(width: spacing.xs),
                 _CompactChoiceChip(
                   chipKey: const Key('mode_chip_name'),
                   label: l10n.productsSearchModeName,
                   selected: filter.searchMode == ProductSearchMode.name,
-                  onSelected: () =>
-                      onSearchModeChanged(ProductSearchMode.name),
+                  onSelected: () => onSearchModeChanged(ProductSearchMode.name),
                 ),
                 SizedBox(width: spacing.xs),
                 _CompactChoiceChip(

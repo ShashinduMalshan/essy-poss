@@ -107,8 +107,126 @@ enum AuthErrorCode {
   pinLockedOut,
   duplicateUsername,
   lastOwnerProtected,
+  sessionNotAuthenticated,
   sessionExpired,
   storageError,
+}
+
+/// Lifecycle states exposed by `AuthSessionController`.
+enum AuthSessionStatus {
+  initializing,
+  unauthenticated,
+  authenticated,
+  locked,
+  error,
+}
+
+/// Validated, immutable application-level session context produced exclusively
+/// from verified SQLite `auth_sessions`, `shops`, `devices`, `users`, and
+/// `shop_members` records.
+@immutable
+class AuthenticatedSessionContext {
+  const AuthenticatedSessionContext._({
+    required this.shopId,
+    required this.shopName,
+    required this.userId,
+    required this.userFullName,
+    required this.phoneOrUsername,
+    required this.deviceId,
+    required this.role,
+    required this.authenticatedAtEpochMs,
+    required this.lastActivityEpochMs,
+    required this.inactivityLockSeconds,
+  });
+
+  /// Constructs a trusted context strictly from an [AuthSessionModel] whose
+  /// `sessionState` is `AuthSessionState.AUTHENTICATED`.
+  factory AuthenticatedSessionContext.fromVerifiedSession(
+    AuthSessionModel session,
+  ) {
+    if (!session.isAuthenticated) {
+      throw StateError(
+        'Cannot build AuthenticatedSessionContext from non-authenticated session state ${session.sessionState}.',
+      );
+    }
+    return AuthenticatedSessionContext._(
+      shopId: session.shopId,
+      shopName: session.shopName,
+      userId: session.userId,
+      userFullName: session.userFullName,
+      phoneOrUsername: session.phoneOrUsername,
+      deviceId: session.deviceId,
+      role: session.role,
+      authenticatedAtEpochMs: session.authenticatedAtEpochMs,
+      lastActivityEpochMs: session.lastActivityEpochMs,
+      inactivityLockSeconds: session.inactivityLockSeconds,
+    );
+  }
+
+  final String shopId;
+  final String shopName;
+  final String userId;
+  final String userFullName;
+  final String phoneOrUsername;
+  final String deviceId;
+  final UserRole role;
+  final int authenticatedAtEpochMs;
+  final int lastActivityEpochMs;
+  final int inactivityLockSeconds;
+
+  bool hasPermission(PosPermission permission) =>
+      RolePermissionPolicy.allows(role, permission);
+
+  AuthActorContext toActorContext() => AuthActorContext(
+        shopId: shopId,
+        deviceId: deviceId,
+        userId: userId,
+      );
+
+  AuthenticatedSessionContext withLastActivity(int epochMs) {
+    return AuthenticatedSessionContext._(
+      shopId: shopId,
+      shopName: shopName,
+      userId: userId,
+      userFullName: userFullName,
+      phoneOrUsername: phoneOrUsername,
+      deviceId: deviceId,
+      role: role,
+      authenticatedAtEpochMs: authenticatedAtEpochMs,
+      lastActivityEpochMs: epochMs,
+      inactivityLockSeconds: inactivityLockSeconds,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is AuthenticatedSessionContext &&
+            shopId == other.shopId &&
+            shopName == other.shopName &&
+            userId == other.userId &&
+            userFullName == other.userFullName &&
+            phoneOrUsername == other.phoneOrUsername &&
+            deviceId == other.deviceId &&
+            role == other.role &&
+            authenticatedAtEpochMs == other.authenticatedAtEpochMs &&
+            lastActivityEpochMs == other.lastActivityEpochMs &&
+            inactivityLockSeconds == other.inactivityLockSeconds;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        shopId,
+        shopName,
+        userId,
+        userFullName,
+        phoneOrUsername,
+        deviceId,
+        role,
+        authenticatedAtEpochMs,
+        lastActivityEpochMs,
+        inactivityLockSeconds,
+      );
 }
 
 /// Authenticated actor identity verified against SQLite (`shops`, `devices`,

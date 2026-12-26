@@ -1,7 +1,7 @@
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
-import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/categories/domain/category_model.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/category_providers.dart';
 import 'package:essy_pos_flutter/features/products/presentation/product_validation_messages.dart';
@@ -20,15 +20,15 @@ class CategoriesScreen extends ConsumerWidget {
     CategoryModel? existing,
   }) async {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
     final saved = await showDialog<bool>(
       context: context,
       builder: (_) => _CategoryEditorDialog(
-        shopId: bootstrap.shopId,
+        shopId: session.shopId,
         existing: existing,
       ),
     );
@@ -51,20 +51,19 @@ class CategoriesScreen extends ConsumerWidget {
     CategoryModel category,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
-    final result = await ref
-        .read(categoryRepositoryProvider)
-        .setCategoryActiveStatus(
-          shopId: bootstrap.shopId,
-          deviceId: bootstrap.deviceId,
-          userId: bootstrap.activeUserId,
-          categoryId: category.id,
-          isActive: !category.isActive,
-        );
+    final result =
+        await ref.read(categoryRepositoryProvider).setCategoryActiveStatus(
+              shopId: session.shopId,
+              deviceId: session.deviceId,
+              userId: session.userId,
+              categoryId: category.id,
+              isActive: !category.isActive,
+            );
     if (!context.mounted) {
       return;
     }
@@ -82,19 +81,18 @@ class CategoriesScreen extends ConsumerWidget {
     CategoryModel category,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
-    final result = await ref
-        .read(categoryRepositoryProvider)
-        .deleteCategoryIfEmpty(
-          shopId: bootstrap.shopId,
-          deviceId: bootstrap.deviceId,
-          userId: bootstrap.activeUserId,
-          categoryId: category.id,
-        );
+    final result =
+        await ref.read(categoryRepositoryProvider).deleteCategoryIfEmpty(
+              shopId: session.shopId,
+              deviceId: session.deviceId,
+              userId: session.userId,
+              categoryId: category.id,
+            );
     if (!context.mounted) {
       return;
     }
@@ -149,7 +147,8 @@ class CategoriesScreen extends ConsumerWidget {
           Expanded(
             child: categoriesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.statusStartupErrorTitle)),
+              error: (_, __) =>
+                  Center(child: Text(l10n.statusStartupErrorTitle)),
               data: (categories) {
                 if (categories.isEmpty) {
                   return Center(child: Text(l10n.categoriesEmptyMessage));
@@ -281,9 +280,8 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.existing?.name ?? '');
     _sortController = TextEditingController(
-      text: widget.existing != null
-          ? widget.existing!.sortOrder.toString()
-          : '',
+      text:
+          widget.existing != null ? widget.existing!.sortOrder.toString() : '',
     );
   }
 
@@ -299,8 +297,8 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
     final rawSort = _sortController.text.trim();
     final parsedSort = rawSort.isEmpty ? null : int.tryParse(rawSort);
 
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
@@ -313,17 +311,17 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
     final PosResult<CategoryModel> result;
     if (widget.existing == null) {
       result = await repo.createCategory(
-        shopId: bootstrap.shopId,
-        deviceId: bootstrap.deviceId,
-        userId: bootstrap.activeUserId,
+        shopId: session.shopId,
+        deviceId: session.deviceId,
+        userId: session.userId,
         name: _nameController.text,
         sortOrder: parsedSort,
       );
     } else {
       result = await repo.updateCategory(
-        shopId: bootstrap.shopId,
-        deviceId: bootstrap.deviceId,
-        userId: bootstrap.activeUserId,
+        shopId: session.shopId,
+        deviceId: session.deviceId,
+        userId: session.userId,
         categoryId: widget.existing!.id,
         name: _nameController.text,
         sortOrder: parsedSort,

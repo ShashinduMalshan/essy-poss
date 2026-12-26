@@ -68,7 +68,8 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
       setState(() => _localError = l10n.inventoryErrorSelectProduct);
       return;
     }
-    final parsedMilli = LkrMoney.parseQuantityToMilliOrNull(_qtyController.text);
+    final parsedMilli =
+        LkrMoney.parseQuantityToMilliOrNull(_qtyController.text);
     if (parsedMilli == null) {
       setState(() => _localError = l10n.cartErrorQuantityPositive);
       return;
@@ -180,7 +181,8 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
                         labelText: l10n.inventoryAdjustmentTypeLabel,
                       ),
                       items: [
-                        for (final type in StockAdjustmentScreen.selectableTypes)
+                        for (final type
+                            in StockAdjustmentScreen.selectableTypes)
                           DropdownMenuItem<StockMovementType>(
                             value: type,
                             child: Text(localizedMovementTypeLabel(l10n, type)),

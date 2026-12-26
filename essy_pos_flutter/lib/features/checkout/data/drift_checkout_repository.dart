@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/data/drift_auth_repository.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
@@ -226,69 +227,23 @@ class DriftCheckoutRepository implements CheckoutRepository {
   Future<PosError<CheckoutResult>?> _validateAuthenticatedContextInTx(
     AuthenticatedCheckoutContext context,
   ) async {
-    final shop = await (_db.select(_db.shops)
-          ..where((t) => t.id.equals(context.shopId))
-          ..limit(1))
-        .getSingleOrNull();
-    if (shop == null) {
-      return const PosError<CheckoutResult>(
-        'Active shop record not found.',
-        code: 'shopNotFound',
-      );
-    }
-
-    final device = await (_db.select(_db.devices)
-          ..where(
-            (t) =>
-                t.id.equals(context.deviceId) & t.shopId.equals(context.shopId),
-          )
-          ..limit(1))
-        .getSingleOrNull();
-    if (device == null) {
-      return const PosError<CheckoutResult>(
-        'Counter device is not registered for this shop.',
-        code: 'deviceNotFound',
-      );
-    }
-
-    if (context.cashierId.trim().isEmpty) {
-      return const PosError<CheckoutResult>(
-        'Cashier authentication is required.',
-        code: 'cashierNotAuthenticated',
-      );
-    }
-
-    final cashierUser = await (_db.select(_db.users)
-          ..where(
-            (t) => t.id.equals(context.cashierId) & t.isActive.equals(true),
-          )
-          ..limit(1))
-        .getSingleOrNull();
-    if (cashierUser == null) {
-      return const PosError<CheckoutResult>(
-        'Cashier account is inactive or not found.',
-        code: 'cashierNotAuthenticated',
-      );
-    }
-
-    final membership = await (_db.select(_db.shopMembers)
-          ..where(
-            (t) =>
-                t.shopId.equals(context.shopId) &
-                t.userId.equals(context.cashierId) &
-                t.isActive.equals(true),
-          )
-          ..limit(1))
-        .getSingleOrNull();
-    if (membership == null ||
-        !RolePermissionPolicy.allows(
-          membership.role,
-          PosPermission.createSale,
-        )) {
-      return const PosError<CheckoutResult>(
-        'Cashier is not authorized to complete sales for this shop.',
-        code: 'cashierUnauthorized',
-      );
+    final auth = await DriftAuthRepository.authorizeActorInTx(
+      db: _db,
+      actor: AuthActorContext(
+        shopId: context.shopId,
+        deviceId: context.deviceId,
+        userId: context.cashierId,
+      ),
+      permission: PosPermission.createSale,
+      nowEpochMs: _timeProvider.nowEpochMs(),
+    );
+    if (auth is PosError<UserRole>) {
+      final mappedCode = switch (auth.code) {
+        'userNotAuthenticated' || 'userInactive' => 'cashierNotAuthenticated',
+        'unauthorized' => 'cashierUnauthorized',
+        _ => auth.code,
+      };
+      return PosError<CheckoutResult>(auth.message, code: mappedCode);
     }
     return null;
   }
@@ -321,18 +276,15 @@ class DriftCheckoutRepository implements CheckoutRepository {
 
       try {
         return await _db.transaction(() async {
-          // 1. Validate authenticated shop, device, and authorized cashier membership
+          // 1. Validate authenticated shop, device, active session (SEC-04), and authorized cashier membership
+          final authError = await _validateAuthenticatedContextInTx(context);
+          if (authError != null) {
+            return authError;
+          }
           final shop = await (_db.select(_db.shops)
                 ..where((t) => t.id.equals(context.shopId))
                 ..limit(1))
-              .getSingleOrNull();
-          if (shop == null) {
-            return const PosError(
-              'Active shop record not found.',
-              code: 'shopNotFound',
-            );
-          }
-
+              .getSingle();
           final device = await (_db.select(_db.devices)
                 ..where(
                   (t) =>
@@ -340,54 +292,11 @@ class DriftCheckoutRepository implements CheckoutRepository {
                       t.shopId.equals(context.shopId),
                 )
                 ..limit(1))
-              .getSingleOrNull();
-          if (device == null) {
-            return const PosError(
-              'Counter device is not registered for this shop.',
-              code: 'deviceNotFound',
-            );
-          }
-
-          if (context.cashierId.trim().isEmpty) {
-            return const PosError(
-              'Cashier authentication is required.',
-              code: 'cashierNotAuthenticated',
-            );
-          }
-
+              .getSingle();
           final cashierUser = await (_db.select(_db.users)
-                ..where(
-                  (t) =>
-                      t.id.equals(context.cashierId) & t.isActive.equals(true),
-                )
+                ..where((t) => t.id.equals(context.cashierId))
                 ..limit(1))
-              .getSingleOrNull();
-          if (cashierUser == null) {
-            return const PosError(
-              'Cashier account is inactive or not found.',
-              code: 'cashierNotAuthenticated',
-            );
-          }
-
-          final membership = await (_db.select(_db.shopMembers)
-                ..where(
-                  (t) =>
-                      t.shopId.equals(context.shopId) &
-                      t.userId.equals(context.cashierId) &
-                      t.isActive.equals(true),
-                )
-                ..limit(1))
-              .getSingleOrNull();
-          if (membership == null ||
-              !RolePermissionPolicy.allows(
-                membership.role,
-                PosPermission.createSale,
-              )) {
-            return const PosError(
-              'Cashier is not authorized to complete sales for this shop.',
-              code: 'cashierUnauthorized',
-            );
-          }
+              .getSingle();
 
           // 2. Persistent idempotency check inside the transaction
           final existingSale = await (_db.select(_db.sales)
@@ -913,6 +822,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
             _db.users,
             _db.saleItems,
             _db.shopMembers,
+            _db.authSessions,
           },
         )
         .watchSingle()
@@ -1031,27 +941,49 @@ class DriftCheckoutRepository implements CheckoutRepository {
     required String shopId,
     required String userId,
   }) async {
-    final row = await _db.customSelect(
+    final now = _timeProvider.nowEpochMs();
+    final rows = await _db.customSelect(
       '''
-      SELECT sm.role
+      SELECT
+        sm.role,
+        a.last_activity_epoch_ms,
+        sh.inactivity_lock_seconds
       FROM shop_members sm
       INNER JOIN users u ON u.id = sm.user_id
+      INNER JOIN shops sh ON sh.id = sm.shop_id
+      INNER JOIN auth_sessions a
+        ON a.shop_id = sm.shop_id
+        AND a.user_id = sm.user_id
+        AND a.session_state = 'AUTHENTICATED'
+      INNER JOIN devices d
+        ON d.id = a.device_id
+        AND d.shop_id = sm.shop_id
       WHERE sm.shop_id = ?1
         AND sm.user_id = ?2
         AND sm.is_active = 1
         AND u.is_active = 1
-      LIMIT 1
       ''',
       variables: [
         Variable.withString(shopId),
         Variable.withString(userId),
       ],
-      readsFrom: {_db.shopMembers, _db.users},
-    ).getSingleOrNull();
-    if (row == null) {
-      return null;
+      readsFrom: {
+        _db.shopMembers,
+        _db.users,
+        _db.shops,
+        _db.authSessions,
+        _db.devices,
+      },
+    ).get();
+    for (final row in rows) {
+      final lockSeconds = row.read<int>('inactivity_lock_seconds');
+      final lastActivity = row.read<int>('last_activity_epoch_ms');
+      if (lockSeconds > 0 && now - lastActivity >= lockSeconds * 1000) {
+        continue;
+      }
+      return UserRole.fromWire(row.read<String>('role'));
     }
-    return UserRole.fromWire(row.read<String>('role'));
+    return null;
   }
 
   Future<SaleReceipt?> _loadReceiptInTx({

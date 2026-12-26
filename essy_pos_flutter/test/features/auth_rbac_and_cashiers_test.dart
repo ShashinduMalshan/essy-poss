@@ -158,18 +158,61 @@ void main() {
         );
         expect(mgrRes, isA<PosSuccess<CashierAccountModel>>());
         final manager = (mgrRes as PosSuccess<CashierAccountModel>).data;
+        const managerDeviceId = 'device-rbac-manager';
+        const cashierDeviceId = 'device-rbac-cashier';
+        final now = clock.nowEpochMs();
+        await db.into(db.devices).insert(
+              DevicesCompanion.insert(
+                id: managerDeviceId,
+                shopId: snap.shopId,
+                deviceName: 'Manager Counter',
+                deviceCode: 'M1',
+                registeredAtEpochMs: now,
+              ),
+            );
+        await db.into(db.devices).insert(
+              DevicesCompanion.insert(
+                id: cashierDeviceId,
+                shopId: snap.shopId,
+                deviceName: 'Cashier Counter',
+                deviceCode: 'K1',
+                registeredAtEpochMs: now,
+              ),
+            );
+        await db.into(db.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: managerDeviceId,
+                shopId: snap.shopId,
+                userId: manager.userId,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: now,
+                authenticatedAtEpochMs: now,
+                updatedAtEpochMs: now,
+              ),
+            );
         final managerActor = AuthActorContext(
           shopId: snap.shopId,
-          deviceId: snap.deviceId,
+          deviceId: managerDeviceId,
           userId: manager.userId,
         );
 
         final users = await db.select(db.users).get();
         final cashierUser =
             users.firstWhere((u) => u.phoneOrUsername == 'cashier1');
+        await db.into(db.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: cashierDeviceId,
+                shopId: snap.shopId,
+                userId: cashierUser.id,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: now,
+                authenticatedAtEpochMs: now,
+                updatedAtEpochMs: now,
+              ),
+            );
         final cashierActor = AuthActorContext(
           shopId: snap.shopId,
-          deviceId: snap.deviceId,
+          deviceId: cashierDeviceId,
           userId: cashierUser.id,
         );
 
@@ -263,7 +306,7 @@ void main() {
           (await prodRepo.createProduct(
             CreateProductInput(
               shopId: snap.shopId,
-              deviceId: snap.deviceId,
+              deviceId: cashierActor.deviceId,
               userId: cashierActor.userId,
               name: 'Cashier Blocked Item',
               sellingPriceCents: 10000,
@@ -278,7 +321,7 @@ void main() {
         expect(
           (await catRepo.createCategory(
             shopId: snap.shopId,
-            deviceId: snap.deviceId,
+            deviceId: cashierActor.deviceId,
             name: 'Cashier Blocked Cat',
             userId: cashierActor.userId,
           ) as PosError<CategoryModel>)
@@ -288,7 +331,7 @@ void main() {
         expect(
           await catRepo.createCategory(
             shopId: snap.shopId,
-            deviceId: snap.deviceId,
+            deviceId: managerActor.deviceId,
             name: 'Manager Snacks',
             userId: managerActor.userId,
           ),
@@ -297,7 +340,7 @@ void main() {
         final mgrProdRes = await prodRepo.createProduct(
           CreateProductInput(
             shopId: snap.shopId,
-            deviceId: snap.deviceId,
+            deviceId: managerActor.deviceId,
             userId: managerActor.userId,
             name: 'Manager Permitted Item',
             sellingPriceCents: 15000,
@@ -318,7 +361,7 @@ void main() {
           (await ReceiveStockUseCase(invRepo).execute(
             context: InventoryOperationContext(
               shopId: snap.shopId,
-              deviceId: snap.deviceId,
+              deviceId: cashierActor.deviceId,
               userId: cashierActor.userId,
             ),
             clientOperationId: 'op-cashier-blocked-1',
@@ -332,7 +375,7 @@ void main() {
           await ReceiveStockUseCase(invRepo).execute(
             context: InventoryOperationContext(
               shopId: snap.shopId,
-              deviceId: snap.deviceId,
+              deviceId: managerActor.deviceId,
               userId: managerActor.userId,
             ),
             clientOperationId: 'op-mgr-allowed-1',
@@ -379,7 +422,7 @@ void main() {
           scope: CartScope(
             shopId: snap.shopId,
             cashierId: cashierActor.userId,
-            deviceId: snap.deviceId,
+            deviceId: cashierActor.deviceId,
           ),
           productId: mgrProd.id,
           quantityMilli: 1000,
@@ -387,7 +430,7 @@ void main() {
         final cashierSale = (await checkoutUseCase.execute(
           context: AuthenticatedCheckoutContext(
             shopId: snap.shopId,
-            deviceId: snap.deviceId,
+            deviceId: cashierActor.deviceId,
             cashierId: cashierActor.userId,
           ),
           request: const CheckoutRequest(
@@ -631,6 +674,15 @@ void main() {
           expect(preservedCart.itemCount, 1);
           expect(preservedCart.items.single.quantityMilli, 2000);
 
+          // Authenticate owner (default PIN 1234) and persist auth_sessions
+          final auth = await authRepo2.authenticateByPin(
+            shopId: snap.shopId,
+            deviceId: snap.deviceId,
+            userId: snap.activeUserId,
+            pin: '1234',
+          );
+          expect(auth, isA<PosSuccess<AuthSessionModel>>());
+
           final preservedToken = (await DriftCheckoutRepository(
             database: db2,
             timeProvider: clock,
@@ -643,15 +695,6 @@ void main() {
           ) as PosSuccess<String>)
               .data;
           expect(preservedToken, persistedCheckoutToken);
-
-          // Authenticate owner (default PIN 1234) and persist auth_sessions
-          final auth = await authRepo2.authenticateByPin(
-            shopId: snap.shopId,
-            deviceId: snap.deviceId,
-            userId: snap.activeUserId,
-            pin: '1234',
-          );
-          expect(auth, isA<PosSuccess<AuthSessionModel>>());
         } finally {
           await db2.close();
         }

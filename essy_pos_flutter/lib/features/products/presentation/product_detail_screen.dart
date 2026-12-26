@@ -4,6 +4,7 @@ import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_model.dart';
 import 'package:essy_pos_flutter/features/products/presentation/product_providers.dart';
 import 'package:essy_pos_flutter/features/products/presentation/product_validation_messages.dart';
@@ -29,8 +30,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   Future<void> _toggleActiveStatus(ProductModel product) async {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (bootstrap == null) {
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
       return;
     }
 
@@ -59,15 +60,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     setState(() => _isUpdatingStatus = true);
     try {
-      final result = await ref
-          .read(productRepositoryProvider)
-          .setProductActiveStatus(
-            shopId: bootstrap.shopId,
-            deviceId: bootstrap.deviceId,
-            userId: bootstrap.activeUserId,
-            productId: product.id,
-            isActive: !product.isActive,
-          );
+      final result =
+          await ref.read(productRepositoryProvider).setProductActiveStatus(
+                shopId: session.shopId,
+                deviceId: session.deviceId,
+                userId: session.userId,
+                productId: product.id,
+                isActive: !product.isActive,
+              );
       if (!mounted) {
         return;
       }
@@ -154,8 +154,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     product.isActive
                                         ? l10n.productsFilterActive
                                         : l10n.productsStatusInactive,
-                                    style:
-                                        theme.textTheme.labelSmall?.copyWith(
+                                    style: theme.textTheme.labelSmall?.copyWith(
                                       color: product.isActive
                                           ? ext.onSuccessContainer
                                           : theme.colorScheme.onErrorContainer,
@@ -213,13 +212,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                             _DetailRow(
                               label: l10n.productsCreatedLabel,
-                              value:
-                                  clock.formatDateTime(product.createdAtEpochMs),
+                              value: clock
+                                  .formatDateTime(product.createdAtEpochMs),
                             ),
                             _DetailRow(
                               label: l10n.productsUpdatedLabel,
-                              value:
-                                  clock.formatDateTime(product.updatedAtEpochMs),
+                              value: clock
+                                  .formatDateTime(product.updatedAtEpochMs),
                             ),
                           ],
                         ),

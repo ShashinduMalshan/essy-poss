@@ -87,8 +87,8 @@ class DriftAuthRepository implements AuthRepository {
       );
     }
 
-    // Hash PIN outside the SQLite write transaction.
-    final pinHash = CredentialHasher.hashSecret(input.ownerPin);
+    // Hash PIN off the UI isolate prior to entering the SQLite write transaction.
+    final pinHash = await CredentialHasher.hashSecretAsync(input.ownerPin);
     final now = _timeProvider.nowEpochMs();
     final shopId = _uuid.v4();
     final deviceId = _uuid.v4();
@@ -336,8 +336,12 @@ class DriftAuthRepository implements AuthRepository {
         final user = preCheck.user!;
         final membership = preCheck.membership!;
 
-        // Constant-time PBKDF2-HMAC-SHA256 verification.
-        final pinValid = CredentialHasher.verifySecret(pin, user.pinHash);
+        // Constant-time PBKDF2-HMAC-SHA256 verification on a worker isolate so
+        // 32,000 iterations never block the UI isolate on low-end Android phones.
+        final pinValid = await CredentialHasher.verifySecretAsync(
+          pin,
+          user.pinHash,
+        );
 
         if (!pinValid) {
           return await _db.transaction(() async {
@@ -524,6 +528,12 @@ class DriftAuthRepository implements AuthRepository {
             ..where((t) => t.id.equals(shopId))
             ..limit(1))
           .getSingleOrNull();
+      final device = await (_db.select(_db.devices)
+            ..where(
+              (t) => t.id.equals(deviceId) & t.shopId.equals(shopId),
+            )
+            ..limit(1))
+          .getSingleOrNull();
       final user = await (_db.select(_db.users)
             ..where((t) => t.id.equals(sessionRow.userId))
             ..limit(1))
@@ -539,6 +549,7 @@ class DriftAuthRepository implements AuthRepository {
           .getSingleOrNull();
 
       if (shop == null ||
+          device == null ||
           user == null ||
           !user.isActive ||
           membership == null) {
@@ -643,6 +654,7 @@ class DriftAuthRepository implements AuthRepository {
         db: _db,
         actor: actor,
         permission: permission,
+        nowEpochMs: _timeProvider.nowEpochMs(),
       ),
     );
   }
@@ -673,6 +685,7 @@ class DriftAuthRepository implements AuthRepository {
           db: _db,
           actor: actor,
           permission: PosPermission.manageShopSettings,
+          nowEpochMs: now,
         );
         if (auth is PosError<UserRole>) {
           return PosError<void>(auth.message, code: auth.code);
@@ -707,12 +720,13 @@ class DriftAuthRepository implements AuthRepository {
   }
 
   /// Shared SQLite transaction helper used across repositories to validate
-  /// active shop, device, user, membership, and [RolePermissionPolicy] in one query path.
+  /// active shop, device ownership, user, membership, active `auth_sessions`
+  /// state (SEC-04), inactivity timeout, and [RolePermissionPolicy] in one path.
   static Future<PosResult<UserRole>> authorizeActorInTx({
     required EssyPosDatabase db,
     required AuthActorContext actor,
     required PosPermission permission,
-    bool requireDevice = true,
+    int? nowEpochMs,
   }) async {
     final shop = await (db.select(db.shops)
           ..where((t) => t.id.equals(actor.shopId))
@@ -725,20 +739,17 @@ class DriftAuthRepository implements AuthRepository {
       );
     }
 
-    if (requireDevice) {
-      final device = await (db.select(db.devices)
-            ..where(
-              (t) =>
-                  t.id.equals(actor.deviceId) & t.shopId.equals(actor.shopId),
-            )
-            ..limit(1))
-          .getSingleOrNull();
-      if (device == null) {
-        return const PosError<UserRole>(
-          'Counter device is not registered for this shop.',
-          code: 'deviceNotFound',
-        );
-      }
+    final device = await (db.select(db.devices)
+          ..where(
+            (t) => t.id.equals(actor.deviceId) & t.shopId.equals(actor.shopId),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+    if (device == null) {
+      return const PosError<UserRole>(
+        'Counter device is not registered for this shop.',
+        code: 'deviceNotFound',
+      );
     }
 
     if (actor.userId.trim().isEmpty) {
@@ -773,6 +784,32 @@ class DriftAuthRepository implements AuthRepository {
         'User is not authorized for this shop.',
         code: 'unauthorized',
       );
+    }
+
+    // SEC-04: Verify a live, non-expired AUTHENTICATED session on this device
+    // bound to the exact (shopId, userId) actor inside the same transaction.
+    final session = await (db.select(db.authSessions)
+          ..where((t) => t.deviceId.equals(actor.deviceId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (session == null ||
+        session.shopId != actor.shopId ||
+        session.userId != actor.userId ||
+        session.sessionState != AuthSessionState.AUTHENTICATED) {
+      return const PosError<UserRole>(
+        'An active authenticated session is required on this device.',
+        code: 'sessionNotAuthenticated',
+      );
+    }
+
+    if (nowEpochMs != null && shop.inactivityLockSeconds > 0) {
+      final idleMs = nowEpochMs - session.lastActivityEpochMs;
+      if (idleMs >= shop.inactivityLockSeconds * 1000) {
+        return const PosError<UserRole>(
+          'Session locked due to inactivity. Please unlock with your PIN.',
+          code: 'sessionExpired',
+        );
+      }
     }
 
     if (!RolePermissionPolicy.allows(membership.role, permission)) {

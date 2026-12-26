@@ -37,6 +37,7 @@ class DriftCashierRepository implements CashierRepository {
           db: _db,
           actor: actor,
           permission: PosPermission.manageCashiers,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<List<CashierAccountModel>>(
@@ -101,8 +102,8 @@ class DriftCashierRepository implements CashierRepository {
       );
     }
 
-    // Hash PIN outside the SQLite write transaction.
-    final pinHash = CredentialHasher.hashSecret(input.pin);
+    // Hash PIN off the UI isolate outside the SQLite write transaction.
+    final pinHash = await CredentialHasher.hashSecretAsync(input.pin);
     final now = _timeProvider.nowEpochMs();
     final userId = _uuid.v4();
     final membershipId = _uuid.v4();
@@ -113,6 +114,7 @@ class DriftCashierRepository implements CashierRepository {
           db: _db,
           actor: actor,
           permission: PosPermission.manageCashiers,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<CashierAccountModel>(auth.message, code: auth.code);
@@ -195,6 +197,7 @@ class DriftCashierRepository implements CashierRepository {
           db: _db,
           actor: actor,
           permission: PosPermission.manageCashiers,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<CashierAccountModel>(auth.message, code: auth.code);
@@ -334,7 +337,7 @@ class DriftCashierRepository implements CashierRepository {
       );
     }
 
-    final newHash = CredentialHasher.hashSecret(input.newPin);
+    final newHash = await CredentialHasher.hashSecretAsync(input.newPin);
     final now = _timeProvider.nowEpochMs();
 
     try {
@@ -343,6 +346,7 @@ class DriftCashierRepository implements CashierRepository {
           db: _db,
           actor: actor,
           permission: PosPermission.manageCashiers,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<void>(auth.message, code: auth.code);

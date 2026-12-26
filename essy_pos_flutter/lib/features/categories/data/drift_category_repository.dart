@@ -55,18 +55,16 @@ class DriftCategoryRepository implements CategoryRepository {
     required bool includeInactive,
   }) {
     final activeClause = includeInactive ? '' : 'AND c.is_active = 1';
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           $_categorySelectSql
           WHERE c.shop_id = ?1
             $activeClause
           ORDER BY c.is_active DESC, c.sort_order ASC, c.name ASC
           ''',
-          variables: [Variable.withString(shopId)],
-          readsFrom: {_db.categories, _db.products},
-        )
-        .map(_mapRow);
+      variables: [Variable.withString(shopId)],
+      readsFrom: {_db.categories, _db.products},
+    ).map(_mapRow);
   }
 
   @override
@@ -146,7 +144,7 @@ class DriftCategoryRepository implements CategoryRepository {
             userId: userId,
           ),
           permission: PosPermission.manageCategories,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<CategoryModel>(auth.message, code: auth.code);
@@ -224,7 +222,7 @@ class DriftCategoryRepository implements CategoryRepository {
             userId: userId,
           ),
           permission: PosPermission.manageCategories,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<CategoryModel>(auth.message, code: auth.code);
@@ -296,7 +294,7 @@ class DriftCategoryRepository implements CategoryRepository {
             userId: userId,
           ),
           permission: PosPermission.manageCategories,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<CategoryModel>(auth.message, code: auth.code);
@@ -355,7 +353,7 @@ class DriftCategoryRepository implements CategoryRepository {
             userId: userId,
           ),
           permission: PosPermission.manageCategories,
-          requireDevice: true,
+          nowEpochMs: _timeProvider.nowEpochMs(),
         );
         if (auth is PosError<UserRole>) {
           return PosError<void>(auth.message, code: auth.code);

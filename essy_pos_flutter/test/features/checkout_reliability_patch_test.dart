@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/data/drift_cart_repository.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/checkout/data/drift_checkout_repository.dart';
@@ -82,7 +83,29 @@ void main() {
           );
 
       // Two completely independent authenticated cashier contexts, scopes, and
+      // Two distinct independent counter devices + cashiers racing via two
       // independent DriftCheckoutRepository instances (does not rely on one mutex).
+      const secondDeviceId = 'device-compete-2';
+      await db.into(db.devices).insert(
+            DevicesCompanion.insert(
+              id: secondDeviceId,
+              shopId: shopCtx.shopId,
+              deviceName: 'Counter Phone 2',
+              deviceCode: 'C2',
+              registeredAtEpochMs: clock.nowEpochMs(),
+            ),
+          );
+      await db.into(db.authSessions).insert(
+            AuthSessionsCompanion.insert(
+              deviceId: secondDeviceId,
+              shopId: shopCtx.shopId,
+              userId: secondCashierId,
+              sessionState: AuthSessionState.AUTHENTICATED,
+              lastActivityEpochMs: clock.nowEpochMs(),
+              authenticatedAtEpochMs: clock.nowEpochMs(),
+              updatedAtEpochMs: clock.nowEpochMs(),
+            ),
+          );
       final ctxA = AuthenticatedCheckoutContext(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
@@ -90,7 +113,7 @@ void main() {
       );
       final ctxB = AuthenticatedCheckoutContext(
         shopId: shopCtx.shopId,
-        deviceId: shopCtx.deviceId,
+        deviceId: secondDeviceId,
         cashierId: secondCashierId,
       );
       final scopeA = CartScope(
@@ -281,6 +304,9 @@ void main() {
 
       try {
         snap1 = await container1.read(shopFoundationBootstrapProvider.future);
+        await container1
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession(shopId: snap1.shopId, deviceId: snap1.deviceId);
         final prodRepo1 = DriftProductRepository(database: db1, timeProvider: clock);
         final cartRepo1 = DriftCartRepository(database: db1, timeProvider: clock);
         final scope = CartScope(
@@ -347,6 +373,9 @@ void main() {
 
       try {
         await container2.read(shopFoundationBootstrapProvider.future);
+        await container2
+            .read(authSessionControllerProvider.notifier)
+            .initializeSession();
         final repo2 = container2.read(checkoutRepositoryProvider);
         final authCtx = container2.read(authenticatedCheckoutContextProvider)!;
 
