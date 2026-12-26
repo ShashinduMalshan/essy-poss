@@ -94,13 +94,12 @@ class ShopSettingsController extends Notifier<ShopSettingsControllerState> {
       if (result is PosSuccess<void>) {
         ref.invalidate(currentShopSettingsProvider);
         ref.invalidate(authShopNameProvider);
-        // Re-sync live session inactivity timeout & shop name immediately.
+        ref.invalidate(shopFoundationBootstrapProvider);
+        // AUDIT-02: Update active session metadata and inactivity timeout in place
+        // without clearing the authenticated session or flashing /splash.
         await ref
             .read(authSessionControllerProvider.notifier)
-            .initializeSession(
-              shopId: session.shopId,
-              deviceId: session.deviceId,
-            );
+            .refreshActiveSessionMetadata();
       }
       return result;
     } finally {

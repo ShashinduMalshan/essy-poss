@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show InsertMode;
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
+import 'package:essy_pos_flutter/core/security/secure_credential_store.dart';
 import 'package:essy_pos_flutter/features/authentication/data/drift_auth_repository.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_repository.dart';
@@ -107,28 +109,33 @@ class AuthSessionControllerState {
 /// never from arbitrary UI widget arguments.
 class AuthSessionController extends Notifier<AuthSessionControllerState> {
   Future<void>? _inFlightInit;
+  int _transitionEpoch = 0;
 
   @override
   AuthSessionControllerState build() {
     _inFlightInit = null;
+    _transitionEpoch = 0;
 
-    // INT-02: Single consolidated bootstrap listener inside AuthSessionController.
+    // INT-02 & AUDIT-01: Single consolidated bootstrap listener inside AuthSessionController.
     ref.listen(shopFoundationBootstrapProvider, (_, next) {
       next.when(
         data: (snapshot) {
           if (state.status == AuthSessionStatus.initializing &&
-              _inFlightInit == null) {
+              _inFlightInit == null &&
+              _transitionEpoch == 0) {
             unawaited(
               initializeSession(
-                shopId: snapshot.shopId,
-                deviceId: snapshot.deviceId,
+                shopId: snapshot?.shopId,
+                deviceId: snapshot?.deviceId,
               ),
             );
           }
         },
         loading: () {},
         error: (_, __) {
-          if (state.status == AuthSessionStatus.initializing) {
+          if (state.status == AuthSessionStatus.initializing &&
+              _transitionEpoch == 0) {
+            _transitionEpoch++;
             ref.read(inactivitySessionServiceProvider).stopTracking();
             state = const AuthSessionControllerState(
               status: AuthSessionStatus.error,
@@ -143,14 +150,15 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
 
     final bootstrap = ref.read(shopFoundationBootstrapProvider);
     if (bootstrap.hasValue) {
-      final existingSnapshot = bootstrap.requireValue;
+      final existingSnapshot = bootstrap.valueOrNull;
       Future<void>.microtask(() {
         if (state.status == AuthSessionStatus.initializing &&
-            _inFlightInit == null) {
+            _inFlightInit == null &&
+            _transitionEpoch == 0) {
           unawaited(
             initializeSession(
-              shopId: existingSnapshot.shopId,
-              deviceId: existingSnapshot.deviceId,
+              shopId: existingSnapshot?.shopId,
+              deviceId: existingSnapshot?.deviceId,
             ),
           );
         }
@@ -199,6 +207,7 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     String? shopId,
     String? deviceId,
   }) async {
+    final epoch = ++_transitionEpoch;
     state = state.copyWith(
       status: AuthSessionStatus.initializing,
       clearSession: true,
@@ -219,12 +228,18 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
       } else {
         targetShop = await db.getPrimaryShop();
       }
+      if (epoch != _transitionEpoch) {
+        return;
+      }
 
       if (targetShop == null || !targetShop.setupCompleted) {
         ref.read(inactivitySessionServiceProvider).stopTracking();
         final primaryDevice = targetShop != null
             ? await db.getPrimaryDeviceForShop(targetShop.id)
             : null;
+        if (epoch != _transitionEpoch) {
+          return;
+        }
         state = AuthSessionControllerState(
           status: AuthSessionStatus.onboardingRequired,
           shopId: targetShop?.id,
@@ -237,6 +252,9 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
       final resolvedDeviceId = (deviceId != null && deviceId.isNotEmpty)
           ? deviceId
           : (await db.getPrimaryDeviceForShop(targetShop.id))?.id;
+      if (epoch != _transitionEpoch) {
+        return;
+      }
 
       if (resolvedDeviceId == null || resolvedDeviceId.isEmpty) {
         ref.read(inactivitySessionServiceProvider).stopTracking();
@@ -252,6 +270,9 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
             shopId: targetShop.id,
             deviceId: resolvedDeviceId,
           );
+      if (epoch != _transitionEpoch) {
+        return;
+      }
 
       if (restored == null ||
           restored.sessionState == AuthSessionState.LOGGED_OUT) {
@@ -277,8 +298,11 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         return;
       }
 
-      await _activateVerifiedSession(restored);
+      await _activateVerifiedSession(restored, expectedEpoch: epoch);
     } on Object {
+      if (epoch != _transitionEpoch) {
+        return;
+      }
       ref.read(inactivitySessionServiceProvider).stopTracking();
       state = AuthSessionControllerState(
         status: AuthSessionStatus.error,
@@ -288,6 +312,48 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         errorMessage: 'Failed to restore local authentication session.',
         errorCode: 'storageError',
       );
+    }
+  }
+
+  /// AUDIT-02: Refreshes shop name and inactivity lock duration in place on
+  /// the live authenticated session without clearing authentication or flashing `/splash`.
+  Future<void> refreshActiveSessionMetadata() async {
+    final current = state.session;
+    if (!state.isAuthenticated || current == null) {
+      return;
+    }
+    final capturedEpoch = _transitionEpoch;
+    try {
+      final db = ref.read(essyPosDatabaseProvider);
+      final shop = await (db.select(db.shops)
+            ..where((t) => t.id.equals(current.shopId))
+            ..limit(1))
+          .getSingleOrNull();
+      if (shop == null ||
+          capturedEpoch != _transitionEpoch ||
+          !state.isAuthenticated ||
+          state.session == null) {
+        return;
+      }
+
+      final updatedSession = state.session!.withShopMetadata(
+        shopName: shop.name,
+        inactivityLockSeconds: shop.inactivityLockSeconds,
+      );
+      state = state.copyWith(session: updatedSession);
+
+      await ref.read(inactivitySessionServiceProvider).startTracking(
+            inactivityLockSeconds: updatedSession.inactivityLockSeconds,
+            lastActivityEpochMs: updatedSession.lastActivityEpochMs,
+            onLockRequired: lockSession,
+            onPersistActivity: () =>
+                ref.read(authRepositoryProvider).touchSessionActivity(
+                      shopId: updatedSession.shopId,
+                      deviceId: updatedSession.deviceId,
+                    ),
+          );
+    } on Object {
+      // Preserve live authenticated session if metadata refresh fails transiently.
     }
   }
 
@@ -302,13 +368,28 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         code: 'busy',
       );
     }
+    final epoch = ++_transitionEpoch;
     state = state.copyWith(isBusy: true, clearError: true);
 
     final result =
         await ref.read(authRepositoryProvider).registerOwnerAndShop(input);
+    if (epoch != _transitionEpoch) {
+      if (result is PosSuccess<AuthSessionModel>) {
+        await _reconcileAuthoritativeSessionToDb(
+          fallbackShopId: result.data.shopId,
+          fallbackDeviceId: result.data.deviceId,
+        );
+      }
+      return const PosError<AuthenticatedSessionContext>(
+        'Session state changed during onboarding.',
+        code: 'staleTransition',
+      );
+    }
     switch (result) {
       case PosSuccess<AuthSessionModel>(data: final verified):
-        final ctx = await _activateVerifiedSession(verified);
+        final ctx =
+            await _activateVerifiedSession(verified, expectedEpoch: epoch);
+        ref.invalidate(shopFoundationBootstrapProvider);
         return PosSuccess<AuthenticatedSessionContext>(ctx);
       case PosError<AuthSessionModel>(message: final msg, code: final code):
         state = state.copyWith(
@@ -325,10 +406,27 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     required String userId,
     required String pin,
   }) async {
-    final binding = await _resolveDeviceBinding(
-      shopId: state.shopId,
-      deviceId: state.deviceId,
-    );
+    final epoch = ++_transitionEpoch;
+    ({String shopId, String deviceId})? binding;
+    final currentShopId = state.shopId;
+    final currentDeviceId = state.deviceId;
+    if (currentShopId != null &&
+        currentShopId.isNotEmpty &&
+        currentDeviceId != null &&
+        currentDeviceId.isNotEmpty) {
+      binding = (shopId: currentShopId, deviceId: currentDeviceId);
+    } else {
+      binding = await _resolveDeviceBinding(
+        shopId: currentShopId,
+        deviceId: currentDeviceId,
+      );
+      if (epoch != _transitionEpoch) {
+        return const PosError<AuthenticatedSessionContext>(
+          'Session state changed during authentication.',
+          code: 'staleTransition',
+        );
+      }
+    }
     if (binding == null) {
       const err = PosError<AuthenticatedSessionContext>(
         'Local shop device is not initialized.',
@@ -358,9 +456,26 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
           pin: pin,
         );
 
+    // AUDIT-03: If a newer transition (e.g., lock, logout, or newer login/switch)
+    // superseded this attempt while PBKDF2 was running, discard stale state AND
+    // reconcile SQLite auth_sessions to the authoritative newer state!
+    if (epoch != _transitionEpoch) {
+      if (result is PosSuccess<AuthSessionModel>) {
+        await _reconcileAuthoritativeSessionToDb(
+          fallbackShopId: binding.shopId,
+          fallbackDeviceId: binding.deviceId,
+        );
+      }
+      return const PosError<AuthenticatedSessionContext>(
+        'Session state changed during authentication.',
+        code: 'staleTransition',
+      );
+    }
+
     switch (result) {
       case PosSuccess<AuthSessionModel>(data: final verified):
-        final ctx = await _activateVerifiedSession(verified);
+        final ctx =
+            await _activateVerifiedSession(verified, expectedEpoch: epoch);
         return PosSuccess<AuthenticatedSessionContext>(ctx);
       case PosError<AuthSessionModel>(message: final msg, code: final code):
         state = state.copyWith(
@@ -398,10 +513,17 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     required String targetUserId,
     required String pin,
   }) async {
+    final epoch = ++_transitionEpoch;
     final binding = await _resolveDeviceBinding(
       shopId: state.shopId,
       deviceId: state.deviceId,
     );
+    if (epoch != _transitionEpoch) {
+      return const PosError<AuthenticatedSessionContext>(
+        'Session state changed during cashier switch.',
+        code: 'staleTransition',
+      );
+    }
     if (binding == null) {
       const err = PosError<AuthenticatedSessionContext>(
         'Local shop device is not initialized.',
@@ -423,9 +545,23 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
           pin: pin,
         );
 
+    if (epoch != _transitionEpoch) {
+      if (result is PosSuccess<AuthSessionModel>) {
+        await _reconcileAuthoritativeSessionToDb(
+          fallbackShopId: binding.shopId,
+          fallbackDeviceId: binding.deviceId,
+        );
+      }
+      return const PosError<AuthenticatedSessionContext>(
+        'Session state changed during cashier switch.',
+        code: 'staleTransition',
+      );
+    }
+
     switch (result) {
       case PosSuccess<AuthSessionModel>(data: final verified):
-        final ctx = await _activateVerifiedSession(verified);
+        final ctx =
+            await _activateVerifiedSession(verified, expectedEpoch: epoch);
         return PosSuccess<AuthenticatedSessionContext>(ctx);
       case PosError<AuthSessionModel>(message: final msg, code: final code):
         state = state.copyWith(
@@ -439,11 +575,12 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
 
   /// Locks the local session in SQLite and memory without clearing carts.
   Future<void> lockSession() async {
+    final epoch = ++_transitionEpoch;
     ref.read(inactivitySessionServiceProvider).stopTracking();
 
     final currentSession = state.session;
-    final shopId = currentSession?.shopId ?? state.shopId;
-    final deviceId = currentSession?.deviceId ?? state.deviceId;
+    var shopId = currentSession?.shopId ?? state.shopId;
+    var deviceId = currentSession?.deviceId ?? state.deviceId;
     final lockedProfile = currentSession != null
         ? ActiveShopCashierProfile(
             userId: currentSession.userId,
@@ -454,13 +591,6 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
           )
         : state.lockedUser;
 
-    if (shopId != null && deviceId != null) {
-      await ref.read(authRepositoryProvider).lockSession(
-            shopId: shopId,
-            deviceId: deviceId,
-          );
-    }
-
     state = AuthSessionControllerState(
       status: AuthSessionStatus.locked,
       session: null,
@@ -469,22 +599,41 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
       deviceId: deviceId,
       isBusy: false,
     );
+
+    if (shopId == null || deviceId == null) {
+      final binding = await _resolveDeviceBinding(
+        shopId: shopId,
+        deviceId: deviceId,
+      );
+      shopId = binding?.shopId;
+      deviceId = binding?.deviceId;
+      if (epoch == _transitionEpoch && shopId != null && deviceId != null) {
+        state = state.copyWith(shopId: shopId, deviceId: deviceId);
+      }
+    }
+
+    if (shopId != null && deviceId != null) {
+      await ref.read(authRepositoryProvider).lockSession(
+            shopId: shopId,
+            deviceId: deviceId,
+          );
+      if (epoch != _transitionEpoch) {
+        await _reconcileAuthoritativeSessionToDb(
+          fallbackShopId: shopId,
+          fallbackDeviceId: deviceId,
+        );
+      }
+    }
   }
 
   /// Logs out the local session, clears the secure-storage cashier marker, and
   /// preserves unfinished carts in SQLite for future sign-in.
   Future<void> logout() async {
+    final epoch = ++_transitionEpoch;
     ref.read(inactivitySessionServiceProvider).stopTracking();
 
-    final shopId = state.session?.shopId ?? state.shopId;
-    final deviceId = state.session?.deviceId ?? state.deviceId;
-
-    if (shopId != null && deviceId != null) {
-      await ref.read(authRepositoryProvider).logoutSession(
-            shopId: shopId,
-            deviceId: deviceId,
-          );
-    }
+    var shopId = state.session?.shopId ?? state.shopId;
+    var deviceId = state.session?.deviceId ?? state.deviceId;
 
     state = AuthSessionControllerState(
       status: AuthSessionStatus.unauthenticated,
@@ -494,6 +643,31 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
       deviceId: deviceId,
       isBusy: false,
     );
+
+    if (shopId == null || deviceId == null) {
+      final binding = await _resolveDeviceBinding(
+        shopId: shopId,
+        deviceId: deviceId,
+      );
+      shopId = binding?.shopId;
+      deviceId = binding?.deviceId;
+      if (epoch == _transitionEpoch && shopId != null && deviceId != null) {
+        state = state.copyWith(shopId: shopId, deviceId: deviceId);
+      }
+    }
+
+    if (shopId != null && deviceId != null) {
+      await ref.read(authRepositoryProvider).logoutSession(
+            shopId: shopId,
+            deviceId: deviceId,
+          );
+      if (epoch != _transitionEpoch) {
+        await _reconcileAuthoritativeSessionToDb(
+          fallbackShopId: shopId,
+          fallbackDeviceId: deviceId,
+        );
+      }
+    }
   }
 
   /// Records user activity, updating SQLite throttled by [InactivitySessionService].
@@ -537,9 +711,17 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
   }
 
   Future<AuthenticatedSessionContext> _activateVerifiedSession(
-    AuthSessionModel verified,
-  ) async {
+    AuthSessionModel verified, {
+    int? expectedEpoch,
+  }) async {
     final ctx = AuthenticatedSessionContext.fromVerifiedSession(verified);
+    if (expectedEpoch != null && expectedEpoch != _transitionEpoch) {
+      await _reconcileAuthoritativeSessionToDb(
+        fallbackShopId: ctx.shopId,
+        fallbackDeviceId: ctx.deviceId,
+      );
+      return ctx;
+    }
     state = AuthSessionControllerState(
       status: AuthSessionStatus.authenticated,
       session: ctx,
@@ -560,6 +742,59 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
                   ),
         );
     return ctx;
+  }
+
+  /// Reconciles SQLite `auth_sessions` and the secure-storage cashier marker
+  /// to match the authoritative in-memory [state] whenever a stale async
+  /// transition completes out-of-order after a newer transition.
+  Future<void> _reconcileAuthoritativeSessionToDb({
+    required String fallbackShopId,
+    required String fallbackDeviceId,
+  }) async {
+    final current = state;
+    final shopId = current.session?.shopId ?? current.shopId ?? fallbackShopId;
+    final deviceId =
+        current.session?.deviceId ?? current.deviceId ?? fallbackDeviceId;
+    if (shopId.isEmpty || deviceId.isEmpty) {
+      return;
+    }
+
+    final authRepo = ref.read(authRepositoryProvider);
+    switch (current.status) {
+      case AuthSessionStatus.locked:
+        await authRepo.lockSession(shopId: shopId, deviceId: deviceId);
+        return;
+      case AuthSessionStatus.unauthenticated:
+        await authRepo.logoutSession(shopId: shopId, deviceId: deviceId);
+        return;
+      case AuthSessionStatus.authenticated:
+        final active = current.session;
+        if (active == null) {
+          return;
+        }
+        final db = ref.read(essyPosDatabaseProvider);
+        await db.into(db.authSessions).insert(
+              AuthSessionsCompanion.insert(
+                deviceId: active.deviceId,
+                shopId: active.shopId,
+                userId: active.userId,
+                sessionState: AuthSessionState.AUTHENTICATED,
+                lastActivityEpochMs: active.lastActivityEpochMs,
+                authenticatedAtEpochMs: active.authenticatedAtEpochMs,
+                updatedAtEpochMs: ref.read(timeProvider).nowEpochMs(),
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+        await ref.read(secureCredentialStoreProvider).writeSecret(
+              key: PlatformSecureCredentialStore.activeCashierUserIdKey,
+              value: active.userId,
+            );
+        return;
+      case AuthSessionStatus.initializing:
+      case AuthSessionStatus.onboardingRequired:
+      case AuthSessionStatus.error:
+        return;
+    }
   }
 
   Future<({String shopId, String deviceId})?> _resolveDeviceBinding({

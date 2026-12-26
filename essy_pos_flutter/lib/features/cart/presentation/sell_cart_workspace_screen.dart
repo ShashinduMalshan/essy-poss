@@ -3,6 +3,7 @@ import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_error_messages.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_panel.dart';
@@ -89,8 +90,16 @@ class _SellCartWorkspaceScreenState
           ),
         ),
         data: (snapshot) {
+          final shopId =
+              ref.watch(authenticatedSessionContextProvider)?.shopId ??
+                  snapshot?.shopId;
+          if (shopId == null) {
+            return Center(
+              child: Text(l10n.statusInitializingDb),
+            );
+          }
           final catalogPane = _QuickCatalogPane(
-            shopId: snapshot.shopId,
+            shopId: shopId,
             searchController: _searchController,
             searchQuery: _searchQuery,
             onQueryChanged: (q) => setState(() => _searchQuery = q),

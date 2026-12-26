@@ -405,11 +405,13 @@ void main() {
       final container1 = ProviderContainer(
         overrides: [
           essyPosDatabaseProvider.overrideWithValue(db1),
+          seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
           timeProvider.overrideWithValue(clock),
         ],
       );
       try {
-        snap1 = await container1.read(shopFoundationBootstrapProvider.future);
+        snap1 =
+            (await container1.read(shopFoundationBootstrapProvider.future))!;
         await container1
             .read(authSessionControllerProvider.notifier)
             .initializeSession(shopId: snap1.shopId, deviceId: snap1.deviceId);
@@ -519,6 +521,7 @@ void main() {
       final container1 = ProviderContainer(
         overrides: [
           essyPosDatabaseProvider.overrideWithValue(db1),
+          seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
           timeProvider.overrideWithValue(clock),
         ],
       );

@@ -23,6 +23,7 @@ void main() {
         ProviderScope(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(FixedTimeProvider(1766721600000)),
           ],
           child: const EssyPosApp(),
@@ -143,6 +144,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           essyPosDatabaseProvider.overrideWithValue(db),
+          seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
           timeProvider.overrideWithValue(FixedTimeProvider(1766721600000)),
         ],
       );

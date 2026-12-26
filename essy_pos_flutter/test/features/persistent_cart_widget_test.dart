@@ -24,6 +24,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           essyPosDatabaseProvider.overrideWithValue(db),
+          seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
           timeProvider.overrideWithValue(FixedTimeProvider(1766721600000)),
         ],
       );
@@ -41,7 +42,8 @@ void main() {
       expect(find.byKey(CartPanel.panelKey), findsOneWidget);
 
       // Find Red Dhal (KG, Rs. 310.00) and tap to add to persistent cart
-      final snapshot = await container.read(shopFoundationBootstrapProvider.future);
+      final snapshot =
+          (await container.read(shopFoundationBootstrapProvider.future))!;
       final prodRepo = container.read(productRepositoryProvider);
       final dhal = (await prodRepo.findByExactBarcode(
         shopId: snapshot.shopId,
@@ -141,6 +143,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           essyPosDatabaseProvider.overrideWithValue(db),
+          seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
           timeProvider.overrideWithValue(FixedTimeProvider(1766721600000)),
         ],
       );

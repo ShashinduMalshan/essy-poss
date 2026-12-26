@@ -61,12 +61,14 @@ void main() {
         final c1 = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db1),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],
         );
         try {
-          final snap = await c1.read(shopFoundationBootstrapProvider.future);
+          final snap =
+              (await c1.read(shopFoundationBootstrapProvider.future))!;
           shopId = snap.shopId;
           deviceId = snap.deviceId;
           ownerId = snap.activeUserId;
@@ -296,6 +298,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
             cashierRepositoryProvider.overrideWithValue(slowRepo),
@@ -304,7 +307,7 @@ void main() {
         addTearDown(container.dispose);
 
         final snap =
-            await container.read(shopFoundationBootstrapProvider.future);
+            (await container.read(shopFoundationBootstrapProvider.future))!;
         await container
             .read(authSessionControllerProvider.notifier)
             .initializeSession(shopId: snap.shopId, deviceId: snap.deviceId);
@@ -353,6 +356,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],

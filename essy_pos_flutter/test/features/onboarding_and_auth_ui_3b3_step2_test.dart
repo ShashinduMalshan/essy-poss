@@ -369,6 +369,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],

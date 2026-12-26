@@ -24,6 +24,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         essyPosDatabaseProvider.overrideWithValue(db),
+        seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
         timeProvider.overrideWithValue(
           FixedTimeProvider(
             DateTime.utc(2026, 12, 26, 4, 0, 0).millisecondsSinceEpoch,
@@ -41,7 +42,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final snapshot = await container.read(shopFoundationBootstrapProvider.future);
+    final snapshot =
+        (await container.read(shopFoundationBootstrapProvider.future))!;
     final prodRepo = container.read(productRepositoryProvider);
     final biscuit = (await prodRepo.findByExactBarcode(
       shopId: snapshot.shopId,

@@ -123,7 +123,8 @@ class Phase1PlaceholderView extends ConsumerWidget {
                               const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                               SizedBox(width: spacing.md),
                               Expanded(
@@ -146,27 +147,36 @@ class Phase1PlaceholderView extends ConsumerWidget {
                               SizedBox(height: spacing.md),
                               FilledButton.icon(
                                 onPressed: () {
-                                  ref.invalidate(shopFoundationBootstrapProvider);
+                                  ref.invalidate(
+                                      shopFoundationBootstrapProvider);
                                 },
                                 icon: const Icon(Icons.refresh),
                                 label: Text(l10n.statusRetryAction),
                               ),
                             ],
                           ),
-                          data: (snapshot) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                descriptionBuilder(l10n, snapshot),
+                          data: (snapshot) {
+                            if (snapshot == null) {
+                              return Text(
+                                l10n.statusInitializingDb,
                                 style: theme.textTheme.bodyLarge,
-                              ),
-                              SizedBox(height: spacing.md),
-                              Text(
-                                l10n.moreTimezoneCurrencyMeta,
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                            ],
-                          ),
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  descriptionBuilder(l10n, snapshot),
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                                SizedBox(height: spacing.md),
+                                Text(
+                                  l10n.moreTimezoneCurrencyMeta,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

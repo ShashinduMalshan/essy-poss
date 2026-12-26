@@ -199,6 +199,26 @@ class AuthenticatedSessionContext {
     );
   }
 
+  /// Returns an updated context reflecting saved shop metadata (name &
+  /// inactivity timeout) without altering actor identity or session validity.
+  AuthenticatedSessionContext withShopMetadata({
+    required String shopName,
+    required int inactivityLockSeconds,
+  }) {
+    return AuthenticatedSessionContext._(
+      shopId: shopId,
+      shopName: shopName,
+      userId: userId,
+      userFullName: userFullName,
+      phoneOrUsername: phoneOrUsername,
+      deviceId: deviceId,
+      role: role,
+      authenticatedAtEpochMs: authenticatedAtEpochMs,
+      lastActivityEpochMs: lastActivityEpochMs,
+      inactivityLockSeconds: inactivityLockSeconds,
+    );
+  }
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||

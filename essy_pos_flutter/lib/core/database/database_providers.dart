@@ -26,20 +26,32 @@ final databaseInitializerProvider = Provider<DatabaseInitializer>((ref) {
   );
 });
 
+/// Explicitly controls whether an empty local SQLite database should be
+/// auto-seeded with the Sri Lankan demo shop (`Sampath Grocery & Stores`).
+///
+/// MUST remain `false` in production so fresh installations start with an empty
+/// database and route to `/onboarding` (AUDIT-01). Development/test harnesses
+/// may opt in via provider override.
+final seedDemoShopOnEmptyDatabaseProvider = Provider<bool>((ref) => false);
+
 /// Non-blocking startup bootstrap provider.
 ///
-/// Opens/migrates the Drift v2 SQLite database on its background isolate,
-/// seeds the starter Sri Lankan shop if empty, and resolves live shop counts
-/// without blocking the first UI frame or launching unnecessary background workers.
+/// Opens and migrates the Drift SQLite database on its background isolate
+/// without blocking the first UI frame. On a fresh production install (when
+/// [seedDemoShopOnEmptyDatabaseProvider] is `false`), returns `null` so
+/// `AuthSessionController` transitions cleanly to `onboardingRequired`.
 final shopFoundationBootstrapProvider =
-    FutureProvider<ShopFoundationSnapshot>((ref) async {
-  final initializer = ref.watch(databaseInitializerProvider);
+    FutureProvider<ShopFoundationSnapshot?>((ref) async {
   final database = ref.watch(essyPosDatabaseProvider);
+  final shouldSeedDemo = ref.watch(seedDemoShopOnEmptyDatabaseProvider);
 
-  await initializer.ensureInitialized();
-  final snapshot = await database.loadFoundationSnapshot();
-  if (snapshot == null) {
-    throw StateError('Local shop database initialized without a primary shop record.');
+  // Trigger Drift schema creation / migration safely without seeding demo data.
+  await database.getPrimaryShop();
+
+  if (shouldSeedDemo) {
+    final initializer = ref.watch(databaseInitializerProvider);
+    await initializer.ensureInitialized();
   }
-  return snapshot;
+
+  return database.loadFoundationSnapshot();
 });

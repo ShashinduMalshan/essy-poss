@@ -29,13 +29,14 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
           ],
         );
         addTearDown(container.dispose);
 
         final snap =
-            await container.read(shopFoundationBootstrapProvider.future);
+            (await container.read(shopFoundationBootstrapProvider.future))!;
         await container
             .read(authSessionControllerProvider.notifier)
             .initializeSession(shopId: snap.shopId, deviceId: snap.deviceId);

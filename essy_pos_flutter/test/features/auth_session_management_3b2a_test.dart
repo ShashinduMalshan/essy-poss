@@ -403,6 +403,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],
@@ -410,7 +411,7 @@ void main() {
         addTearDown(container.dispose);
 
         final snap =
-            await container.read(shopFoundationBootstrapProvider.future);
+            (await container.read(shopFoundationBootstrapProvider.future))!;
         final authController =
             container.read(authSessionControllerProvider.notifier);
         await authController.initializeSession(
@@ -503,6 +504,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],
@@ -510,7 +512,7 @@ void main() {
         addTearDown(container.dispose);
 
         final snap =
-            await container.read(shopFoundationBootstrapProvider.future);
+            (await container.read(shopFoundationBootstrapProvider.future))!;
         final authController =
             container.read(authSessionControllerProvider.notifier);
         await authController.initializeSession(
@@ -656,6 +658,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             essyPosDatabaseProvider.overrideWithValue(db),
+            seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
             timeProvider.overrideWithValue(clock),
             secureCredentialStoreProvider.overrideWithValue(store),
           ],
@@ -663,7 +666,7 @@ void main() {
         addTearDown(container.dispose);
 
         final snap =
-            await container.read(shopFoundationBootstrapProvider.future);
+            (await container.read(shopFoundationBootstrapProvider.future))!;
         final authController =
             container.read(authSessionControllerProvider.notifier);
         await authController.initializeSession(

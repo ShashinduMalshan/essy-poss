@@ -24,6 +24,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         essyPosDatabaseProvider.overrideWithValue(db),
+        seedDemoShopOnEmptyDatabaseProvider.overrideWithValue(true),
         timeProvider.overrideWithValue(
           FixedTimeProvider(
             DateTime.utc(2026, 12, 26, 4, 30, 0).millisecondsSinceEpoch,
