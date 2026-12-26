@@ -5,8 +5,6 @@ import 'package:essy_pos_flutter/app/localization/locale_controller.dart';
 import 'package:essy_pos_flutter/app/router/app_router.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/app/theme/theme_mode_controller.dart';
-import 'package:essy_pos_flutter/core/database/database_providers.dart';
-import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/inactivity_session_service.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +33,13 @@ class _EssyPosAppState extends ConsumerState<EssyPosApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(
+        ref
+            .read(authSessionControllerProvider.notifier)
+            .persistActivityOnPause(),
+      );
+    } else if (state == AppLifecycleState.resumed) {
       unawaited(
         ref.read(authSessionControllerProvider.notifier).checkInactivityNow(),
       );
@@ -51,47 +55,8 @@ class _EssyPosAppState extends ConsumerState<EssyPosApp>
 
   @override
   Widget build(BuildContext context) {
-    // Kick off non-blocking background database initialization and restore any
-    // validated local auth_sessions record without blocking first-frame UI.
-    ref.listen(shopFoundationBootstrapProvider, (_, next) {
-      final snapshot = next.valueOrNull;
-      if (snapshot == null) {
-        return;
-      }
-      final authState = ref.read(authSessionControllerProvider);
-      if (authState.status == AuthSessionStatus.initializing &&
-          !authState.isBusy) {
-        unawaited(
-          ref.read(authSessionControllerProvider.notifier).initializeSession(
-                shopId: snapshot.shopId,
-                deviceId: snapshot.deviceId,
-              ),
-        );
-      }
-    });
-
-    final initialSnapshot =
-        ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    final currentAuth = ref.read(authSessionControllerProvider);
-    if (initialSnapshot != null &&
-        currentAuth.status == AuthSessionStatus.initializing &&
-        !currentAuth.isBusy) {
-      Future<void>.microtask(() {
-        if (!mounted) {
-          return;
-        }
-        final latest = ref.read(authSessionControllerProvider);
-        if (latest.status == AuthSessionStatus.initializing && !latest.isBusy) {
-          unawaited(
-            ref.read(authSessionControllerProvider.notifier).initializeSession(
-                  shopId: initialSnapshot.shopId,
-                  deviceId: initialSnapshot.deviceId,
-                ),
-          );
-        }
-      });
-    }
-
+    // INT-02: Bootstrap & session restoration are owned solely by
+    // AuthSessionController (initialized automatically via appRouterProvider).
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);

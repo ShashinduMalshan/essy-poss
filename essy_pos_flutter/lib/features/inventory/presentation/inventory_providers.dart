@@ -151,7 +151,16 @@ class InventoryActionController extends Notifier<InventoryActionState> {
   static const Uuid _uuid = Uuid();
 
   @override
-  InventoryActionState build() => const InventoryActionState();
+  InventoryActionState build() {
+    // INT-03: Reset in-memory operation ID and last movement when the
+    // authenticated cashier, shop, or device changes.
+    ref.watch(
+      authenticatedSessionContextProvider.select(
+        (s) => s == null ? null : (s.shopId, s.userId, s.deviceId),
+      ),
+    );
+    return const InventoryActionState();
+  }
 
   String ensureOperationId() {
     final existing = state.pendingOperationId;

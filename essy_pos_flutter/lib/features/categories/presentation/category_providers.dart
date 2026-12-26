@@ -1,4 +1,5 @@
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/categories/data/drift_category_repository.dart';
 import 'package:essy_pos_flutter/features/categories/domain/category_model.dart';
 import 'package:essy_pos_flutter/features/categories/domain/category_repository.dart';
@@ -11,26 +12,24 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   );
 });
 
-/// Watches all categories (active & inactive) for the active local shop.
+/// Watches all categories (active & inactive) strictly for the live verified session shop.
 final allShopCategoriesProvider = StreamProvider<List<CategoryModel>>((ref) {
-  final bootstrap = ref.watch(shopFoundationBootstrapProvider);
-  final shopId = bootstrap.valueOrNull?.shopId;
-  if (shopId == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return const Stream<List<CategoryModel>>.empty();
   }
   return ref
       .watch(categoryRepositoryProvider)
-      .watchCategories(shopId: shopId, includeInactive: true);
+      .watchCategories(shopId: session.shopId, includeInactive: true);
 });
 
-/// Watches only active categories for filter bars and product creation selectors.
+/// Watches only active categories strictly for the live verified session shop.
 final activeShopCategoriesProvider = StreamProvider<List<CategoryModel>>((ref) {
-  final bootstrap = ref.watch(shopFoundationBootstrapProvider);
-  final shopId = bootstrap.valueOrNull?.shopId;
-  if (shopId == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return const Stream<List<CategoryModel>>.empty();
   }
   return ref
       .watch(categoryRepositoryProvider)
-      .watchCategories(shopId: shopId, includeInactive: false);
+      .watchCategories(shopId: session.shopId, includeInactive: false);
 });

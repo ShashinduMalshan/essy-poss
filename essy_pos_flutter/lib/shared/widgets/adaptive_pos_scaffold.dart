@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +22,8 @@ class AdaptivePosScaffold extends ConsumerWidget {
   });
 
   static const Key mobileNavigationBarKey = Key('pos_mobile_navigation_bar');
-  static const Key desktopNavigationRailKey = Key('pos_desktop_navigation_rail');
+  static const Key desktopNavigationRailKey =
+      Key('pos_desktop_navigation_rail');
 
   final StatefulNavigationShell navigationShell;
 
@@ -64,79 +68,95 @@ class AdaptivePosScaffold extends ConsumerWidget {
       ),
     ];
 
+    void recordActivity() {
+      unawaited(
+        ref.read(authSessionControllerProvider.notifier).recordUserActivity(),
+      );
+    }
+
     if (useDesktopRail) {
       final theme = Theme.of(context);
       final bootstrapState = ref.watch(shopFoundationBootstrapProvider);
-      return Scaffold(
-        body: SafeArea(
-          child: Row(
-            children: [
-              NavigationRail(
-                key: desktopNavigationRailKey,
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _onSelectBranch,
-                leading: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.storefront,
-                        color: theme.colorScheme.primary,
-                        size: 28,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.appName,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _OfflineStatusPill(
-                        isReady: bootstrapState.hasValue,
-                        label: l10n.statusOfflineReady,
-                      ),
-                    ],
-                  ),
-                ),
-                destinations: [
-                  for (final item in items)
-                    NavigationRailDestination(
-                      icon: Icon(item.icon),
-                      selectedIcon: Icon(item.selectedIcon),
-                      label: Text(item.label),
+      return Listener(
+        key: const Key('pos_activity_listener'),
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => recordActivity(),
+        child: Scaffold(
+          body: SafeArea(
+            child: Row(
+              children: [
+                NavigationRail(
+                  key: desktopNavigationRailKey,
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _onSelectBranch,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
                     ),
-                ],
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: navigationShell),
-            ],
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.storefront,
+                          color: theme.colorScheme.primary,
+                          size: 28,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.appName,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _OfflineStatusPill(
+                          isReady: bootstrapState.hasValue,
+                          label: l10n.statusOfflineReady,
+                        ),
+                      ],
+                    ),
+                  ),
+                  destinations: [
+                    for (final item in items)
+                      NavigationRailDestination(
+                        icon: Icon(item.icon),
+                        selectedIcon: Icon(item.selectedIcon),
+                        label: Text(item.label),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: navigationShell),
+              ],
+            ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: navigationShell,
-      ),
-      bottomNavigationBar: NavigationBar(
-        key: mobileNavigationBarKey,
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onSelectBranch,
-        destinations: [
-          for (final item in items)
-            NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon),
-              label: item.label,
-            ),
-        ],
+    return Listener(
+      key: const Key('pos_activity_listener'),
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => recordActivity(),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: navigationShell,
+        ),
+        bottomNavigationBar: NavigationBar(
+          key: mobileNavigationBarKey,
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _onSelectBranch,
+          destinations: [
+            for (final item in items)
+              NavigationDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: item.label,
+              ),
+          ],
+        ),
       ),
     );
   }

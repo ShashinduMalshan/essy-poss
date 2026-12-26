@@ -1,4 +1,5 @@
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/products/data/drift_product_repository.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_model.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_repository.dart';
@@ -64,28 +65,27 @@ final productFilterControllerProvider =
   ProductFilterController.new,
 );
 
-/// Watches the bounded, indexed list of products for the active shop & filter.
+/// Watches the bounded, indexed list of products strictly for the live
+/// verified [authenticatedSessionContextProvider] shop.
 final filteredProductsProvider = StreamProvider<List<ProductModel>>((ref) {
-  final bootstrap = ref.watch(shopFoundationBootstrapProvider);
-  final shopId = bootstrap.valueOrNull?.shopId;
-  if (shopId == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return const Stream<List<ProductModel>>.empty();
   }
   final filter = ref.watch(productFilterControllerProvider);
   return ref
       .watch(productRepositoryProvider)
-      .watchProducts(shopId: shopId, filter: filter);
+      .watchProducts(shopId: session.shopId, filter: filter);
 });
 
-/// Watches a single product by ID scoped to the active local shop.
+/// Watches a single product by ID strictly scoped to the verified session shop.
 final productDetailProvider =
     StreamProvider.family<ProductModel?, String>((ref, productId) {
-  final bootstrap = ref.watch(shopFoundationBootstrapProvider);
-  final shopId = bootstrap.valueOrNull?.shopId;
-  if (shopId == null) {
+  final session = ref.watch(authenticatedSessionContextProvider);
+  if (session == null) {
     return const Stream<ProductModel?>.empty();
   }
   return ref
       .watch(productRepositoryProvider)
-      .watchProductById(shopId: shopId, productId: productId);
+      .watchProductById(shopId: session.shopId, productId: productId);
 });

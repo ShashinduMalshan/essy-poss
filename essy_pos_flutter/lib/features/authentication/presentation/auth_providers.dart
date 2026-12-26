@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
+import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/features/authentication/data/drift_auth_repository.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
@@ -66,6 +67,9 @@ class AuthSessionControllerState {
   bool get isAuthenticated =>
       status == AuthSessionStatus.authenticated && session != null;
 
+  bool get isOnboardingRequired =>
+      status == AuthSessionStatus.onboardingRequired;
+
   bool get isLocked => status == AuthSessionStatus.locked;
 
   bool get isUnauthenticated => status == AuthSessionStatus.unauthenticated;
@@ -102,27 +106,47 @@ class AuthSessionControllerState {
 /// records (`auth_sessions`, `shops`, `devices`, `users`, `shop_members`) —
 /// never from arbitrary UI widget arguments.
 class AuthSessionController extends Notifier<AuthSessionControllerState> {
+  Future<void>? _inFlightInit;
+
   @override
   AuthSessionControllerState build() {
+    _inFlightInit = null;
+
+    // INT-02: Single consolidated bootstrap listener inside AuthSessionController.
     ref.listen(shopFoundationBootstrapProvider, (_, next) {
-      final snapshot = next.valueOrNull;
-      if (snapshot != null &&
-          state.status == AuthSessionStatus.initializing &&
-          !state.isBusy) {
-        unawaited(
-          initializeSession(
-            shopId: snapshot.shopId,
-            deviceId: snapshot.deviceId,
-          ),
-        );
-      }
+      next.when(
+        data: (snapshot) {
+          if (state.status == AuthSessionStatus.initializing &&
+              _inFlightInit == null) {
+            unawaited(
+              initializeSession(
+                shopId: snapshot.shopId,
+                deviceId: snapshot.deviceId,
+              ),
+            );
+          }
+        },
+        loading: () {},
+        error: (_, __) {
+          if (state.status == AuthSessionStatus.initializing) {
+            ref.read(inactivitySessionServiceProvider).stopTracking();
+            state = const AuthSessionControllerState(
+              status: AuthSessionStatus.error,
+              isBusy: false,
+              errorMessage: 'Failed to initialize local shop database.',
+              errorCode: 'storageError',
+            );
+          }
+        },
+      );
     });
 
-    final existingSnapshot =
-        ref.read(shopFoundationBootstrapProvider).valueOrNull;
-    if (existingSnapshot != null) {
+    final bootstrap = ref.read(shopFoundationBootstrapProvider);
+    if (bootstrap.hasValue) {
+      final existingSnapshot = bootstrap.requireValue;
       Future<void>.microtask(() {
-        if (state.status == AuthSessionStatus.initializing && !state.isBusy) {
+        if (state.status == AuthSessionStatus.initializing &&
+            _inFlightInit == null) {
           unawaited(
             initializeSession(
               shopId: existingSnapshot.shopId,
@@ -131,18 +155,47 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
           );
         }
       });
+    } else if (bootstrap.hasError) {
+      return const AuthSessionControllerState(
+        status: AuthSessionStatus.error,
+        isBusy: false,
+        errorMessage: 'Failed to initialize local shop database.',
+        errorCode: 'storageError',
+      );
     }
 
     return const AuthSessionControllerState();
   }
 
   /// Restores an existing authenticated session on startup after validating:
-  /// 1. `auth_sessions` record for the local device
-  /// 2. `session_state == AUTHENTICATED` and within `inactivity_lock_seconds`
-  /// 3. Active `users` row
-  /// 4. Active `shop_members` row for `(shop_id, user_id)`
-  /// 5. Device ownership (`devices.shop_id == shop_id`)
+  /// 1. Primary shop exists AND `setup_completed == 1` (otherwise `onboardingRequired`)
+  /// 2. `auth_sessions` record for the local device
+  /// 3. `session_state == AUTHENTICATED` and within `inactivity_lock_seconds`
+  /// 4. Active `users` row
+  /// 5. Active `shop_members` row for `(shop_id, user_id)`
+  /// 6. Device ownership (`devices.shop_id == shop_id`)
   Future<void> initializeSession({
+    String? shopId,
+    String? deviceId,
+  }) {
+    final existing = _inFlightInit;
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = _initializeSessionInternal(
+      shopId: shopId,
+      deviceId: deviceId,
+    );
+    _inFlightInit = future;
+    return future.whenComplete(() {
+      if (identical(_inFlightInit, future)) {
+        _inFlightInit = null;
+      }
+    });
+  }
+
+  Future<void> _initializeSessionInternal({
     String? shopId,
     String? deviceId,
   }) async {
@@ -154,22 +207,50 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     );
 
     try {
-      final binding = await _resolveDeviceBinding(
-        shopId: shopId,
-        deviceId: deviceId,
-      );
-      if (binding == null) {
+      final db = ref.read(essyPosDatabaseProvider);
+
+      // INT-01: Check primary shop and setup_completed before attempting session restore.
+      final ShopRow? targetShop;
+      if (shopId != null && shopId.isNotEmpty) {
+        targetShop = await (db.select(db.shops)
+              ..where((t) => t.id.equals(shopId))
+              ..limit(1))
+            .getSingleOrNull();
+      } else {
+        targetShop = await db.getPrimaryShop();
+      }
+
+      if (targetShop == null || !targetShop.setupCompleted) {
         ref.read(inactivitySessionServiceProvider).stopTracking();
-        state = const AuthSessionControllerState(
-          status: AuthSessionStatus.unauthenticated,
+        final primaryDevice = targetShop != null
+            ? await db.getPrimaryDeviceForShop(targetShop.id)
+            : null;
+        state = AuthSessionControllerState(
+          status: AuthSessionStatus.onboardingRequired,
+          shopId: targetShop?.id,
+          deviceId: deviceId ?? primaryDevice?.id,
+          isBusy: false,
+        );
+        return;
+      }
+
+      final resolvedDeviceId = (deviceId != null && deviceId.isNotEmpty)
+          ? deviceId
+          : (await db.getPrimaryDeviceForShop(targetShop.id))?.id;
+
+      if (resolvedDeviceId == null || resolvedDeviceId.isEmpty) {
+        ref.read(inactivitySessionServiceProvider).stopTracking();
+        state = AuthSessionControllerState(
+          status: AuthSessionStatus.onboardingRequired,
+          shopId: targetShop.id,
           isBusy: false,
         );
         return;
       }
 
       final restored = await ref.read(authRepositoryProvider).restoreSession(
-            shopId: binding.shopId,
-            deviceId: binding.deviceId,
+            shopId: targetShop.id,
+            deviceId: resolvedDeviceId,
           );
 
       if (restored == null ||
@@ -177,8 +258,8 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         ref.read(inactivitySessionServiceProvider).stopTracking();
         state = AuthSessionControllerState(
           status: AuthSessionStatus.unauthenticated,
-          shopId: binding.shopId,
-          deviceId: binding.deviceId,
+          shopId: targetShop.id,
+          deviceId: resolvedDeviceId,
           isBusy: false,
         );
         return;
@@ -189,8 +270,8 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         state = AuthSessionControllerState(
           status: AuthSessionStatus.locked,
           lockedUser: _profileFromSession(restored),
-          shopId: binding.shopId,
-          deviceId: binding.deviceId,
+          shopId: targetShop.id,
+          deviceId: resolvedDeviceId,
           isBusy: false,
         );
         return;
@@ -207,6 +288,29 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
         errorMessage: 'Failed to restore local authentication session.',
         errorCode: 'storageError',
       );
+    }
+  }
+
+  /// Completes first-time offline shop + owner registration and transitions
+  /// directly into an authenticated session.
+  Future<PosResult<AuthenticatedSessionContext>> completeOnboarding(
+    OwnerOnboardingInput input,
+  ) async {
+    state = state.copyWith(isBusy: true, clearError: true);
+
+    final result =
+        await ref.read(authRepositoryProvider).registerOwnerAndShop(input);
+    switch (result) {
+      case PosSuccess<AuthSessionModel>(data: final verified):
+        final ctx = await _activateVerifiedSession(verified);
+        return PosSuccess<AuthenticatedSessionContext>(ctx);
+      case PosError<AuthSessionModel>(message: final msg, code: final code):
+        state = state.copyWith(
+          isBusy: false,
+          errorMessage: msg,
+          errorCode: code,
+        );
+        return PosError<AuthenticatedSessionContext>(msg, code: code);
     }
   }
 
@@ -395,6 +499,24 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     final persisted =
         await ref.read(inactivitySessionServiceProvider).recordActivity();
     if (state.isAuthenticated && state.session != null) {
+      final now = ref.read(timeProvider).nowEpochMs();
+      state = state.copyWith(
+        session: state.session!.withLastActivity(now),
+      );
+    }
+    return persisted;
+  }
+
+  /// Persists the exact last-activity timestamp when the app enters the
+  /// background (`AppLifecycleState.paused`) without periodic SQLite writes.
+  Future<bool> persistActivityOnPause() async {
+    final current = state.session;
+    if (!state.isAuthenticated || current == null) {
+      return false;
+    }
+    final persisted =
+        await ref.read(inactivitySessionServiceProvider).flushActivityNow();
+    if (persisted && state.isAuthenticated && state.session != null) {
       final now = ref.read(timeProvider).nowEpochMs();
       state = state.copyWith(
         session: state.session!.withLastActivity(now),

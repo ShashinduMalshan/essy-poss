@@ -98,7 +98,18 @@ class CheckoutControllerState {
 /// crash recovery, and Layer-1 in-memory `isSubmitting` guard against rapid taps.
 class CheckoutController extends Notifier<CheckoutControllerState> {
   @override
-  CheckoutControllerState build() => const CheckoutControllerState();
+  CheckoutControllerState build() {
+    // INT-03: Watch authenticated (shopId, userId, deviceId) so switching
+    // cashiers, locking, or logging out cleanly resets in-memory checkout state
+    // (`lastReceipt`, `clientTransactionId`, `errorMessage`) without touching
+    // persisted SQLite `cart_draft_items` or `checkout_sessions`.
+    ref.watch(
+      authenticatedSessionContextProvider.select(
+        (s) => s == null ? null : (s.shopId, s.userId, s.deviceId),
+      ),
+    );
+    return const CheckoutControllerState();
+  }
 
   /// Loads or creates a SQLite-persisted idempotency token scoped to the active
   /// authenticated `(shopId, cashierId, deviceId)`.

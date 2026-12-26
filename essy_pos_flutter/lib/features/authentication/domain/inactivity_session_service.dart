@@ -101,6 +101,28 @@ class InactivitySessionService {
     return false;
   }
 
+  /// Immediately persists activity to SQLite (bypassing throttle) when the app
+  /// transitions to background (`AppLifecycleState.paused`) so OS kills retain
+  /// the exact last-active timestamp.
+  Future<bool> flushActivityNow() async {
+    if (!_isTracking) {
+      return false;
+    }
+    final now = _timeProvider.nowEpochMs();
+    if (_inactivityLockSeconds > 0 &&
+        now - _lastActivityEpochMs >= _inactivityLockSeconds * 1000) {
+      await _triggerLock();
+      return false;
+    }
+    _lastActivityEpochMs = now;
+    _lastPersistedActivityEpochMs = now;
+    final persist = _onPersistActivity;
+    if (persist != null) {
+      await persist();
+    }
+    return true;
+  }
+
   /// Immediately checks elapsed idle time (e.g., on app resume or manual check).
   ///
   /// Returns `true` if the session exceeded [inactivityLockSeconds] and was locked.

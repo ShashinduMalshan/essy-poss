@@ -115,6 +115,7 @@ enum AuthErrorCode {
 /// Lifecycle states exposed by `AuthSessionController`.
 enum AuthSessionStatus {
   initializing,
+  onboardingRequired,
   unauthenticated,
   authenticated,
   locked,

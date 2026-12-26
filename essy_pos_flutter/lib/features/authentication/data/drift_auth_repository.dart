@@ -549,6 +549,7 @@ class DriftAuthRepository implements AuthRepository {
           .getSingleOrNull();
 
       if (shop == null ||
+          !shop.setupCompleted ||
           device == null ||
           user == null ||
           !user.isActive ||
