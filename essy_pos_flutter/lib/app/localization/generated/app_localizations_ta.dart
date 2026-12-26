@@ -921,4 +921,153 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get inventoryErrorInsufficientStock => 'இந்த குறைப்புக்கு போதுமான இருப்பு இல்லை.';
+
+  @override
+  String get authSplashInitializing => 'உங்கள் கடையை தயார் செய்கிறது...';
+
+  @override
+  String get authSplashErrorTitle => 'கடைத் தரவைத் திறக்க முடியவில்லை';
+
+  @override
+  String get authSplashRetryCta => 'மீண்டும் முயற்சி';
+
+  @override
+  String get authOnboardingTitle => 'கடையை அமைக்கவும்';
+
+  @override
+  String get authOnboardingSubtitle => 'இணையம் இல்லாமல் முழுமையாக வேலை செய்யும்.';
+
+  @override
+  String authOnboardingStepIndicator(int step) {
+    return 'படி $step / 2';
+  }
+
+  @override
+  String get authOnboardingStep1Title => 'உரிமையாளர் கணக்கு';
+
+  @override
+  String get authOnboardingStep2Title => 'கடை விவரங்கள்';
+
+  @override
+  String get authOnboardingOwnerNameLabel => 'உரிமையாளர் முழுப் பெயர்';
+
+  @override
+  String get authOnboardingOwnerPinLabel => 'PIN உருவாக்கவும் (4 - 6 இலக்கங்கள்)';
+
+  @override
+  String get authOnboardingConfirmPinLabel => 'PIN உறுதிப்படுத்தவும்';
+
+  @override
+  String get authOnboardingShopNameLabel => 'கடையின் பெயர்';
+
+  @override
+  String get authOnboardingShopPhoneLabel => 'தொடர்பு எண் (விருப்பம்)';
+
+  @override
+  String get authOnboardingNextCta => 'தொடரவும்';
+
+  @override
+  String get authOnboardingBackCta => 'பின்செல்';
+
+  @override
+  String get authOnboardingCompleteCta => 'அமைப்பை முடி';
+
+  @override
+  String get authValidationOwnerNameRequired => 'உரிமையாளரின் பெயரை உள்ளிடவும்.';
+
+  @override
+  String get authValidationPinFormat => 'PIN 4 முதல் 6 எண்களைக் கொண்டிருக்க வேண்டும்.';
+
+  @override
+  String get authValidationPinMismatch => 'PIN மற்றும் உறுதிப்படுத்தல் PIN பொருந்தவில்லை.';
+
+  @override
+  String get authValidationShopNameRequired => 'கடையின் பெயரை உள்ளிடவும்.';
+
+  @override
+  String get authLoginTitle => 'காசாளர் உள்நுழைவு';
+
+  @override
+  String get authLoginSelectCashier => 'காசாளரைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get authLoginEnterPin => 'PIN உள்ளிடவும்';
+
+  @override
+  String get authLoginSignInCta => 'உள்நுழை';
+
+  @override
+  String get authLoginNoCashiers => 'செயலில் உள்ள கணக்குகள் எதுவும் இல்லை.';
+
+  @override
+  String get authLockTitle => 'கவுண்டர் பூட்டப்பட்டுள்ளது';
+
+  @override
+  String get authLockSubtitle => 'பில்லிங் தொடர PIN உள்ளிடவும்.';
+
+  @override
+  String get authLockCartSavedNotice => 'முடியாத கூடை பாதுகாப்பாக சேமிக்கப்பட்டுள்ளது.';
+
+  @override
+  String get authLockUnlockCta => 'திறக்கவும்';
+
+  @override
+  String get authLockSwitchCashierCta => 'காசாளரை மாற்று';
+
+  @override
+  String get authLockSessionExpiredNotice => 'அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.';
+
+  @override
+  String authPinDotsSemantics(int entered, int max) {
+    return '$max இல் $entered PIN எண்கள் உள்ளிடப்பட்டன';
+  }
+
+  @override
+  String get authPinBackspaceSemantics => 'கடைசி எண்ணை அழி';
+
+  @override
+  String get authPinClearSemantics => 'PIN அழி';
+
+  @override
+  String authPinDigitSemantics(String digit) {
+    return 'எண் $digit';
+  }
+
+  @override
+  String get authPinClearLabel => 'அழி';
+
+  @override
+  String get authRoleOwner => 'உரிமையாளர்';
+
+  @override
+  String get authRoleManager => 'மேலாளர்';
+
+  @override
+  String get authRoleCashier => 'காசாளர்';
+
+  @override
+  String get authErrorInvalidPin => 'தவறான PIN. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String authErrorPinLockedOut(int seconds) {
+    return 'அதிக தவறான முயற்சிகள். $seconds விநாடியில் மீண்டும் முயற்சிக்கவும்.';
+  }
+
+  @override
+  String get authErrorPinLockedGeneric => 'அதிக தவறான முயற்சிகளால் கணக்கு தற்காலிகமாக பூட்டப்பட்டுள்ளது.';
+
+  @override
+  String get authErrorUserInactive => 'இந்த கணக்கு செயலில் இல்லை. உரிமையாளரைத் தொடர்பு கொள்ளவும்.';
+
+  @override
+  String get authErrorUnauthorized => 'இந்த கடைக்கு உங்களுக்கு அனுமதி இல்லை.';
+
+  @override
+  String get authErrorDuplicateUsername => 'இந்த உரிமையாளர் கணக்கு ஏற்கனவே உள்ளது.';
+
+  @override
+  String get authErrorSessionExpired => 'அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.';
+
+  @override
+  String get authErrorGeneric => 'உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 }

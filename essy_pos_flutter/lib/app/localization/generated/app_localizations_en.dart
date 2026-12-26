@@ -921,4 +921,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryErrorInsufficientStock => 'Insufficient stock for this reduction.';
+
+  @override
+  String get authSplashInitializing => 'Preparing your shop...';
+
+  @override
+  String get authSplashErrorTitle => 'Could not open local shop data';
+
+  @override
+  String get authSplashRetryCta => 'Retry';
+
+  @override
+  String get authOnboardingTitle => 'Set Up Your Shop';
+
+  @override
+  String get authOnboardingSubtitle => 'Works completely offline on this counter device.';
+
+  @override
+  String authOnboardingStepIndicator(int step) {
+    return 'Step $step of 2';
+  }
+
+  @override
+  String get authOnboardingStep1Title => 'Owner Account';
+
+  @override
+  String get authOnboardingStep2Title => 'Shop Information';
+
+  @override
+  String get authOnboardingOwnerNameLabel => 'Owner Full Name';
+
+  @override
+  String get authOnboardingOwnerPinLabel => 'Create PIN (4 to 6 digits)';
+
+  @override
+  String get authOnboardingConfirmPinLabel => 'Confirm PIN';
+
+  @override
+  String get authOnboardingShopNameLabel => 'Shop Name';
+
+  @override
+  String get authOnboardingShopPhoneLabel => 'Shop Contact Number (Optional)';
+
+  @override
+  String get authOnboardingNextCta => 'Continue';
+
+  @override
+  String get authOnboardingBackCta => 'Back';
+
+  @override
+  String get authOnboardingCompleteCta => 'Complete Setup';
+
+  @override
+  String get authValidationOwnerNameRequired => 'Enter the shop owner\'s name.';
+
+  @override
+  String get authValidationPinFormat => 'PIN must be 4 to 6 numeric digits.';
+
+  @override
+  String get authValidationPinMismatch => 'PIN and confirmation PIN do not match.';
+
+  @override
+  String get authValidationShopNameRequired => 'Enter your shop name.';
+
+  @override
+  String get authLoginTitle => 'Cashier Sign In';
+
+  @override
+  String get authLoginSelectCashier => 'Select Cashier';
+
+  @override
+  String get authLoginEnterPin => 'Enter PIN';
+
+  @override
+  String get authLoginSignInCta => 'Sign In';
+
+  @override
+  String get authLoginNoCashiers => 'No active staff accounts found for this shop.';
+
+  @override
+  String get authLockTitle => 'Counter Locked';
+
+  @override
+  String get authLockSubtitle => 'Enter your PIN to resume billing.';
+
+  @override
+  String get authLockCartSavedNotice => 'Unfinished cart and checkout records are saved safely.';
+
+  @override
+  String get authLockUnlockCta => 'Unlock';
+
+  @override
+  String get authLockSwitchCashierCta => 'Switch Cashier';
+
+  @override
+  String get authLockSessionExpiredNotice => 'Session is no longer valid. Please sign in again.';
+
+  @override
+  String authPinDotsSemantics(int entered, int max) {
+    return '$entered of $max PIN digits entered';
+  }
+
+  @override
+  String get authPinBackspaceSemantics => 'Delete last digit';
+
+  @override
+  String get authPinClearSemantics => 'Clear PIN';
+
+  @override
+  String authPinDigitSemantics(String digit) {
+    return 'Digit $digit';
+  }
+
+  @override
+  String get authPinClearLabel => 'Clear';
+
+  @override
+  String get authRoleOwner => 'Owner';
+
+  @override
+  String get authRoleManager => 'Manager';
+
+  @override
+  String get authRoleCashier => 'Cashier';
+
+  @override
+  String get authErrorInvalidPin => 'Incorrect PIN. Please try again.';
+
+  @override
+  String authErrorPinLockedOut(int seconds) {
+    return 'Too many incorrect attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String get authErrorPinLockedGeneric => 'Account temporarily locked due to too many incorrect PIN attempts.';
+
+  @override
+  String get authErrorUserInactive => 'This account is inactive. Contact the shop owner.';
+
+  @override
+  String get authErrorUnauthorized => 'You are not authorized for this shop.';
+
+  @override
+  String get authErrorDuplicateUsername => 'This owner account already exists on this device.';
+
+  @override
+  String get authErrorSessionExpired => 'Session expired. Please sign in again.';
+
+  @override
+  String get authErrorGeneric => 'Could not complete authentication locally. Please try again.';
 }

@@ -13,6 +13,9 @@ import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
 import 'package:essy_pos_flutter/core/security/secure_credential_store.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/cashier_login_screen.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/pin_lock_screen.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/splash_screen.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_providers.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/category_providers.dart';
@@ -420,11 +423,11 @@ void main() {
         );
 
         // 1. While initializing, GoRouter shows /splash (never flashes /sell!)
-        expect(find.byKey(const Key('route_gate_splash')), findsOneWidget);
+        expect(find.byKey(SessionBootstrapScreen.screenKey), findsOneWidget);
 
         // After bootstrap + session restore completes, GoRouter redirects to /sell
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('route_gate_splash')), findsNothing);
+        expect(find.byKey(SessionBootstrapScreen.screenKey), findsNothing);
         expect(
           find.byKey(const Key('pos_activity_listener')),
           findsOneWidget,
@@ -492,7 +495,7 @@ void main() {
         tester.binding
             .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('route_gate_lock')), findsOneWidget);
+        expect(find.byKey(PinLockScreen.screenKey), findsOneWidget);
         expect(container.read(authenticatedSessionContextProvider), isNull);
         expect(container.read(filteredProductsProvider).isLoading, isTrue);
         expect(container.read(allShopCategoriesProvider).isLoading, isTrue);
@@ -500,7 +503,7 @@ void main() {
         // 6. Logout redirects to /login
         await container.read(authSessionControllerProvider.notifier).logout();
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('route_gate_login')), findsOneWidget);
+        expect(find.byKey(CashierLoginScreen.screenKey), findsOneWidget);
 
         // Cart remained preserved in SQLite through lock and logout
         final savedCart = await container.read(cartRepositoryProvider).getCart(

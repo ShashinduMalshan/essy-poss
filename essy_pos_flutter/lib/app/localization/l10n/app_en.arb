@@ -606,5 +606,83 @@
   "inventoryEmptyMovements": "No stock movements recorded yet.",
   "inventorySavedMessage": "Stock ledger updated successfully.",
   "inventoryErrorSelectProduct": "Select an active product first.",
-  "inventoryErrorInsufficientStock": "Insufficient stock for this reduction."
+  "inventoryErrorInsufficientStock": "Insufficient stock for this reduction.",
+  "authSplashInitializing": "Preparing your shop...",
+  "authSplashErrorTitle": "Could not open local shop data",
+  "authSplashRetryCta": "Retry",
+  "authOnboardingTitle": "Set Up Your Shop",
+  "authOnboardingSubtitle": "Works completely offline on this counter device.",
+  "authOnboardingStepIndicator": "Step {step} of 2",
+  "@authOnboardingStepIndicator": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "authOnboardingStep1Title": "Owner Account",
+  "authOnboardingStep2Title": "Shop Information",
+  "authOnboardingOwnerNameLabel": "Owner Full Name",
+  "authOnboardingOwnerPinLabel": "Create PIN (4 to 6 digits)",
+  "authOnboardingConfirmPinLabel": "Confirm PIN",
+  "authOnboardingShopNameLabel": "Shop Name",
+  "authOnboardingShopPhoneLabel": "Shop Contact Number (Optional)",
+  "authOnboardingNextCta": "Continue",
+  "authOnboardingBackCta": "Back",
+  "authOnboardingCompleteCta": "Complete Setup",
+  "authValidationOwnerNameRequired": "Enter the shop owner's name.",
+  "authValidationPinFormat": "PIN must be 4 to 6 numeric digits.",
+  "authValidationPinMismatch": "PIN and confirmation PIN do not match.",
+  "authValidationShopNameRequired": "Enter your shop name.",
+  "authLoginTitle": "Cashier Sign In",
+  "authLoginSelectCashier": "Select Cashier",
+  "authLoginEnterPin": "Enter PIN",
+  "authLoginSignInCta": "Sign In",
+  "authLoginNoCashiers": "No active staff accounts found for this shop.",
+  "authLockTitle": "Counter Locked",
+  "authLockSubtitle": "Enter your PIN to resume billing.",
+  "authLockCartSavedNotice": "Unfinished cart and checkout records are saved safely.",
+  "authLockUnlockCta": "Unlock",
+  "authLockSwitchCashierCta": "Switch Cashier",
+  "authLockSessionExpiredNotice": "Session is no longer valid. Please sign in again.",
+  "authPinDotsSemantics": "{entered} of {max} PIN digits entered",
+  "@authPinDotsSemantics": {
+    "placeholders": {
+      "entered": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "authPinBackspaceSemantics": "Delete last digit",
+  "authPinClearSemantics": "Clear PIN",
+  "authPinDigitSemantics": "Digit {digit}",
+  "@authPinDigitSemantics": {
+    "placeholders": {
+      "digit": {
+        "type": "String"
+      }
+    }
+  },
+  "authPinClearLabel": "Clear",
+  "authRoleOwner": "Owner",
+  "authRoleManager": "Manager",
+  "authRoleCashier": "Cashier",
+  "authErrorInvalidPin": "Incorrect PIN. Please try again.",
+  "authErrorPinLockedOut": "Too many incorrect attempts. Try again in {seconds}s.",
+  "@authErrorPinLockedOut": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authErrorPinLockedGeneric": "Account temporarily locked due to too many incorrect PIN attempts.",
+  "authErrorUserInactive": "This account is inactive. Contact the shop owner.",
+  "authErrorUnauthorized": "You are not authorized for this shop.",
+  "authErrorDuplicateUsername": "This owner account already exists on this device.",
+  "authErrorSessionExpired": "Session expired. Please sign in again.",
+  "authErrorGeneric": "Could not complete authentication locally. Please try again."
 }

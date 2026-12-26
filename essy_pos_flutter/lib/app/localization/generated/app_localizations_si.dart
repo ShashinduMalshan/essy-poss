@@ -921,4 +921,153 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get inventoryErrorInsufficientStock => 'මෙම අඩු කිරීමට ප්‍රමාණවත් තොග නොමැත.';
+
+  @override
+  String get authSplashInitializing => 'ඔබේ වෙළඳසැල සූදානම් කරමින්...';
+
+  @override
+  String get authSplashErrorTitle => 'වෙළඳසැල් දත්ත විවෘත කිරීමට නොහැකි විය';
+
+  @override
+  String get authSplashRetryCta => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get authOnboardingTitle => 'වෙළඳසැල සකසන්න';
+
+  @override
+  String get authOnboardingSubtitle => 'අන්තර්ජාලය නොමැතිව සම්පූර්ණයෙන්ම ක්‍රියා කරයි.';
+
+  @override
+  String authOnboardingStepIndicator(int step) {
+    return 'පියවර $step / 2';
+  }
+
+  @override
+  String get authOnboardingStep1Title => 'හිමිකරු ගිණුම';
+
+  @override
+  String get authOnboardingStep2Title => 'වෙළඳසැල් තොරතුරු';
+
+  @override
+  String get authOnboardingOwnerNameLabel => 'හිමිකරුගේ සම්පූර්ණ නම';
+
+  @override
+  String get authOnboardingOwnerPinLabel => 'PIN අංකය සාදන්න (ඉලක්කම් 4 - 6)';
+
+  @override
+  String get authOnboardingConfirmPinLabel => 'PIN අංකය තහවුරු කරන්න';
+
+  @override
+  String get authOnboardingShopNameLabel => 'වෙළඳසැලේ නම';
+
+  @override
+  String get authOnboardingShopPhoneLabel => 'දුරකථන අංකය (විකල්ප)';
+
+  @override
+  String get authOnboardingNextCta => 'ඉදිරියට';
+
+  @override
+  String get authOnboardingBackCta => 'ආපසු';
+
+  @override
+  String get authOnboardingCompleteCta => 'සැකසුම අවසන් කරන්න';
+
+  @override
+  String get authValidationOwnerNameRequired => 'වෙළඳසැල් හිමිකරුගේ නම ඇතුළත් කරන්න.';
+
+  @override
+  String get authValidationPinFormat => 'PIN අංකය ඉලක්කම් 4 සිට 6 දක්වා විය යුතුය.';
+
+  @override
+  String get authValidationPinMismatch => 'PIN අංක දෙක නොගැලපේ.';
+
+  @override
+  String get authValidationShopNameRequired => 'වෙළඳසැලේ නම ඇතුළත් කරන්න.';
+
+  @override
+  String get authLoginTitle => 'මුදල් අයකැමි පිවිසුම';
+
+  @override
+  String get authLoginSelectCashier => 'අයකැමි තෝරන්න';
+
+  @override
+  String get authLoginEnterPin => 'PIN අංකය ඇතුළත් කරන්න';
+
+  @override
+  String get authLoginSignInCta => 'පිවිසෙන්න';
+
+  @override
+  String get authLoginNoCashiers => 'සක්‍රිය ගිණුම් කිසිවක් හමු නොවීය.';
+
+  @override
+  String get authLockTitle => 'කවුන්ටරය අගුළු දමා ඇත';
+
+  @override
+  String get authLockSubtitle => 'බිල්පත් නැවත ආරම්භ කිරීමට PIN ඇතුළත් කරන්න.';
+
+  @override
+  String get authLockCartSavedNotice => 'අවසන් නොකළ කූඩය ආරක්ෂිතව සුරැකී ඇත.';
+
+  @override
+  String get authLockUnlockCta => 'අගුළු අරින්න';
+
+  @override
+  String get authLockSwitchCashierCta => 'අයකැමි මාරු කරන්න';
+
+  @override
+  String get authLockSessionExpiredNotice => 'සැසිය වලංගු නොවේ. කරුණාකර නැවත පිවිසෙන්න.';
+
+  @override
+  String authPinDotsSemantics(int entered, int max) {
+    return 'PIN ඉලක්කම් $max න් $entered ක් ඇතුළත් කර ඇත';
+  }
+
+  @override
+  String get authPinBackspaceSemantics => 'අවසාන ඉලක්කම මකන්න';
+
+  @override
+  String get authPinClearSemantics => 'PIN හිස් කරන්න';
+
+  @override
+  String authPinDigitSemantics(String digit) {
+    return 'ඉලක්කම $digit';
+  }
+
+  @override
+  String get authPinClearLabel => 'හිස්';
+
+  @override
+  String get authRoleOwner => 'හිමිකරු';
+
+  @override
+  String get authRoleManager => 'කළමනාකරු';
+
+  @override
+  String get authRoleCashier => 'අයකැමි';
+
+  @override
+  String get authErrorInvalidPin => 'වැරදි PIN අංකයකි. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String authErrorPinLockedOut(int seconds) {
+    return 'වැරදි උත්සාහයන් වැඩියි. තත්පර $seconds කින් නැවත උත්සාහ කරන්න.';
+  }
+
+  @override
+  String get authErrorPinLockedGeneric => 'වැරදි PIN උත්සාහයන් හේතුවෙන් ගිණුම තාවකාලිකව අගුළු දමා ඇත.';
+
+  @override
+  String get authErrorUserInactive => 'මෙම ගිණුම අක්‍රියයි. වෙළඳසැල් හිමිකරු අමතන්න.';
+
+  @override
+  String get authErrorUnauthorized => 'මෙම වෙළඳසැල සඳහා ඔබට අවසර නැත.';
+
+  @override
+  String get authErrorDuplicateUsername => 'මෙම හිමිකරු ගිණුම දැනටමත් පවතී.';
+
+  @override
+  String get authErrorSessionExpired => 'සැසිය කල් ඉකුත් වී ඇත. නැවත පිවිසෙන්න.';
+
+  @override
+  String get authErrorGeneric => 'පිවිසුම සම්පූර්ණ කිරීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
 }

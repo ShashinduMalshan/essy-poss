@@ -1764,6 +1764,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insufficient stock for this reduction.'**
   String get inventoryErrorInsufficientStock;
+
+  /// No description provided for @authSplashInitializing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your shop...'**
+  String get authSplashInitializing;
+
+  /// No description provided for @authSplashErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open local shop data'**
+  String get authSplashErrorTitle;
+
+  /// No description provided for @authSplashRetryCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get authSplashRetryCta;
+
+  /// No description provided for @authOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Up Your Shop'**
+  String get authOnboardingTitle;
+
+  /// No description provided for @authOnboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Works completely offline on this counter device.'**
+  String get authOnboardingSubtitle;
+
+  /// No description provided for @authOnboardingStepIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 2'**
+  String authOnboardingStepIndicator(int step);
+
+  /// No description provided for @authOnboardingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner Account'**
+  String get authOnboardingStep1Title;
+
+  /// No description provided for @authOnboardingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Information'**
+  String get authOnboardingStep2Title;
+
+  /// No description provided for @authOnboardingOwnerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner Full Name'**
+  String get authOnboardingOwnerNameLabel;
+
+  /// No description provided for @authOnboardingOwnerPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create PIN (4 to 6 digits)'**
+  String get authOnboardingOwnerPinLabel;
+
+  /// No description provided for @authOnboardingConfirmPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get authOnboardingConfirmPinLabel;
+
+  /// No description provided for @authOnboardingShopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Name'**
+  String get authOnboardingShopNameLabel;
+
+  /// No description provided for @authOnboardingShopPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Contact Number (Optional)'**
+  String get authOnboardingShopPhoneLabel;
+
+  /// No description provided for @authOnboardingNextCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authOnboardingNextCta;
+
+  /// No description provided for @authOnboardingBackCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authOnboardingBackCta;
+
+  /// No description provided for @authOnboardingCompleteCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Setup'**
+  String get authOnboardingCompleteCta;
+
+  /// No description provided for @authValidationOwnerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the shop owner\'s name.'**
+  String get authValidationOwnerNameRequired;
+
+  /// No description provided for @authValidationPinFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN must be 4 to 6 numeric digits.'**
+  String get authValidationPinFormat;
+
+  /// No description provided for @authValidationPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN and confirmation PIN do not match.'**
+  String get authValidationPinMismatch;
+
+  /// No description provided for @authValidationShopNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your shop name.'**
+  String get authValidationShopNameRequired;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier Sign In'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginSelectCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Cashier'**
+  String get authLoginSelectCashier;
+
+  /// No description provided for @authLoginEnterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get authLoginEnterPin;
+
+  /// No description provided for @authLoginSignInCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authLoginSignInCta;
+
+  /// No description provided for @authLoginNoCashiers.
+  ///
+  /// In en, this message translates to:
+  /// **'No active staff accounts found for this shop.'**
+  String get authLoginNoCashiers;
+
+  /// No description provided for @authLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter Locked'**
+  String get authLockTitle;
+
+  /// No description provided for @authLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to resume billing.'**
+  String get authLockSubtitle;
+
+  /// No description provided for @authLockCartSavedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished cart and checkout records are saved safely.'**
+  String get authLockCartSavedNotice;
+
+  /// No description provided for @authLockUnlockCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get authLockUnlockCta;
+
+  /// No description provided for @authLockSwitchCashierCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Cashier'**
+  String get authLockSwitchCashierCta;
+
+  /// No description provided for @authLockSessionExpiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Session is no longer valid. Please sign in again.'**
+  String get authLockSessionExpiredNotice;
+
+  /// No description provided for @authPinDotsSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{entered} of {max} PIN digits entered'**
+  String authPinDotsSemantics(int entered, int max);
+
+  /// No description provided for @authPinBackspaceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get authPinBackspaceSemantics;
+
+  /// No description provided for @authPinClearSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear PIN'**
+  String get authPinClearSemantics;
+
+  /// No description provided for @authPinDigitSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit {digit}'**
+  String authPinDigitSemantics(String digit);
+
+  /// No description provided for @authPinClearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get authPinClearLabel;
+
+  /// No description provided for @authRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get authRoleOwner;
+
+  /// No description provided for @authRoleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get authRoleManager;
+
+  /// No description provided for @authRoleCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get authRoleCashier;
+
+  /// No description provided for @authErrorInvalidPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN. Please try again.'**
+  String get authErrorInvalidPin;
+
+  /// No description provided for @authErrorPinLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Try again in {seconds}s.'**
+  String authErrorPinLockedOut(int seconds);
+
+  /// No description provided for @authErrorPinLockedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Account temporarily locked due to too many incorrect PIN attempts.'**
+  String get authErrorPinLockedGeneric;
+
+  /// No description provided for @authErrorUserInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is inactive. Contact the shop owner.'**
+  String get authErrorUserInactive;
+
+  /// No description provided for @authErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not authorized for this shop.'**
+  String get authErrorUnauthorized;
+
+  /// No description provided for @authErrorDuplicateUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'This owner account already exists on this device.'**
+  String get authErrorDuplicateUsername;
+
+  /// No description provided for @authErrorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Please sign in again.'**
+  String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete authentication locally. Please try again.'**
+  String get authErrorGeneric;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

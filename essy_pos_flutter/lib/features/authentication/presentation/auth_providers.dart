@@ -296,6 +296,12 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
   Future<PosResult<AuthenticatedSessionContext>> completeOnboarding(
     OwnerOnboardingInput input,
   ) async {
+    if (state.isBusy) {
+      return const PosError<AuthenticatedSessionContext>(
+        'Onboarding submission is already in progress.',
+        code: 'busy',
+      );
+    }
     state = state.copyWith(isBusy: true, clearError: true);
 
     final result =
@@ -605,4 +611,35 @@ final hasPermissionProvider =
     Provider.family<bool, PosPermission>((ref, permission) {
   final session = ref.watch(authenticatedSessionContextProvider);
   return session?.hasPermission(permission) ?? false;
+});
+
+/// Loads active staff profiles (without `pinHash`) for the current local shop
+/// to display on the offline login screen.
+final activeShopCashiersProvider =
+    FutureProvider<List<ActiveShopCashierProfile>>((ref) async {
+  final shopId = ref.watch(
+    authSessionControllerProvider.select((s) => s.shopId),
+  );
+  if (shopId == null || shopId.isEmpty) {
+    return const <ActiveShopCashierProfile>[];
+  }
+  return ref
+      .watch(authRepositoryProvider)
+      .listActiveShopCashiers(shopId: shopId);
+});
+
+/// Loads the display name of the local shop for pre-auth screens (`/login`).
+final authShopNameProvider = FutureProvider<String?>((ref) async {
+  final shopId = ref.watch(
+    authSessionControllerProvider.select((s) => s.shopId),
+  );
+  final db = ref.watch(essyPosDatabaseProvider);
+  if (shopId != null && shopId.isNotEmpty) {
+    final row = await (db.select(db.shops)
+          ..where((t) => t.id.equals(shopId))
+          ..limit(1))
+        .getSingleOrNull();
+    return row?.name;
+  }
+  return (await db.getPrimaryShop())?.name;
 });

@@ -1,5 +1,9 @@
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/cashier_login_screen.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/owner_onboarding_screen.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/pin_lock_screen.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/splash_screen.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/sell_cart_workspace_screen.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/categories_screen.dart';
 import 'package:essy_pos_flutter/features/checkout/presentation/receipt_detail_screen.dart';
@@ -130,45 +134,28 @@ GoRouter createEssyRouter({
               matchedLocation: state.matchedLocation,
             ),
     routes: [
-      // Phase 3B-3 Step 1 route-gate targets (Step 3 replaces placeholders with full UI).
       GoRoute(
         path: AppRoutes.splash,
         pageBuilder: (context, state) => const NoTransitionPage(
-          child: _AuthRouteGatePlaceholder(
-            screenKey: Key('route_gate_splash'),
-            title: 'Essy POS',
-            subtitle: 'Initializing local shop session...',
-          ),
+          child: SessionBootstrapScreen(),
         ),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
         pageBuilder: (context, state) => const NoTransitionPage(
-          child: _AuthRouteGatePlaceholder(
-            screenKey: Key('route_gate_onboarding'),
-            title: 'Shop Setup Required',
-            subtitle: 'Onboarding route gate active.',
-          ),
+          child: OwnerOnboardingScreen(),
         ),
       ),
       GoRoute(
         path: AppRoutes.login,
         pageBuilder: (context, state) => const NoTransitionPage(
-          child: _AuthRouteGatePlaceholder(
-            screenKey: Key('route_gate_login'),
-            title: 'Sign In Required',
-            subtitle: 'Login route gate active.',
-          ),
+          child: CashierLoginScreen(),
         ),
       ),
       GoRoute(
         path: AppRoutes.lock,
         pageBuilder: (context, state) => const NoTransitionPage(
-          child: _AuthRouteGatePlaceholder(
-            screenKey: Key('route_gate_lock'),
-            title: 'Session Locked',
-            subtitle: 'Lock route gate active.',
-          ),
+          child: PinLockScreen(),
         ),
       ),
       StatefulShellRoute.indexedStack(
