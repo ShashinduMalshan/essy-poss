@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Essy POS</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_sell">විකුණුම්</string>
+    <string name="nav_products">භාණ්ඩ</string>
+    <string name="nav_stock">තොග</string>
+    <string name="nav_sales">බිල්පත්</string>
+    <string name="nav_more">තවත්</string>
+
+    <!-- Common & Status -->
+    <string name="status_offline_ready">අන්තර්ජාලය රහිතව සූදානම්</string>
+    <string name="status_online_ready">සම්බන්ධයි</string>
+    <string name="status_pending_sync">සමමුහුර්ත කිරීමට %1$d ක් ඇත</string>
+    <string name="currency_prefix">රු.</string>
+    <string name="action_ok">හරි</string>
+    <string name="action_save">සුරකින්න</string>
+    <string name="action_cancel">අවලංගු කරන්න</string>
+    <string name="action_close">වසන්න</string>
+    <string name="action_edit">සංස්කරණය</string>
+    <string name="action_apply">යොදන්න</string>
+    <string name="action_clear_entry">මකන්න</string>
+    <string name="label_none">නැත</string>
+
+    <!-- Sell Screen -->
+    <string name="sell_header_title">Essy POS • ඉක්මන් බිල්පත්</string>
+    <string name="sell_default_counter">කවුන්ටරය</string>
+    <string name="sell_search_placeholder">භාණ්ඩයේ නම හෝ බාර්කෝඩ් සොයන්න…</string>
+    <string name="sell_scan_barcode">ස්කෑන්</string>
+    <string name="sell_filter_frequent">නිතර විකිණෙන</string>
+    <string name="sell_filter_all">සියලු භාණ්ඩ</string>
+    <string name="sell_empty_catalog">ගැළපෙන භාණ්ඩ හමු නොවීය.</string>
+    <string name="sell_stock_left">%1$s %2$s ඉතිරියි</string>
+    <string name="sell_price_per_unit">%1$s 1ක මිල</string>
+    <string name="sell_low_stock">තොග අඩුයි</string>
+    <string name="sell_out_of_stock">අවසන්</string>
+    <string name="sell_tap_items_prompt">බිල් කිරීමට භාණ්ඩ තෝරන්න (%1$s)</string>
+    <string name="sell_cart_title">වත්මන් බිල්පත</string>
+    <string name="sell_cart_empty">බිල් කිරීමට ඕනෑම භාණ්ඩයක් ඔබන්න</string>
+    <string name="sell_clear_cart">ඉවත් කරන්න</string>
+    <string name="sell_subtotal">එකතුව</string>
+    <string name="sell_discount">වට්ටම</string>
+    <string name="sell_add_discount">+ වට්ටමක් එක් කරන්න</string>
+    <string name="sell_edit_discount">වට්ටම වෙනස් කරන්න</string>
+    <string name="sell_discount_dialog_title">බිල්පත් වට්ටම (LKR)</string>
+    <string name="sell_discount_max_subtotal">උපරිම එකතුව: %1$s</string>
+    <string name="sell_set_quantity">ප්‍රමාණය යොදන්න</string>
+    <string name="sell_total">මුළු මුදල</string>
+    <string name="sell_checkout_cta">ගෙවීම %1$s</string>
+    <string name="sell_view_cart_cta">බිල (%1$d)</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">මුදල් ගෙවීම</string>
+    <string name="checkout_items_count">%1$s (භාණ්ඩ %2$d)</string>
+    <string name="checkout_total_due">ගෙවිය යුතු මුළු මුදල</string>
+    <string name="checkout_discount_applied">වට්ටම: -%1$s</string>
+    <string name="checkout_cash_received">ලැබුණු මුදල</string>
+    <string name="checkout_balance_change">ඉතිරි මුදල</string>
+    <string name="checkout_shortfall">හිඟ මුදල</string>
+    <string name="checkout_insufficient_amount">තවත් %1$s ක් අවශ්‍යයි</string>
+    <string name="checkout_exact_cash">නිවැරදි මුදල</string>
+    <string name="checkout_complete_sale">ගනුදෙනුව සම්පූර්ණ කරන්න</string>
+    <string name="checkout_saving">සුරකිමින් පවතී…</string>
+    <string name="checkout_success_title">විකුණුම සාර්ථකව සුරැකිණි</string>
+    <string name="checkout_receipt_number">රිසිට් අංකය #%1$s</string>
+    <string name="checkout_change_to_return">ආපසු දිය යුතු ඉතිරි මුදල</string>
+    <string name="checkout_total_bill_items">මුළු බිල (භාණ්ඩ %1$d)</string>
+    <string name="checkout_sync_outbox_label">සමමුහුර්ත තත්ත්වය</string>
+    <string name="checkout_next_customer">ඊළඟ පාරිභෝගිකයා</string>
+
+    <!-- CameraX Barcode Scanner -->
+    <string name="scanner_title">බාර්කෝඩ් ස්කෑන් කරන්න</string>
+    <string name="scanner_aim_hint">ස්වයංක්‍රීයව ස්කෑන් කිරීමට බාර්කෝඩය කොටුව තුළට යොමු කරන්න</string>
+    <string name="scanner_flash_on">විදුලි පන්දම දල්වන්න</string>
+    <string name="scanner_flash_off">විදුලි පන්දම නිවන්න</string>
+    <string name="scanner_permission_denied">කැමරාවෙන් බාර්කෝඩ් ස්කෑන් කිරීමට කැමරා අවසරය අවශ්‍යයි. පහතින් බාර්කෝඩ් අංකය ඇතුළත් කළ හැක.</string>
+    <string name="scanner_grant_permission">කැමරාවට ඉඩ දෙන්න</string>
+    <string name="scanner_no_camera_available">මෙම උපාංගයේ කැමරාවක් හමු නොවීය. පහතින් බාර්කෝඩ් අංකය ඇතුළත් කරන්න.</string>
+    <string name="scanner_camera_error">කැමරාව ආරම්භ කළ නොහැකි විය. පහතින් බාර්කෝඩ් අංකය ඇතුළත් කරන්න.</string>
+    <string name="scanner_manual_label">හෝ බාර්කෝඩ් අංකය ටයිප් කරන්න</string>
+    <string name="scanner_submit_code">එක් කරන්න</string>
+    <string name="scanner_unknown_title">බාර්කෝඩය හමු නොවීය</string>
+    <string name="scanner_unknown_message">%1$s බාර්කෝඩයට අදාළ භාණ්ඩයක් නැත. නව භාණ්ඩයක් ලෙස එක් කරන්නද?</string>
+    <string name="scanner_create_product_cta">භාණ්ඩය එක් කරන්න</string>
+    <string name="scanner_save_and_add">සුරකින්න සහ බිලට දමන්න</string>
+
+    <!-- Products Management -->
+    <string name="products_header_title">භාණ්ඩ (%1$d)</string>
+    <string name="products_new_cta">+ නව භාණ්ඩයක්</string>
+    <string name="products_edit_title">භාණ්ඩය සංස්කරණය</string>
+    <string name="products_search_placeholder">නම හෝ බාර්කෝඩ් මගින් සොයන්න…</string>
+    <string name="products_show_inactive">අක්‍රිය භාණ්ඩ පෙන්වන්න</string>
+    <string name="products_status_inactive">අක්‍රියයි</string>
+    <string name="products_deactivate">අක්‍රිය කරන්න</string>
+    <string name="products_activate">සක්‍රිය කරන්න</string>
+    <string name="products_field_name">භාණ්ඩයේ නම</string>
+    <string name="products_field_barcode">බාර්කෝඩ් (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="products_field_selling_price">විකුණුම් මිල (LKR)</string>
+    <string name="products_field_cost_price">ගැනුම් මිල (LKR)</string>
+    <string name="products_field_opening_stock">ආරම්භක තොගය</string>
+    <string name="products_field_min_stock">අවම තොග සීමාව</string>
+    <string name="products_field_category">කාණ්ඩය</string>
+    <string name="products_row_subtitle">බාර්කෝඩ්: %1$s • තොගය: %2$s %3$s</string>
+    <string name="products_rbac_readonly_notice">අයකැමි ප්‍රකාරය: භාණ්ඩ බැලීමට පමණි. වෙනස් කිරීමට හිමිකරු හෝ කළමනාකරු ගිණුමට මාරු වන්න.</string>
+
+    <!-- Stock & Ledger -->
+    <string name="stock_header_title">තොග ලේඛනය (අවවාද %1$d)</string>
+    <string name="stock_low_warnings_title">අඩු හෝ අවසන් වූ තොග අවවාද</string>
+    <string name="stock_remaining_label">ඉතිරි තොගය: %1$s %2$s</string>
+    <string name="stock_purchase_cta">+ තොග ගැනීම</string>
+    <string name="stock_recent_movements">මෑත තොග වෙනස්වීම්</string>
+    <string name="stock_balance_short">ශේෂය: %1$s</string>
+    <string name="stock_purchase_dialog_title">තොග එක් කිරීම: %1$s</string>
+    <string name="stock_quantity_unit_label">ප්‍රමාණය (%1$s)</string>
+    <string name="stock_save_ledger_cta">තොගය සුරකින්න</string>
+
+    <!-- Sales History & Refunds -->
+    <string name="sales_header_title">අද දින සහ විකුණුම් ඉතිහාසය</string>
+    <string name="sales_today_net_revenue">අද ශුද්ධ විකුණුම්</string>
+    <string name="sales_today_refunds">ආපසු ගෙවීම්: %1$s</string>
+    <string name="sales_today_transactions">ගනුදෙනු ගණන</string>
+    <string name="sales_bills_count">බිල් %1$d</string>
+    <string name="sales_search_placeholder">රිසිට් අංකය සොයන්න (උදා: C1-)…</string>
+    <string name="sales_empty_message">ගැළපෙන විකුණුම් වාර්තා හමු නොවීය.</string>
+    <string name="sales_refund_cta">ආපසු ගෙවීම</string>
+    <string name="sales_refunded_badge">ආපසු ගෙවා ඇත</string>
+    <string name="sales_partial_refund_badge">කොටසක් ආපසු ගෙවා ඇත</string>
+    <string name="refund_dialog_title">ආපසු ගෙවීම %1$s</string>
+    <string name="refund_reason_label">හේතුව (අනිවාර්යයි)</string>
+    <string name="refund_return_to_stock">භාණ්ඩ නැවත විකුණන තොගයට එක් කරන්න</string>
+    <string name="refund_remaining_qty">විකිණූ: %1$s • ආපසු ගත හැකි: %2$s %3$s</string>
+    <string name="refund_Full_button">සම්පූර්ණ ආපසු ගෙවීම</string>
+    <string name="refund_confirm_cta">ආපසු ගෙවීම තහවුරු කරන්න</string>
+
+    <!-- More, Cashiers, Language & Backup -->
+    <string name="more_header_title">වෙළඳසැල, අයකැමි සහ සැකසුම්</string>
+    <string name="more_outbox_title">දත්ත ආරක්ෂාව සහ සමමුහුර්තකරණය</string>
+    <string name="more_outbox_description">යැවීමට ඇති සමමුහුර්ත වාර්තා: %1$d (දුරකථනය තුළ ආරක්ෂිතව සුරැකී ඇත).</string>
+    <string name="more_timezone_currency_meta">වේලා කලාපය: Asia/Colombo • මුදල්: LKR</string>
+    <string name="more_language_title">භාෂාව / Display Language / மொழி</string>
+    <string name="more_cashier_switch_title">සක්‍රිය අයකැමි සහ ඉක්මන් PIN මාරුව</string>
+    <string name="more_role_label">තනතුර: %1$s</string>
+    <string name="more_active_badge">සක්‍රියයි</string>
+    <string name="more_switch_cta">මාරු වන්න</string>
+    <string name="more_pin_dialog_title">%1$s සඳහා PIN අංකය</string>
+    <string name="more_pin_field_label">PIN අංකය</string>
+    <string name="more_verify_pin_cta">තහවුරු කරන්න</string>
+
+    <!-- Local backup and restore -->
+    <string name="settings_title">සැකසුම්</string>
+    <string name="backup_restore_title">දත්ත උපස්ථ කිරීම සහ ප්‍රතිසාධනය (Backup)</string>
+    <string name="backup_restore_description">වෙළඳසැලේ භාණ්ඩ, විකුණුම්, ආපසු ගෙවීම්, තොග සහ කාර්ය මණ්ඩල වාර්තා ගොනුවකට සුරකින්න හෝ නැවත ලබාගන්න.</string>
+    <string name="backup_security_warning">උපස්ථ ගොනු සංකේතනය කර නොමැති බැවින් ආරක්ෂිත ස්ථානයක තබාගන්න. ප්‍රතිසාධනය කිරීමෙන් දැනට පවතින දත්ත ප්‍රතිස්ථාපනය වේ.</string>
+    <string name="backup_create_action">උපස්ථයක් සාදන්න</string>
+    <string name="backup_restore_action">උපස්ථය ප්‍රතිසාධනය</string>
+    <string name="backup_working">දත්ත සකසමින් පවතී…</string>
+    <string name="backup_export_success">උපස්ථ ගොනුව සාර්ථකව සුරැකිණි.</string>
+    <string name="backup_export_error">උපස්ථය සුරැකීමට නොහැකි විය. ඉඩකඩ පරීක්ෂා කරන්න.</string>
+    <string name="backup_invalid_error">උපස්ථ ගොනුව වලංගු නොවේ. කිසිදු දත්තයක් වෙනස් නොවීය.</string>
+    <string name="backup_restore_success">දත්ත සාර්ථකව ප්‍රතිසාධනය කරන ලදී.</string>
+    <string name="backup_restore_error">ප්‍රතිසාධනය අසාර්ථක විය. පැවති දත්ත ආරක්ෂිතයි.</string>
+    <string name="backup_restore_confirmation_title">ප්‍රතිසාධනය තහවුරු කරන්න</string>
+    <string name="backup_restore_confirmation_message">වෙළඳසැල: %1$s\nවාර්තා ගණන: %2$d\nදිනය: %3$s\n\nමෙමගින් දැනට උපාංගයේ ඇති සියලුම වාර්තා ප්‍රතිස්ථාපනය වේ. ඉදිරියට යාමට තහවුරු කරන්න.</string>
+    <string name="backup_restore_confirm">දත්ත ප්‍රතිස්ථාපනය කරන්න</string>
+    <string name="backup_cancel">අවලංගු කරන්න</string>
+    <string name="error_owner_permission_required">උපස්ථ කිරීම සහ ප්‍රතිසාධනය සඳහා හිමිකරු (Owner) අවසරය අවශ්‍ය වේ.</string>
+</resources>

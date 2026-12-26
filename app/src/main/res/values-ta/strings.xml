@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Essy POS</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_sell">விற்பனை</string>
+    <string name="nav_products">பொருட்கள்</string>
+    <string name="nav_stock">இருப்பு</string>
+    <string name="nav_sales">பில்கள்</string>
+    <string name="nav_more">மேலும்</string>
+
+    <!-- Common & Status -->
+    <string name="status_offline_ready">ஆஃப்லைன் தயார்</string>
+    <string name="status_online_ready">ஆன்லைன்</string>
+    <string name="status_pending_sync">%1$d ஒத்திசைக்க நிலுவை</string>
+    <string name="currency_prefix">ரூ.</string>
+    <string name="action_ok">சரி</string>
+    <string name="action_save">சேமி</string>
+    <string name="action_cancel">ரத்து</string>
+    <string name="action_close">மூடு</string>
+    <string name="action_edit">திருத்து</string>
+    <string name="action_apply">பயன்படுத்து</string>
+    <string name="action_clear_entry">அழி</string>
+    <string name="label_none">இல்லை</string>
+
+    <!-- Sell Screen -->
+    <string name="sell_header_title">Essy POS • விரைவு பில்லிங்</string>
+    <string name="sell_default_counter">கவுண்டர்</string>
+    <string name="sell_search_placeholder">பொருளின் பெயர் அல்லது பார்கோடு தேடுக…</string>
+    <string name="sell_scan_barcode">ஸ்கேன்</string>
+    <string name="sell_filter_frequent">அடிக்கடி விற்பவை</string>
+    <string name="sell_filter_all">அனைத்தும்</string>
+    <string name="sell_empty_catalog">பொருந்தும் பொருட்கள் எதுவும் இல்லை.</string>
+    <string name="sell_stock_left">%1$s %2$s மீதம்</string>
+    <string name="sell_price_per_unit">1 %1$s விலை</string>
+    <string name="sell_low_stock">குறைவு</string>
+    <string name="sell_out_of_stock">இருப்பு இல்லை</string>
+    <string name="sell_tap_items_prompt">பில் போட பொருட்களைத் தொடவும் (%1$s)</string>
+    <string name="sell_cart_title">தற்போதைய பில்</string>
+    <string name="sell_cart_empty">பில்லிங் தொடங்க பொருளைத் தொடவும்</string>
+    <string name="sell_clear_cart">நீக்கு</string>
+    <string name="sell_subtotal">கூட்டுத்தொகை</string>
+    <string name="sell_discount">தள்ளுபடி</string>
+    <string name="sell_add_discount">+ தள்ளுபடி சேர்</string>
+    <string name="sell_edit_discount">தள்ளுபடி மாற்று</string>
+    <string name="sell_discount_dialog_title">பில் தள்ளுபடி (LKR)</string>
+    <string name="sell_discount_max_subtotal">அதிகபட்ச தொகை: %1$s</string>
+    <string name="sell_set_quantity">அளவை அமை</string>
+    <string name="sell_total">மொத்தம்</string>
+    <string name="sell_checkout_cta">அறவிடு %1$s</string>
+    <string name="sell_view_cart_cta">பில் (%1$d)</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">ரொக்கக் கொடுப்பனவு</string>
+    <string name="checkout_items_count">%1$s (%2$d பொருட்கள்)</string>
+    <string name="checkout_total_due">செலுத்த வேண்டிய மொத்தம்</string>
+    <string name="checkout_discount_applied">தள்ளுபடி: -%1$s</string>
+    <string name="checkout_cash_received">பெற்ற பணம்</string>
+    <string name="checkout_balance_change">மீதிப் பணம்</string>
+    <string name="checkout_shortfall">பற்றாக்குறை</string>
+    <string name="checkout_insufficient_amount">இன்னும் %1$s தேவை</string>
+    <string name="checkout_exact_cash">சரியான தொகை</string>
+    <string name="checkout_complete_sale">விற்பனையை முடி</string>
+    <string name="checkout_saving">சேமிக்கிறது…</string>
+    <string name="checkout_success_title">விற்பனை சேமிக்கப்பட்டது</string>
+    <string name="checkout_receipt_number">ரசீது #%1$s</string>
+    <string name="checkout_change_to_return">திருப்பித் தர வேண்டிய மீதி</string>
+    <string name="checkout_total_bill_items">மொத்த பில் (%1$d பொருட்கள்)</string>
+    <string name="checkout_sync_outbox_label">ஒத்திசைவு நிலை</string>
+    <string name="checkout_next_customer">அடுத்த வாடிக்கையாளர்</string>
+
+    <!-- CameraX Barcode Scanner -->
+    <string name="scanner_title">பார்கோடு ஸ்கேன்</string>
+    <string name="scanner_aim_hint">தானாக ஸ்கேன் செய்ய பார்கோடை கட்டத்திற்குள் வைக்கவும்</string>
+    <string name="scanner_flash_on">ஃபிளாஷ் ஆன்</string>
+    <string name="scanner_flash_off">ஃபிளாஷ் ஆஃப்</string>
+    <string name="scanner_permission_denied">கேமரா மூலம் ஸ்கேன் செய்ய அனுமதி தேவை. கீழே பார்கோடு எண்ணை தட்டச்சு செய்யலாம்.</string>
+    <string name="scanner_grant_permission">கேமராவை அனுமதி</string>
+    <string name="scanner_no_camera_available">இந்த சாதனத்தில் கேமரா இல்லை. கீழே பார்கோடு எண்ணை உள்ளிடவும்.</string>
+    <string name="scanner_camera_error">கேமராவைத் தொடங்க முடியவில்லை. கீழே பார்கோடை உள்ளிடவும்.</string>
+    <string name="scanner_manual_label">அல்லது பார்கோடு எண்ணை உள்ளிடவும்</string>
+    <string name="scanner_submit_code">சேர் / தேடு</string>
+    <string name="scanner_unknown_title">பார்கோடு கிடைக்கவில்லை</string>
+    <string name="scanner_unknown_message">%1$s பார்கோடுக்கு பொருள் இல்லை. புதிய பொருளாக உருவாக்கவா?</string>
+    <string name="scanner_create_product_cta">பொருளை உருவாக்கு</string>
+    <string name="scanner_save_and_add">சேமித்து பில்லில் சேர்</string>
+
+    <!-- Products Management -->
+    <string name="products_header_title">பொருட்கள் (%1$d)</string>
+    <string name="products_new_cta">+ புதிய பொருள்</string>
+    <string name="products_edit_title">பொருளைத் திருத்து</string>
+    <string name="products_search_placeholder">பெயர் அல்லது பார்கோடு மூலம் தேடுக…</string>
+    <string name="products_show_inactive">செயலற்றவை காட்டு</string>
+    <string name="products_status_inactive">செயலற்றது</string>
+    <string name="products_deactivate">முடக்கு</string>
+    <string name="products_activate">செயல்படுத்து</string>
+    <string name="products_field_name">பொருளின் பெயர்</string>
+    <string name="products_field_barcode">பார்கோடு (விருப்பத்தேர்வு)</string>
+    <string name="products_field_selling_price">விற்பனை விலை (LKR)</string>
+    <string name="products_field_cost_price">கொள்முதல் விலை (LKR)</string>
+    <string name="products_field_opening_stock">ஆரம்ப இருப்பு</string>
+    <string name="products_field_min_stock">குறைந்தபட்ச இருப்பு எச்சரிக்கை</string>
+    <string name="products_field_category">வகை</string>
+    <string name="products_row_subtitle">பார்கோடு: %1$s • இருப்பு: %2$s %3$s</string>
+    <string name="products_rbac_readonly_notice">காசாளர் முறை: பார்வைக்கு மட்டும். பொருட்களை மாற்ற உரிமையாளர் அல்லது மேலாளராக மாறவும்.</string>
+
+    <!-- Stock & Ledger -->
+    <string name="stock_header_title">இருப்புப் பதிவேடு (%1$d எச்சரிக்கை)</string>
+    <string name="stock_low_warnings_title">குறைந்த இருப்பு எச்சரிக்கைகள்</string>
+    <string name="stock_remaining_label">மீதமுள்ளவை: %1$s %2$s</string>
+    <string name="stock_purchase_cta">+ கொள்முதல்</string>
+    <string name="stock_recent_movements">சமீபத்திய இருப்பு மாற்றங்கள்</string>
+    <string name="stock_balance_short">மீதி: %1$s</string>
+    <string name="stock_purchase_dialog_title">இருப்பு சேர்ப்பு: %1$s</string>
+    <string name="stock_quantity_unit_label">அளவு (%1$s)</string>
+    <string name="stock_save_ledger_cta">பதிவேட்டில் சேமி</string>
+
+    <!-- Sales History & Refunds -->
+    <string name="sales_header_title">இன்றைய &amp; விற்பனை வரலாறு</string>
+    <string name="sales_today_net_revenue">இன்றைய நிகர விற்பனை</string>
+    <string name="sales_today_refunds">பணத்தைத் திரும்பப்பெறல்: %1$s</string>
+    <string name="sales_today_transactions">பரிவர்த்தனைகள்</string>
+    <string name="sales_bills_count">%1$d பில்கள்</string>
+    <string name="sales_search_placeholder">ரசீது எண்ணைத் தேடுக (உ-ம் C1-)…</string>
+    <string name="sales_empty_message">விற்பனை பதிவுகள் எதுவும் இல்லை.</string>
+    <string name="sales_refund_cta">திரும்பப்பெறு</string>
+    <string name="sales_refunded_badge">திருப்பியளிக்கப்பட்டது</string>
+    <string name="sales_partial_refund_badge">பகுதி திருப்பியளிப்பு</string>
+    <string name="refund_dialog_title">பணம் திருப்பியளிப்பு %1$s</string>
+    <string name="refund_reason_label">காரணம் (கட்டாயம்)</string>
+    <string name="refund_return_to_stock">பொருட்களை மீண்டும் விற்பனை இருப்பில் சேர்</string>
+    <string name="refund_remaining_qty">விற்றது: %1$s • திருப்பக்கூடியது: %2$s %3$s</string>
+    <string name="refund_Full_button">முழு திருப்பியளிப்பு</string>
+    <string name="refund_confirm_cta">திருப்பியளிப்பை உறுதிசெய்</string>
+
+    <!-- More, Cashiers, Language & Backup -->
+    <string name="more_header_title">கடை, காசாளர் &amp; அமைப்புகள்</string>
+    <string name="more_outbox_title">ஆஃப்லைன் தரவு பாதுகாப்பு</string>
+    <string name="more_outbox_description">நிலுவையிலுள்ள ஒத்திசைவு நிகழ்வுகள்: %1$d (சாதனத்தில் பாதுகாப்பாக சேமிக்கப்பட்டுள்ளது).</string>
+    <string name="more_timezone_currency_meta">நேர மண்டலம்: Asia/Colombo • நாணயம்: LKR</string>
+    <string name="more_language_title">மொழி / භාෂාව / Display Language</string>
+    <string name="more_cashier_switch_title">செயலில் உள்ள காசாளர் &amp; PIN மாற்றம்</string>
+    <string name="more_role_label">பதவி: %1$s</string>
+    <string name="more_active_badge">செயலில்</string>
+    <string name="more_switch_cta">மாற்று</string>
+    <string name="more_pin_dialog_title">%1$s க்கான PIN ஐ உள்ளிடவும்</string>
+    <string name="more_pin_field_label">காசாளர் PIN</string>
+    <string name="more_verify_pin_cta">உறுதிசெய்</string>
+
+    <!-- Local backup and restore -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="backup_restore_title">காப்புப்பிரதி மற்றும் மீட்டமைப்பு (Backup)</string>
+    <string name="backup_restore_description">கடையின் பொருட்கள், விற்பனை, திருப்பியளிப்பு, இருப்பு மற்றும் பணியாளர் தரவுகளை கோப்பாக சேமிக்கவும் அல்லது மீட்டெடுக்கவும்.</string>
+    <string name="backup_security_warning">காப்புப்பிரதி கோப்புகள் குறியாக்கம் செய்யப்படவில்லை. பாதுகாப்பான இடத்தில் வைக்கவும். மீட்டமைத்தல் தற்போதைய தரவை மாற்றும்.</string>
+    <string name="backup_create_action">காப்புப்பிரதி எடு</string>
+    <string name="backup_restore_action">மீட்டமை</string>
+    <string name="backup_working">தரவு செயலாக்கப்படுகிறது…</string>
+    <string name="backup_export_success">காப்புப்பிரதி வெற்றிகரமாக சேமிக்கப்பட்டது.</string>
+    <string name="backup_export_error">காப்புப்பிரதியை சேமிக்க முடியவில்லை. சேமிப்பக இடத்தைச் சரிபார்க்கவும்.</string>
+    <string name="backup_invalid_error">காப்புப்பிரதி கோப்பு செல்லாதது. எந்த தரவும் மாற்றப்படவில்லை.</string>
+    <string name="backup_restore_success">தரவு வெற்றிகரமாக மீட்டமைக்கப்பட்டது.</string>
+    <string name="backup_restore_error">மீட்டமைப்பு தோல்வியடைந்தது. பழைய தரவு பாதுகாப்பாக உள்ளது.</string>
+    <string name="backup_restore_confirmation_title">மீட்டமைப்பை உறுதிசெய்</string>
+    <string name="backup_restore_confirmation_message">கடை: %1$s\nபதிவுகள்: %2$d\nஉருவாக்கியது: %3$s\n\nமீட்டமைப்பது சாதனத்திலுள்ள அனைத்து தரவையும் மாற்றியமைக்கும். தொடர விரும்புகிறீர்களா?</string>
+    <string name="backup_restore_confirm">தரவை மாற்றியமை</string>
+    <string name="backup_cancel">ரத்து</string>
+    <string name="error_owner_permission_required">காப்புப்பிரதி மற்றும் மீட்டமைப்பிற்கு உரிமையாளர் (Owner) அனுமதி தேவை.</string>
+</resources>

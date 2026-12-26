@@ -1,0 +1,610 @@
+{
+  "@@locale": "en",
+  "appName": "Essy POS",
+  "navSell": "Sell",
+  "navProducts": "Products",
+  "navStock": "Stock",
+  "navSales": "Sales",
+  "navMore": "More",
+  "statusOfflineReady": "Offline Ready",
+  "statusOnlineReady": "Online",
+  "statusPendingSync": "{count} pending sync",
+  "@statusPendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusInitializingDb": "Opening local shop database…",
+  "statusStartupErrorTitle": "Could not open local database",
+  "statusRetryAction": "Retry",
+  "currencyPrefix": "Rs.",
+  "actionOk": "OK",
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionClose": "Close",
+  "actionEdit": "Edit",
+  "actionApply": "Apply",
+  "actionClearEntry": "Clear Entry",
+  "labelNone": "None",
+  "themeModeTitle": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "languageEnglish": "English",
+  "languageSinhala": "සිංහල",
+  "languageTamil": "தமிழ்",
+  "placeholderBadge": "Phase 1 Foundation Placeholder",
+  "placeholderSellSubtitle": "Offline Drift v2 database ready ({shopName} • Counter {deviceCode} • {skuCount} starter SKUs). Rush-hour billing UI lands in Phase 2.",
+  "@placeholderSellSubtitle": {
+    "placeholders": {
+      "shopName": {
+        "type": "String"
+      },
+      "deviceCode": {
+        "type": "String"
+      },
+      "skuCount": {
+        "type": "int"
+      }
+    }
+  },
+  "placeholderProductsSubtitle": "Catalog schema and B-Tree barcode/name indexes active ({skuCount} SKUs across {categoryCount} categories). Product management lands in Phase 2.",
+  "@placeholderProductsSubtitle": {
+    "placeholders": {
+      "skuCount": {
+        "type": "int"
+      },
+      "categoryCount": {
+        "type": "int"
+      }
+    }
+  },
+  "placeholderStockSubtitle": "Immutable stock_movements ledger active ({movementCount} opening movements verified). Inventory workflows land in Phase 3.",
+  "@placeholderStockSubtitle": {
+    "placeholders": {
+      "movementCount": {
+        "type": "int"
+      }
+    }
+  },
+  "placeholderSalesSubtitle": "Atomic sales, sale_items, payments, and v2 sale_refunds tables active. Sales history and refunds land in Phase 3.",
+  "placeholderMoreSubtitle": "Shop profile, PBKDF2 cashier accounts ({cashierCount} members), trilingual localization, and theme controls active.",
+  "@placeholderMoreSubtitle": {
+    "placeholders": {
+      "cashierCount": {
+        "type": "int"
+      }
+    }
+  },
+  "sellHeaderTitle": "Essy POS • Fast Billing",
+  "sellDefaultCounter": "Counter",
+  "sellSearchPlaceholder": "Search item name or scan barcode…",
+  "sellScanBarcode": "Scan",
+  "sellFilterFrequent": "Frequent",
+  "sellFilterAll": "All Items",
+  "sellEmptyCatalog": "No matching products found offline.",
+  "sellStockLeft": "{quantity} {unit} left",
+  "@sellStockLeft": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "sellPricePerUnit": "per {unit}",
+  "@sellPricePerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "sellLowStock": "Low",
+  "sellOutOfStock": "Out",
+  "sellTapItemsPrompt": "Tap items to bill ({cashierName})",
+  "@sellTapItemsPrompt": {
+    "placeholders": {
+      "cashierName": {
+        "type": "String"
+      }
+    }
+  },
+  "sellCartTitle": "Current Bill",
+  "sellCartEmpty": "Tap any product to start billing",
+  "sellClearCart": "Clear",
+  "sellSubtotal": "Subtotal",
+  "sellDiscount": "Discount",
+  "sellAddDiscount": "+ Add Discount",
+  "sellEditDiscount": "Edit Discount",
+  "sellDiscountDialogTitle": "Bill Discount (LKR)",
+  "sellDiscountMaxSubtotal": "Max subtotal: {amount}",
+  "@sellDiscountMaxSubtotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellSetQuantity": "Set Quantity",
+  "sellTotal": "Total",
+  "sellCheckoutCta": "Charge {amount}",
+  "@sellCheckoutCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellViewCartCta": "Cart ({count})",
+  "@sellViewCartCta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutTitle": "Cash Payment",
+  "checkoutItemsCount": "{cashierName} ({count} items)",
+  "@checkoutItemsCount": {
+    "placeholders": {
+      "cashierName": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutTotalDue": "Total Due",
+  "checkoutDiscountApplied": "Discount: -{amount}",
+  "@checkoutDiscountApplied": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutCashReceived": "Cash Received",
+  "checkoutBalanceChange": "Balance / Change",
+  "checkoutShortfall": "Shortfall",
+  "checkoutInsufficientAmount": "Need {amount} more",
+  "@checkoutInsufficientAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutExactCash": "Exact",
+  "checkoutCompleteSale": "Complete Cash Sale",
+  "checkoutSaving": "Saving Locally…",
+  "checkoutSuccessTitle": "Sale Saved Locally",
+  "checkoutReceiptNumber": "Receipt #{receiptNumber}",
+  "@checkoutReceiptNumber": {
+    "placeholders": {
+      "receiptNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutChangeToReturn": "Change to Return",
+  "checkoutTotalBillItems": "Total Bill ({count} items)",
+  "@checkoutTotalBillItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutSyncOutboxLabel": "Sync Outbox",
+  "checkoutNextCustomer": "Next Customer",
+  "scannerTitle": "Scan Barcode",
+  "scannerAimHint": "Align barcode inside the box to scan automatically",
+  "scannerFlashOn": "Flash On",
+  "scannerFlashOff": "Flash Off",
+  "scannerPermissionDenied": "Camera permission is needed to scan barcodes with the camera. You can still type a barcode below.",
+  "scannerGrantPermission": "Allow Camera",
+  "scannerNoCameraAvailable": "No camera was detected on this device. Enter or scan a barcode below.",
+  "scannerCameraError": "Could not start the camera preview. Enter the barcode manually below.",
+  "scannerManualLabel": "Or type barcode number",
+  "scannerSubmitCode": "Add / Lookup",
+  "scannerUnknownTitle": "Barcode Not Found",
+  "scannerUnknownMessage": "No product matches barcode {barcode}. Create a new product with this barcode?",
+  "@scannerUnknownMessage": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerCreateProductCta": "Create Product",
+  "scannerSaveAndAdd": "Save & Add",
+  "productsHeaderTitle": "Products ({count})",
+  "@productsHeaderTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsNewCta": "+ New Product",
+  "productsEditTitle": "Edit Product",
+  "productsSearchPlaceholder": "Filter products by name or barcode…",
+  "productsShowInactive": "Show Inactive",
+  "productsStatusInactive": "INACTIVE",
+  "productsDeactivate": "Deactivate",
+  "productsActivate": "Activate",
+  "productsFieldName": "Product Name",
+  "productsFieldBarcode": "Barcode (Optional)",
+  "productsFieldSellingPrice": "Selling Price (LKR)",
+  "productsFieldCostPrice": "Cost Price (Optional LKR)",
+  "productsFieldOpeningStock": "Opening Stock",
+  "productsFieldMinStock": "Min Stock Alert",
+  "productsFieldCategory": "Category",
+  "productsRowSubtitle": "Barcode: {barcode} • Stock: {quantity} {unit}",
+  "@productsRowSubtitle": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productsRbacReadonlyNotice": "Cashier mode: view-only catalog. Switch to Owner or Manager to add or edit products.",
+  "stockHeaderTitle": "Stock Ledger ({count} alerts)",
+  "@stockHeaderTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockLowWarningsTitle": "Low / Out of Stock Warnings",
+  "stockRemainingLabel": "Remaining: {quantity} {unit}",
+  "@stockRemainingLabel": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockPurchaseCta": "+ Purchase",
+  "stockRecentMovements": "Recent Ledger Movements",
+  "stockBalanceShort": "Bal: {balance}",
+  "@stockBalanceShort": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "stockPurchaseDialogTitle": "Purchase Stock: {productName}",
+  "@stockPurchaseDialogTitle": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "stockQuantityUnitLabel": "Quantity ({unit})",
+  "@stockQuantityUnitLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSaveLedgerCta": "Save Ledger",
+  "salesHeaderTitle": "Today & Sales History",
+  "salesTodayNetRevenue": "Today Net Sales",
+  "salesTodayRefunds": "Refunds: {amount}",
+  "@salesTodayRefunds": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesTodayTransactions": "Transactions",
+  "salesBillsCount": "{count} bills",
+  "@salesBillsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesSearchPlaceholder": "Find receipt number (e.g. C1-)…",
+  "salesEmptyMessage": "No matching sales found.",
+  "salesRefundCta": "Refund",
+  "salesRefundedBadge": "REFUNDED",
+  "salesPartialRefundBadge": "PARTIAL REFUND",
+  "refundDialogTitle": "Refund Sale {saleNumber}",
+  "@refundDialogTitle": {
+    "placeholders": {
+      "saleNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "refundReasonLabel": "Refund Reason (Required)",
+  "refundReturnToStock": "Return items to sellable stock",
+  "refundRemainingQty": "Sold: {soldQty} • Refundable: {refundableQty} {unit}",
+  "@refundRemainingQty": {
+    "placeholders": {
+      "soldQty": {
+        "type": "String"
+      },
+      "refundableQty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "refundFullButton": "Full Refund",
+  "refundConfirmCta": "Confirm Refund",
+  "moreHeaderTitle": "Shop, Cashiers & Settings",
+  "moreOutboxTitle": "Offline Outbox & Data Safety",
+  "moreOutboxDescription": "Pending cloud sync events: {count} (stored safely in SQLite WAL outbox; never discarded offline).",
+  "@moreOutboxDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTimezoneCurrencyMeta": "Timezone: Asia/Colombo • Currency: LKR",
+  "moreLanguageTitle": "Display Language / භාෂාව / மொழி",
+  "moreCashierSwitchTitle": "Active Cashier & Fast PIN Switch",
+  "moreRoleLabel": "Role: {role}",
+  "@moreRoleLabel": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActiveBadge": "ACTIVE",
+  "moreSwitchCta": "Switch",
+  "morePinDialogTitle": "Enter PIN for {cashierName}",
+  "@morePinDialogTitle": {
+    "placeholders": {
+      "cashierName": {
+        "type": "String"
+      }
+    }
+  },
+  "morePinFieldLabel": "Cashier PIN",
+  "moreVerifyPinCta": "Verify PIN",
+  "settingsTitle": "Settings",
+  "backupRestoreTitle": "Local Backup and Restore",
+  "backupRestoreDescription": "Export a portable copy of this shop’s catalog, sales, refunds, payments, stock ledger, staff, and sync records. Choose where to save or open the file.",
+  "backupSecurityWarning": "Backup files are not encrypted and include sensitive shop and staff data. Keep the file in a trusted location. Restore replaces local records on this device.",
+  "backupCreateAction": "Create backup",
+  "backupRestoreAction": "Restore backup",
+  "backupWorking": "Working with local business data…",
+  "backupExportSuccess": "Backup saved successfully.",
+  "backupExportError": "Backup could not be saved. Check the selected location and available storage.",
+  "backupInvalidError": "This backup could not be validated. No business data was changed.",
+  "backupRestoreSuccess": "Backup restored successfully.",
+  "backupRestoreError": "Restore failed. Existing business data was kept unchanged.",
+  "backupRestoreConfirmationTitle": "Confirm restore",
+  "backupRestoreConfirmationMessage": "Shop: {shopName}\nRecords: {recordCount}\nCreated: {createdAt}\n\nRestoring replaces all local records on this device. This cannot be undone. Continue only if this is the intended backup.",
+  "@backupRestoreConfirmationMessage": {
+    "placeholders": {
+      "shopName": {
+        "type": "String"
+      },
+      "recordCount": {
+        "type": "int"
+      },
+      "createdAt": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreConfirm": "Replace local data",
+  "backupCancel": "Cancel",
+  "errorOwnerPermissionRequired": "Owner permission is required for backup and restore.",
+  "productsSearchModeAuto": "Auto",
+  "productsSearchModeName": "Name",
+  "productsSearchModeBarcode": "Barcode",
+  "productsSearchModeSku": "SKU",
+  "productsFilterActive": "Active",
+  "productsFilterInactive": "Inactive",
+  "productsFilterAll": "All",
+  "productsCategoriesCta": "Categories",
+  "productsEmptyTitle": "No matching products",
+  "productsEmptySubtitle": "Adjust your search or category filter, or add a new product.",
+  "productsLoadMore": "Load More",
+  "productsCreateTitle": "New Product",
+  "productsDetailTitle": "Product Details",
+  "productsFieldSku": "SKU (Optional)",
+  "productsFieldUnit": "Unit Type",
+  "productsSellingPriceLabel": "Selling Price",
+  "productsCostPriceLabel": "Cost Price",
+  "productsUnitProfitLabel": "Unit Margin",
+  "productsCurrentStockLabel": "Current Stock",
+  "productsMinStockLabel": "Min Stock Alert",
+  "productsCreatedLabel": "Created",
+  "productsUpdatedLabel": "Last Updated",
+  "productsInactiveCategoryBadge": "Inactive Category",
+  "productsDeactivateConfirmTitle": "Deactivate Product?",
+  "productsDeactivateConfirmMessage": "{productName} will be hidden from active billing. Historical sales and stock records are kept safely.",
+  "@productsDeactivateConfirmMessage": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "productsSavedSuccess": "Product saved locally.",
+  "productsUpdatedSuccess": "Product updated locally.",
+  "productsDeactivateSuccess": "Product deactivated.",
+  "productsActivateSuccess": "Product reactivated.",
+  "productsNotFoundMessage": "Product could not be found.",
+  "categoriesHeaderTitle": "Categories",
+  "categoriesNewCta": "+ New Category",
+  "categoriesCreateTitle": "New Category",
+  "categoriesEditTitle": "Edit Category",
+  "categoriesFieldName": "Category Name",
+  "categoriesFieldSortOrder": "Sort Order (Optional)",
+  "categoriesProductCount": "{active} active / {total} total products",
+  "@categoriesProductCount": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesDeleteCta": "Delete",
+  "categoriesDeleteBlockedHasProducts": "Cannot delete a category with assigned products. Deactivate it or reassign products first.",
+  "categoriesEmptyMessage": "No categories created yet.",
+  "categoriesSavedSuccess": "Category saved locally.",
+  "categoriesUpdatedSuccess": "Category updated locally.",
+  "categoriesDeletedSuccess": "Empty category deleted.",
+  "categoriesStatusInactive": "INACTIVE",
+  "validationNameRequired": "Name is required.",
+  "validationNameTooShort": "Name must be at least 2 characters.",
+  "validationInvalidSku": "SKU must be 2–32 letters, digits, hyphens, dots, or underscores.",
+  "validationInvalidBarcode": "Barcode must be 3–64 characters with no spaces.",
+  "validationSellingPriceInvalid": "Enter a valid selling price greater than Rs. 0.00.",
+  "validationCostPriceInvalid": "Enter a valid non-negative cost price (max 2 decimals).",
+  "validationOpeningStockInvalid": "Enter a valid non-negative opening stock quantity.",
+  "validationMinStockInvalid": "Enter a valid non-negative minimum stock level.",
+  "validationDecimalNotAllowed": "Whole numbers are required for this unit type.",
+  "validationDuplicateBarcode": "This barcode is already assigned to another product.",
+  "validationDuplicateSku": "This SKU is already assigned to another product.",
+  "validationCategoryInactive": "Selected category is inactive. Choose an active category.",
+  "validationDuplicateCategory": "A category with this name already exists.",
+  "cartItemCountLabel": "{count} items",
+  "@cartItemCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotalQuantityLabel": "Total Qty: {quantity}",
+  "@cartTotalQuantityLabel": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "cartUnavailableBadge": "UNAVAILABLE",
+  "cartUnavailableExplanation": "This product was deactivated and cannot be sold. Remove it before checkout.",
+  "cartPriceChangedBanner": "Price changed: {oldPrice} → {newPrice}",
+  "@cartPriceChangedBanner": {
+    "placeholders": {
+      "oldPrice": {
+        "type": "String"
+      },
+      "newPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "cartConfirmNewPriceCta": "Apply New Price",
+  "cartRemoveItemCta": "Remove",
+  "cartClearConfirmTitle": "Clear Entire Cart?",
+  "cartClearConfirmMessage": "Remove all {count} items from the current bill?",
+  "@cartClearConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartClearConfirmAction": "Clear Cart",
+  "cartSetQuantityTitle": "Set Quantity: {productName}",
+  "@cartSetQuantityTitle": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartQuantityHintDecimal": "Enter quantity in {unit} (e.g. 0.5, 1.25)",
+  "@cartQuantityHintDecimal": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cartQuantityHintWhole": "Enter whole quantity in {unit} (e.g. 1, 5)",
+  "@cartQuantityHintWhole": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCheckoutBlockedUnavailable": "Remove unavailable items before checkout.",
+  "cartCheckoutBlockedPriceChange": "Confirm updated prices before checkout.",
+  "cartReadyForNextPhase": "Cart saved offline (Cash checkout lands in Phase 2B-2).",
+  "cartErrorQuantityPositive": "Quantity must be greater than zero.",
+  "cartErrorQuantityLimit": "Quantity exceeds the maximum allowed limit.",
+  "cartErrorOverflow": "Amount exceeds the supported numeric limit.",
+  "cartErrorInactiveProduct": "Inactive product cannot be added or increased.",
+  "sellQuickCatalogTitle": "Quick Add Products",
+  "receiptDetailTitle": "Sale Receipt",
+  "receiptCashierLabel": "Cashier",
+  "receiptDateLabel": "Date & Time",
+  "receiptItemsHeading": "Purchased Items",
+  "receiptNotFoundMessage": "Receipt could not be found.",
+  "checkoutErrorCashPositive": "Enter a valid cash amount greater than Rs. 0.00.",
+  "inventoryOverviewTitle": "Inventory & Stock",
+  "inventoryReceiveStockTitle": "Receive Stock",
+  "inventoryAdjustStockTitle": "Stock Adjustment",
+  "inventoryMovementHistoryTitle": "Stock Movement History",
+  "inventoryLowStockTitle": "Low & Out of Stock",
+  "inventoryActiveSkusLabel": "Active Products",
+  "inventoryLowStockCountLabel": "Low Stock",
+  "inventoryOutOfStockCountLabel": "Out of Stock",
+  "inventoryTotalValueLabel": "Stock Value (Retail)",
+  "inventoryCategoryTotalsTitle": "Stock by Category",
+  "inventorySelectProductLabel": "Select Product",
+  "inventoryAdjustmentTypeLabel": "Adjustment Type",
+  "inventoryReferenceLabel": "Invoice / Reference (Optional)",
+  "inventoryReasonLabel": "Reason / Note (Optional)",
+  "inventoryCurrentStockLabel": "Current Stock",
+  "inventoryProjectedStockLabel": "New Stock Balance",
+  "inventoryTypeOpening": "Opening Stock",
+  "inventoryTypePurchaseReceived": "Purchase Received",
+  "inventoryTypeManualIn": "Increase Stock",
+  "inventoryTypeManualOut": "Reduce Stock",
+  "inventoryTypeDamaged": "Damaged Goods",
+  "inventoryTypeExpired": "Expired Goods",
+  "inventoryTypeSale": "Sale",
+  "inventoryTypeReturn": "Sale Return",
+  "inventoryFilterAll": "All",
+  "inventoryFilterToday": "Today",
+  "inventoryFilterLast7Days": "Last 7 Days",
+  "inventoryEmptyLowStock": "All active products are well stocked.",
+  "inventoryEmptyOutOfStock": "No out-of-stock products.",
+  "inventoryEmptyMovements": "No stock movements recorded yet.",
+  "inventorySavedMessage": "Stock ledger updated successfully.",
+  "inventoryErrorSelectProduct": "Select an active product first.",
+  "inventoryErrorInsufficientStock": "Insufficient stock for this reduction."
+}

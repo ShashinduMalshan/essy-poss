@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Essy POS</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_sell">Sell</string>
+    <string name="nav_products">Products</string>
+    <string name="nav_stock">Stock</string>
+    <string name="nav_sales">Sales</string>
+    <string name="nav_more">More</string>
+
+    <!-- Common & Status -->
+    <string name="status_offline_ready">Offline Ready</string>
+    <string name="status_online_ready">Online</string>
+    <string name="status_pending_sync">%1$d pending sync</string>
+    <string name="currency_prefix">Rs.</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_clear_entry">Clear Entry</string>
+    <string name="label_none">None</string>
+
+    <!-- Sell Screen -->
+    <string name="sell_header_title">Essy POS • Fast Billing</string>
+    <string name="sell_default_counter">Counter</string>
+    <string name="sell_search_placeholder">Search item name or scan barcode…</string>
+    <string name="sell_scan_barcode">Scan</string>
+    <string name="sell_filter_frequent">Frequent</string>
+    <string name="sell_filter_all">All Items</string>
+    <string name="sell_empty_catalog">No matching products found offline.</string>
+    <string name="sell_stock_left">%1$s %2$s left</string>
+    <string name="sell_price_per_unit">per %1$s</string>
+    <string name="sell_low_stock">Low</string>
+    <string name="sell_out_of_stock">Out</string>
+    <string name="sell_tap_items_prompt">Tap items to bill (%1$s)</string>
+    <string name="sell_cart_title">Current Bill</string>
+    <string name="sell_cart_empty">Tap any product to start billing</string>
+    <string name="sell_clear_cart">Clear</string>
+    <string name="sell_subtotal">Subtotal</string>
+    <string name="sell_discount">Discount</string>
+    <string name="sell_add_discount">+ Add Discount</string>
+    <string name="sell_edit_discount">Edit Discount</string>
+    <string name="sell_discount_dialog_title">Bill Discount (LKR)</string>
+    <string name="sell_discount_max_subtotal">Max subtotal: %1$s</string>
+    <string name="sell_set_quantity">Set Quantity</string>
+    <string name="sell_total">Total</string>
+    <string name="sell_checkout_cta">Charge %1$s</string>
+    <string name="sell_view_cart_cta">Cart (%1$d)</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">Cash Payment</string>
+    <string name="checkout_items_count">%1$s (%2$d items)</string>
+    <string name="checkout_total_due">Total Due</string>
+    <string name="checkout_discount_applied">Discount: -%1$s</string>
+    <string name="checkout_cash_received">Cash Received</string>
+    <string name="checkout_balance_change">Balance / Change</string>
+    <string name="checkout_shortfall">Shortfall</string>
+    <string name="checkout_insufficient_amount">Need %1$s more</string>
+    <string name="checkout_exact_cash">Exact</string>
+    <string name="checkout_complete_sale">Complete Cash Sale</string>
+    <string name="checkout_saving">Saving Locally…</string>
+    <string name="checkout_success_title">Sale Saved Locally</string>
+    <string name="checkout_receipt_number">Receipt #%1$s</string>
+    <string name="checkout_change_to_return">Change to Return</string>
+    <string name="checkout_total_bill_items">Total Bill (%1$d items)</string>
+    <string name="checkout_sync_outbox_label">Sync Outbox</string>
+    <string name="checkout_next_customer">Next Customer</string>
+
+    <!-- CameraX Barcode Scanner -->
+    <string name="scanner_title">Scan Barcode</string>
+    <string name="scanner_aim_hint">Align barcode inside the box to scan automatically</string>
+    <string name="scanner_flash_on">Flash On</string>
+    <string name="scanner_flash_off">Flash Off</string>
+    <string name="scanner_permission_denied">Camera permission is needed to scan barcodes with the camera. You can still type a barcode below.</string>
+    <string name="scanner_grant_permission">Allow Camera</string>
+    <string name="scanner_no_camera_available">No camera was detected on this device. Enter or scan a barcode below.</string>
+    <string name="scanner_camera_error">Could not start the camera preview. Enter the barcode manually below.</string>
+    <string name="scanner_manual_label">Or type barcode number</string>
+    <string name="scanner_submit_code">Add / Lookup</string>
+    <string name="scanner_unknown_title">Barcode Not Found</string>
+    <string name="scanner_unknown_message">No product matches barcode %1$s. Create a new product with this barcode?</string>
+    <string name="scanner_create_product_cta">Create Product</string>
+    <string name="scanner_save_and_add">Save &amp; Add</string>
+
+    <!-- Products Management -->
+    <string name="products_header_title">Products (%1$d)</string>
+    <string name="products_new_cta">+ New Product</string>
+    <string name="products_edit_title">Edit Product</string>
+    <string name="products_search_placeholder">Filter products by name or barcode…</string>
+    <string name="products_show_inactive">Show Inactive</string>
+    <string name="products_status_inactive">INACTIVE</string>
+    <string name="products_deactivate">Deactivate</string>
+    <string name="products_activate">Activate</string>
+    <string name="products_field_name">Product Name</string>
+    <string name="products_field_barcode">Barcode (Optional)</string>
+    <string name="products_field_selling_price">Selling Price (LKR)</string>
+    <string name="products_field_cost_price">Cost Price (Optional LKR)</string>
+    <string name="products_field_opening_stock">Opening Stock</string>
+    <string name="products_field_min_stock">Min Stock Alert</string>
+    <string name="products_field_category">Category</string>
+    <string name="products_row_subtitle">Barcode: %1$s • Stock: %2$s %3$s</string>
+    <string name="products_rbac_readonly_notice">Cashier mode: view-only catalog. Switch to Owner or Manager to add or edit products.</string>
+
+    <!-- Stock & Ledger -->
+    <string name="stock_header_title">Stock Ledger (%1$d alerts)</string>
+    <string name="stock_low_warnings_title">Low / Out of Stock Warnings</string>
+    <string name="stock_remaining_label">Remaining: %1$s %2$s</string>
+    <string name="stock_purchase_cta">+ Purchase</string>
+    <string name="stock_recent_movements">Recent Ledger Movements</string>
+    <string name="stock_balance_short">Bal: %1$s</string>
+    <string name="stock_purchase_dialog_title">Purchase Stock: %1$s</string>
+    <string name="stock_quantity_unit_label">Quantity (%1$s)</string>
+    <string name="stock_save_ledger_cta">Save Ledger</string>
+
+    <!-- Sales History & Refunds -->
+    <string name="sales_header_title">Today &amp; Sales History</string>
+    <string name="sales_today_net_revenue">Today Net Sales</string>
+    <string name="sales_today_refunds">Refunds: %1$s</string>
+    <string name="sales_today_transactions">Transactions</string>
+    <string name="sales_bills_count">%1$d bills</string>
+    <string name="sales_search_placeholder">Find receipt number (e.g. C1-)…</string>
+    <string name="sales_empty_message">No matching sales found.</string>
+    <string name="sales_refund_cta">Refund</string>
+    <string name="sales_refunded_badge">REFUNDED</string>
+    <string name="sales_partial_refund_badge">PARTIAL REFUND</string>
+    <string name="refund_dialog_title">Refund Sale %1$s</string>
+    <string name="refund_reason_label">Refund Reason (Required)</string>
+    <string name="refund_return_to_stock">Return items to sellable stock</string>
+    <string name="refund_remaining_qty">Sold: %1$s • Refundable: %2$s %3$s</string>
+    <string name="refund_Full_button">Full Refund</string>
+    <string name="refund_confirm_cta">Confirm Refund</string>
+
+    <!-- More, Cashiers, Language & Backup -->
+    <string name="more_header_title">Shop, Cashiers &amp; Settings</string>
+    <string name="more_outbox_title">Offline Outbox &amp; Data Safety</string>
+    <string name="more_outbox_description">Pending cloud sync events: %1$d (stored safely in SQLite WAL outbox; never discarded offline).</string>
+    <string name="more_timezone_currency_meta">Timezone: Asia/Colombo • Currency: LKR</string>
+    <string name="more_language_title">Display Language / භාෂාව / மொழி</string>
+    <string name="more_cashier_switch_title">Active Cashier &amp; Fast PIN Switch</string>
+    <string name="more_role_label">Role: %1$s</string>
+    <string name="more_active_badge">ACTIVE</string>
+    <string name="more_switch_cta">Switch</string>
+    <string name="more_pin_dialog_title">Enter PIN for %1$s</string>
+    <string name="more_pin_field_label">Cashier PIN</string>
+    <string name="more_verify_pin_cta">Verify PIN</string>
+
+    <!-- Local backup and restore -->
+    <string name="settings_title">Settings</string>
+    <string name="backup_restore_title">Local Backup and Restore</string>
+    <string name="backup_restore_description">Export a portable copy of this shop’s catalog, sales, refunds, payments, stock ledger, staff, and sync records. Choose where to save or open the file.</string>
+    <string name="backup_security_warning">Backup files are not encrypted and include sensitive shop and staff data. Keep the file in a trusted location. Restore replaces local records on this device.</string>
+    <string name="backup_create_action">Create backup</string>
+    <string name="backup_restore_action">Restore backup</string>
+    <string name="backup_working">Working with local business data…</string>
+    <string name="backup_export_success">Backup saved successfully.</string>
+    <string name="backup_export_error">Backup could not be saved. Check the selected location and available storage.</string>
+    <string name="backup_invalid_error">This backup could not be validated. No business data was changed.</string>
+    <string name="backup_restore_success">Backup restored successfully.</string>
+    <string name="backup_restore_error">Restore failed. Existing business data was kept unchanged.</string>
+    <string name="backup_restore_confirmation_title">Confirm restore</string>
+    <string name="backup_restore_confirmation_message">Shop: %1$s\nRecords: %2$d\nCreated: %3$s\n\nRestoring replaces all local records on this device. This cannot be undone. Continue only if this is the intended backup.</string>
+    <string name="backup_restore_confirm">Replace local data</string>
+    <string name="backup_cancel">Cancel</string>
+    <string name="error_owner_permission_required">Owner permission is required for backup and restore.</string>
+</resources>
