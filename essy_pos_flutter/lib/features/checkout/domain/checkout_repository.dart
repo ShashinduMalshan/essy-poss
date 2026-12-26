@@ -33,25 +33,29 @@ abstract interface class CheckoutRepository {
   });
 
   /// Loads an immutable [SaleReceipt] by [saleId] scoped strictly to [shopId].
-  /// When [requestingUserId] is provided, enforces `RolePermissionPolicy`:
+  /// Always enforces `RolePermissionPolicy` for [requestingUserId]:
   /// `CASHIER` can only read their own sales; `MANAGER`/`OWNER` can read all shop sales.
   Future<SaleReceipt?> getReceiptBySaleId({
     required String shopId,
     required String saleId,
-    String? requestingUserId,
+    required String requestingUserId,
   });
 
   /// Loads an immutable [SaleReceipt] by [clientTransactionId] scoped strictly to [shopId].
+  /// Enforces the exact same `RolePermissionPolicy` visibility rules for [requestingUserId].
   Future<SaleReceipt?> getReceiptByClientTransactionId({
     required String shopId,
     required String clientTransactionId,
+    required String requestingUserId,
   });
 
-  /// Streams recent completed receipts for [shopId] (newest first, bounded by [limit]).
-  /// When [requestingUserId] is provided, `CASHIER` receives only their own sales.
+  /// Streams recent completed receipts for [shopId] (newest first, bounded by [limit]/[offset]).
+  /// Enforces `RolePermissionPolicy` in SQL before `LIMIT`/`OFFSET` so `CASHIER`
+  /// receives only their own sales without pagination truncation.
   Stream<List<SaleReceipt>> watchRecentReceipts({
     required String shopId,
-    String? requestingUserId,
+    required String requestingUserId,
     int limit = 50,
+    int offset = 0,
   });
 }

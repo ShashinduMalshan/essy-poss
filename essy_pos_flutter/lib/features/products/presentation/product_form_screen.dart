@@ -135,6 +135,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           UpdateProductInput(
             shopId: bootstrap.shopId,
             deviceId: bootstrap.deviceId,
+            userId: bootstrap.activeUserId,
             productId: widget.productId!,
             name: _nameController.text,
             sku: _skuController.text,

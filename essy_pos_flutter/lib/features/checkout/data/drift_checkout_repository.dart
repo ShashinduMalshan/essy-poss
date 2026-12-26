@@ -240,8 +240,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
     final device = await (_db.select(_db.devices)
           ..where(
             (t) =>
-                t.id.equals(context.deviceId) &
-                t.shopId.equals(context.shopId),
+                t.id.equals(context.deviceId) & t.shopId.equals(context.shopId),
           )
           ..limit(1))
         .getSingleOrNull();
@@ -261,8 +260,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
 
     final cashierUser = await (_db.select(_db.users)
           ..where(
-            (t) =>
-                t.id.equals(context.cashierId) & t.isActive.equals(true),
+            (t) => t.id.equals(context.cashierId) & t.isActive.equals(true),
           )
           ..limit(1))
         .getSingleOrNull();
@@ -441,8 +439,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
           final liveProducts = await (_db.select(_db.products)
                 ..where(
                   (t) =>
-                      t.shopId.equals(context.shopId) &
-                      t.id.isIn(productIds),
+                      t.shopId.equals(context.shopId) & t.id.isIn(productIds),
                 ))
               .get();
           final productsById = <String, ProductRow>{
@@ -821,24 +818,28 @@ class DriftCheckoutRepository implements CheckoutRepository {
   Future<SaleReceipt?> getReceiptBySaleId({
     required String shopId,
     required String saleId,
-    String? requestingUserId,
+    required String requestingUserId,
   }) async {
-    final receipt = await _loadReceiptInTx(shopId: shopId, saleId: saleId);
-    if (receipt == null || requestingUserId == null) {
-      return receipt;
+    final trimmedUserId = requestingUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return null;
     }
     final role = await _resolveActiveMemberRole(
       shopId: shopId,
-      userId: requestingUserId,
+      userId: trimmedUserId,
     );
     if (role == null) {
+      return null;
+    }
+    final receipt = await _loadReceiptInTx(shopId: shopId, saleId: saleId);
+    if (receipt == null) {
       return null;
     }
     if (RolePermissionPolicy.allows(role, PosPermission.viewAllShopSales)) {
       return receipt;
     }
     if (RolePermissionPolicy.allows(role, PosPermission.viewOwnSales) &&
-        receipt.cashierId == requestingUserId) {
+        receipt.cashierId == trimmedUserId) {
       return receipt;
     }
     return null;
@@ -848,7 +849,19 @@ class DriftCheckoutRepository implements CheckoutRepository {
   Future<SaleReceipt?> getReceiptByClientTransactionId({
     required String shopId,
     required String clientTransactionId,
+    required String requestingUserId,
   }) async {
+    final trimmedUserId = requestingUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return null;
+    }
+    final role = await _resolveActiveMemberRole(
+      shopId: shopId,
+      userId: trimmedUserId,
+    );
+    if (role == null) {
+      return null;
+    }
     final sale = await (_db.select(_db.sales)
           ..where(
             (t) =>
@@ -860,46 +873,40 @@ class DriftCheckoutRepository implements CheckoutRepository {
     if (sale == null) {
       return null;
     }
-    return _loadReceiptInTx(shopId: shopId, saleId: sale.id);
+    final receipt = await _loadReceiptInTx(shopId: shopId, saleId: sale.id);
+    if (receipt == null) {
+      return null;
+    }
+    if (RolePermissionPolicy.allows(role, PosPermission.viewAllShopSales)) {
+      return receipt;
+    }
+    if (RolePermissionPolicy.allows(role, PosPermission.viewOwnSales) &&
+        receipt.cashierId == trimmedUserId) {
+      return receipt;
+    }
+    return null;
   }
 
   @override
   Stream<List<SaleReceipt>> watchRecentReceipts({
     required String shopId,
-    String? requestingUserId,
+    required String requestingUserId,
     int limit = 50,
+    int offset = 0,
   }) {
+    final trimmedUserId = requestingUserId.trim();
+    if (trimmedUserId.isEmpty) {
+      return Stream<List<SaleReceipt>>.value(const <SaleReceipt>[]);
+    }
     final safeLimit = limit.clamp(1, 200);
+    final safeOffset = offset < 0 ? 0 : offset;
+
+    // Watch relevant tables and execute the role-scoped SQL query with
+    // `WHERE s.cashier_id = ?` BEFORE `LIMIT`/`OFFSET` for CASHIER roles.
     return _db
         .customSelect(
-          '''
-          SELECT
-            s.id AS sale_id,
-            s.shop_id,
-            sh.name AS shop_name,
-            s.sale_number,
-            s.client_transaction_id,
-            s.cashier_id,
-            u.full_name AS cashier_name,
-            s.created_at_epoch_ms,
-            s.subtotal_cents,
-            s.discount_cents,
-            s.total_cents,
-            s.amount_paid_cents,
-            s.change_given_cents,
-            s.payment_method,
-            s.sync_status
-          FROM sales s
-          INNER JOIN shops sh ON sh.id = s.shop_id
-          INNER JOIN users u ON u.id = s.cashier_id
-          WHERE s.shop_id = ?1
-          ORDER BY s.created_at_epoch_ms DESC
-          LIMIT ?2
-          ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withInt(safeLimit),
-          ],
+          'SELECT COUNT(*) AS tick FROM sales WHERE shop_id = ?1',
+          variables: [Variable.withString(shopId)],
           readsFrom: {
             _db.sales,
             _db.shops,
@@ -908,37 +915,97 @@ class DriftCheckoutRepository implements CheckoutRepository {
             _db.shopMembers,
           },
         )
-        .watch()
-        .asyncMap((saleRows) async {
-          var filteredRows = saleRows;
-          if (requestingUserId != null) {
-            final role = await _resolveActiveMemberRole(
-              shopId: shopId,
-              userId: requestingUserId,
-            );
-            if (role == null) {
-              return const <SaleReceipt>[];
-            }
-            if (!RolePermissionPolicy.allows(
-              role,
-              PosPermission.viewAllShopSales,
-            )) {
-              if (!RolePermissionPolicy.allows(
-                role,
-                PosPermission.viewOwnSales,
-              )) {
-                return const <SaleReceipt>[];
-              }
-              filteredRows = saleRows
-                  .where((r) => r.read<String>('cashier_id') == requestingUserId)
-                  .toList(growable: false);
-            }
+        .watchSingle()
+        .asyncMap((_) async {
+          final role = await _resolveActiveMemberRole(
+            shopId: shopId,
+            userId: trimmedUserId,
+          );
+          if (role == null) {
+            return const <SaleReceipt>[];
           }
-          if (filteredRows.isEmpty) {
+          final canViewAll =
+              RolePermissionPolicy.allows(role, PosPermission.viewAllShopSales);
+          if (!canViewAll &&
+              !RolePermissionPolicy.allows(role, PosPermission.viewOwnSales)) {
+            return const <SaleReceipt>[];
+          }
+
+          final List<QueryRow> saleRows;
+          if (canViewAll) {
+            saleRows = await _db.customSelect(
+              '''
+              SELECT
+                s.id AS sale_id,
+                s.shop_id,
+                sh.name AS shop_name,
+                s.sale_number,
+                s.client_transaction_id,
+                s.cashier_id,
+                u.full_name AS cashier_name,
+                s.created_at_epoch_ms,
+                s.subtotal_cents,
+                s.discount_cents,
+                s.total_cents,
+                s.amount_paid_cents,
+                s.change_given_cents,
+                s.payment_method,
+                s.sync_status
+              FROM sales s
+              INNER JOIN shops sh ON sh.id = s.shop_id
+              INNER JOIN users u ON u.id = s.cashier_id
+              WHERE s.shop_id = ?1
+              ORDER BY s.created_at_epoch_ms DESC
+              LIMIT ?2 OFFSET ?3
+              ''',
+              variables: [
+                Variable.withString(shopId),
+                Variable.withInt(safeLimit),
+                Variable.withInt(safeOffset),
+              ],
+              readsFrom: {_db.sales, _db.shops, _db.users},
+            ).get();
+          } else {
+            saleRows = await _db.customSelect(
+              '''
+              SELECT
+                s.id AS sale_id,
+                s.shop_id,
+                sh.name AS shop_name,
+                s.sale_number,
+                s.client_transaction_id,
+                s.cashier_id,
+                u.full_name AS cashier_name,
+                s.created_at_epoch_ms,
+                s.subtotal_cents,
+                s.discount_cents,
+                s.total_cents,
+                s.amount_paid_cents,
+                s.change_given_cents,
+                s.payment_method,
+                s.sync_status
+              FROM sales s
+              INNER JOIN shops sh ON sh.id = s.shop_id
+              INNER JOIN users u ON u.id = s.cashier_id
+              WHERE s.shop_id = ?1 AND s.cashier_id = ?2
+              ORDER BY s.created_at_epoch_ms DESC
+              LIMIT ?3 OFFSET ?4
+              ''',
+              variables: [
+                Variable.withString(shopId),
+                Variable.withString(trimmedUserId),
+                Variable.withInt(safeLimit),
+                Variable.withInt(safeOffset),
+              ],
+              readsFrom: {_db.sales, _db.shops, _db.users},
+            ).get();
+          }
+
+          if (saleRows.isEmpty) {
             return const <SaleReceipt>[];
           }
           final saleIds =
-              filteredRows.map((r) => r.read<String>('sale_id')).toList();
+              saleRows.map((r) => r.read<String>('sale_id')).toList();
           final allItems = await (_db.select(_db.saleItems)
                 ..where((t) => t.saleId.isIn(saleIds)))
               .get();
@@ -948,7 +1015,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
                 .putIfAbsent(item.saleId, () => <ReceiptLineItem>[])
                 .add(_mapSaleItemRow(item));
           }
-          return filteredRows
+          return saleRows
               .map(
                 (row) => _mapSaleHeaderRow(
                   row,
@@ -991,9 +1058,8 @@ class DriftCheckoutRepository implements CheckoutRepository {
     required String shopId,
     required String saleId,
   }) async {
-    final header = await _db
-        .customSelect(
-          '''
+    final header = await _db.customSelect(
+      '''
           SELECT
             s.id AS sale_id,
             s.shop_id,
@@ -1016,13 +1082,12 @@ class DriftCheckoutRepository implements CheckoutRepository {
           WHERE s.shop_id = ?1 AND s.id = ?2
           LIMIT 1
           ''',
-          variables: [
-            Variable.withString(shopId),
-            Variable.withString(saleId),
-          ],
-          readsFrom: {_db.sales, _db.shops, _db.users},
-        )
-        .getSingleOrNull();
+      variables: [
+        Variable.withString(shopId),
+        Variable.withString(saleId),
+      ],
+      readsFrom: {_db.sales, _db.shops, _db.users},
+    ).getSingleOrNull();
     if (header == null) {
       return null;
     }

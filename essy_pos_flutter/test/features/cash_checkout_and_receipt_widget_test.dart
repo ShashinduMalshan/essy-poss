@@ -84,6 +84,7 @@ void main() {
       UpdateProductInput(
         shopId: snapshot.shopId,
         deviceId: snapshot.deviceId,
+        userId: snapshot.activeUserId,
         productId: biscuit.id,
         name: 'Renamed Cracker',
         barcode: biscuit.barcode,

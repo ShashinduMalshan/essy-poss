@@ -259,6 +259,7 @@ void main() {
         UpdateProductInput(
           shopId: shopCtx.shopId,
           deviceId: shopCtx.deviceId,
+          userId: shopCtx.activeUserId,
           productId: biscuit.id,
           name: biscuit.name,
           barcode: biscuit.barcode,
@@ -284,6 +285,7 @@ void main() {
       await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         productId: biscuit.id,
         isActive: false,
       );
@@ -486,6 +488,7 @@ void main() {
         UpdateProductInput(
           shopId: shopCtx.shopId,
           deviceId: shopCtx.deviceId,
+          userId: shopCtx.activeUserId,
           productId: biscuit.id,
           name: 'Munchee Super Cracker Renamed',
           barcode: biscuit.barcode,
@@ -500,6 +503,7 @@ void main() {
       final reopened = await checkoutRepo.getReceiptBySaleId(
         shopId: shopCtx.shopId,
         saleId: completed.saleId,
+        requestingUserId: shopCtx.activeUserId,
       );
       expect(reopened, isNotNull);
       expect(reopened!.items.single.productNameSnapshot, 'Munchee Cream Cracker 190g');

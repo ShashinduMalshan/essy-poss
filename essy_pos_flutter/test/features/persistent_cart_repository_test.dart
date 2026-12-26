@@ -254,6 +254,7 @@ void main() {
       await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         productId: biscuit.id,
         isActive: false,
       );
@@ -301,6 +302,7 @@ void main() {
         UpdateProductInput(
           shopId: shopCtx.shopId,
           deviceId: shopCtx.deviceId,
+          userId: shopCtx.activeUserId,
           productId: milk.id,
           name: milk.name,
           barcode: milk.barcode,

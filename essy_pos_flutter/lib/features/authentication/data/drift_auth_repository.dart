@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
@@ -28,6 +30,29 @@ class DriftAuthRepository implements AuthRepository {
   final TimeProvider _timeProvider;
   final SecureCredentialStore _credentialStore;
   final Uuid _uuid;
+
+  final Map<String, Future<void>> _userLocks = <String, Future<void>>{};
+
+  Future<T> _serializedUser<T>(
+    String userId,
+    Future<T> Function() action,
+  ) {
+    final previous = _userLocks[userId] ?? Future<void>.value();
+    final completer = Completer<void>();
+    final nextLock = previous.whenComplete(() => completer.future);
+    _userLocks[userId] = nextLock;
+
+    return previous.then((_) async {
+      try {
+        return await action();
+      } finally {
+        completer.complete();
+        if (identical(_userLocks[userId], nextLock)) {
+          _userLocks.remove(userId);
+        }
+      }
+    });
+  }
 
   @override
   Future<PosResult<AuthSessionModel>> registerOwnerAndShop(
@@ -185,215 +210,224 @@ class DriftAuthRepository implements AuthRepository {
     required String deviceId,
     required String userId,
     required String pin,
-  }) async {
-    if (!PinFormatValidator.isValidPin(pin)) {
-      return const PosError<AuthSessionModel>(
-        'Enter a valid 4 to 6 digit PIN.',
-        code: 'invalidPinFormat',
-      );
-    }
-
-    final now = _timeProvider.nowEpochMs();
-
-    try {
-      // Read user & membership prior to PBKDF2 verification.
-      final preCheck = await _db.transaction(() async {
-        final shop = await (_db.select(_db.shops)
-              ..where((t) => t.id.equals(shopId))
-              ..limit(1))
-            .getSingleOrNull();
-        if (shop == null) {
-          return (
-            error: const PosError<AuthSessionModel>(
-              'Shop not found.',
-              code: 'shopNotFound',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-
-        final device = await (_db.select(_db.devices)
-              ..where(
-                (t) => t.id.equals(deviceId) & t.shopId.equals(shopId),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-        if (device == null) {
-          return (
-            error: const PosError<AuthSessionModel>(
-              'Device is not registered for this shop.',
-              code: 'deviceNotFound',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-
-        final user = await (_db.select(_db.users)
-              ..where((t) => t.id.equals(userId))
-              ..limit(1))
-            .getSingleOrNull();
-        if (user == null) {
-          return (
-            error: const PosError<AuthSessionModel>(
-              'Cashier account not found.',
-              code: 'userNotFound',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-        if (!user.isActive) {
-          return (
-            error: const PosError<AuthSessionModel>(
-              'This cashier account is inactive.',
-              code: 'userInactive',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-
-        final membership = await (_db.select(_db.shopMembers)
-              ..where(
-                (t) =>
-                    t.shopId.equals(shopId) &
-                    t.userId.equals(userId) &
-                    t.isActive.equals(true),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-        if (membership == null) {
-          return (
-            error: const PosError<AuthSessionModel>(
-              'Cashier is not authorized for this shop.',
-              code: 'membershipNotFound',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-
-        final lockedUntil = user.pinLockedUntilEpochMs;
-        if (lockedUntil != null && now < lockedUntil) {
-          final remainingSec = ((lockedUntil - now) / 1000).ceil();
-          return (
-            error: PosError<AuthSessionModel>(
-              'Too many incorrect PIN attempts. Try again in ${remainingSec}s.',
-              code: 'pinLockedOut',
-            ),
-            shop: null,
-            user: null,
-            membership: null,
-          );
-        }
-
-        return (
-          error: null,
-          shop: shop,
-          user: user,
-          membership: membership,
+  }) {
+    return _serializedUser(userId, () async {
+      if (!PinFormatValidator.isValidPin(pin)) {
+        return const PosError<AuthSessionModel>(
+          'Enter a valid 4 to 6 digit PIN.',
+          code: 'invalidPinFormat',
         );
-      });
-
-      if (preCheck.error != null) {
-        return preCheck.error!;
       }
 
-      final shop = preCheck.shop!;
-      final user = preCheck.user!;
-      final membership = preCheck.membership!;
+      final now = _timeProvider.nowEpochMs();
 
-      // Constant-time PBKDF2-HMAC-SHA256 verification.
-      final pinValid = CredentialHasher.verifySecret(pin, user.pinHash);
-
-      if (!pinValid) {
-        return await _db.transaction(() async {
-          final latestUser = await (_db.select(_db.users)
-                ..where((t) => t.id.equals(userId))
+      try {
+        // Read user & membership prior to PBKDF2 verification.
+        final preCheck = await _db.transaction(() async {
+          final shop = await (_db.select(_db.shops)
+                ..where((t) => t.id.equals(shopId))
                 ..limit(1))
-              .getSingle();
-          final nextFailures = latestUser.failedPinAttempts + 1;
-          final lockDuration =
-              PinLockoutPolicy.lockoutDurationForFailures(nextFailures);
-          final lockedUntil = lockDuration != null ? now + lockDuration : null;
-
-          await (_db.update(_db.users)..where((t) => t.id.equals(userId)))
-              .write(
-            UsersCompanion(
-              failedPinAttempts: Value(nextFailures),
-              pinLockedUntilEpochMs: Value(lockedUntil),
-            ),
-          );
-
-          if (lockedUntil != null) {
-            return PosError<AuthSessionModel>(
-              'Too many incorrect PIN attempts. Account locked for ${lockDuration! ~/ 1000}s.',
-              code: 'pinLockedOut',
+              .getSingleOrNull();
+          if (shop == null) {
+            return (
+              error: const PosError<AuthSessionModel>(
+                'Shop not found.',
+                code: 'shopNotFound',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
             );
           }
-          return const PosError<AuthSessionModel>(
-            'Incorrect PIN. Please try again.',
-            code: 'invalidPin',
+
+          final device = await (_db.select(_db.devices)
+                ..where(
+                  (t) => t.id.equals(deviceId) & t.shopId.equals(shopId),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+          if (device == null) {
+            return (
+              error: const PosError<AuthSessionModel>(
+                'Device is not registered for this shop.',
+                code: 'deviceNotFound',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
+            );
+          }
+
+          final user = await (_db.select(_db.users)
+                ..where((t) => t.id.equals(userId))
+                ..limit(1))
+              .getSingleOrNull();
+          if (user == null) {
+            return (
+              error: const PosError<AuthSessionModel>(
+                'Cashier account not found.',
+                code: 'userNotFound',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
+            );
+          }
+          if (!user.isActive) {
+            return (
+              error: const PosError<AuthSessionModel>(
+                'This cashier account is inactive.',
+                code: 'userInactive',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
+            );
+          }
+
+          final membership = await (_db.select(_db.shopMembers)
+                ..where(
+                  (t) =>
+                      t.shopId.equals(shopId) &
+                      t.userId.equals(userId) &
+                      t.isActive.equals(true),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+          if (membership == null) {
+            return (
+              error: const PosError<AuthSessionModel>(
+                'Cashier is not authorized for this shop.',
+                code: 'membershipNotFound',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
+            );
+          }
+
+          final lockedUntil = user.pinLockedUntilEpochMs;
+          if (lockedUntil != null && now < lockedUntil) {
+            final remainingSec = ((lockedUntil - now) / 1000).ceil();
+            return (
+              error: PosError<AuthSessionModel>(
+                'Too many incorrect PIN attempts. Try again in ${remainingSec}s.',
+                code: 'pinLockedOut',
+              ),
+              shop: null,
+              user: null,
+              membership: null,
+            );
+          }
+
+          return (
+            error: null,
+            shop: shop,
+            user: user,
+            membership: membership,
           );
         });
-      }
 
-      // PIN valid: reset failure counter and persist authenticated device session atomically.
-      final session = await _db.transaction(() async {
-        await (_db.update(_db.users)..where((t) => t.id.equals(userId))).write(
-          const UsersCompanion(
-            failedPinAttempts: Value(0),
-            pinLockedUntilEpochMs: Value(null),
-          ),
-        );
+        if (preCheck.error != null) {
+          return preCheck.error!;
+        }
 
-        await _db.into(_db.authSessions).insert(
-              AuthSessionsCompanion.insert(
-                deviceId: deviceId,
-                shopId: shopId,
-                userId: userId,
-                sessionState: AuthSessionState.AUTHENTICATED,
-                lastActivityEpochMs: now,
-                authenticatedAtEpochMs: now,
-                updatedAtEpochMs: now,
-              ),
-              mode: InsertMode.insertOrReplace,
+        final shop = preCheck.shop!;
+        final user = preCheck.user!;
+        final membership = preCheck.membership!;
+
+        // Constant-time PBKDF2-HMAC-SHA256 verification.
+        final pinValid = CredentialHasher.verifySecret(pin, user.pinHash);
+
+        if (!pinValid) {
+          return await _db.transaction(() async {
+            // Atomic SQL increment prevents concurrent failed attempts from overwriting each other.
+            await _db.customUpdate(
+              'UPDATE users SET failed_pin_attempts = failed_pin_attempts + 1 WHERE id = ?1',
+              variables: [Variable.withString(userId)],
+              updates: {_db.users},
+              updateKind: UpdateKind.update,
             );
+            final latestUser = await (_db.select(_db.users)
+                  ..where((t) => t.id.equals(userId))
+                  ..limit(1))
+                .getSingle();
+            final nextFailures = latestUser.failedPinAttempts;
+            final lockDuration =
+                PinLockoutPolicy.lockoutDurationForFailures(nextFailures);
+            final lockedUntil =
+                lockDuration != null ? now + lockDuration : null;
 
-        return AuthSessionModel(
-          shopId: shopId,
-          shopName: shop.name,
-          deviceId: deviceId,
-          userId: userId,
-          userFullName: user.fullName,
-          phoneOrUsername: user.phoneOrUsername,
-          role: membership.role,
-          sessionState: AuthSessionState.AUTHENTICATED,
-          lastActivityEpochMs: now,
-          authenticatedAtEpochMs: now,
-          inactivityLockSeconds: shop.inactivityLockSeconds,
+            if (lockedUntil != null) {
+              await (_db.update(_db.users)..where((t) => t.id.equals(userId)))
+                  .write(
+                UsersCompanion(
+                  pinLockedUntilEpochMs: Value(lockedUntil),
+                ),
+              );
+              return PosError<AuthSessionModel>(
+                'Too many incorrect PIN attempts. Account locked for ${lockDuration! ~/ 1000}s.',
+                code: 'pinLockedOut',
+              );
+            }
+            return const PosError<AuthSessionModel>(
+              'Incorrect PIN. Please try again.',
+              code: 'invalidPin',
+            );
+          });
+        }
+
+        // PIN valid: reset failure counter and persist authenticated device session atomically.
+        final session = await _db.transaction(() async {
+          await (_db.update(_db.users)..where((t) => t.id.equals(userId)))
+              .write(
+            const UsersCompanion(
+              failedPinAttempts: Value(0),
+              pinLockedUntilEpochMs: Value(null),
+            ),
+          );
+
+          await _db.into(_db.authSessions).insert(
+                AuthSessionsCompanion.insert(
+                  deviceId: deviceId,
+                  shopId: shopId,
+                  userId: userId,
+                  sessionState: AuthSessionState.AUTHENTICATED,
+                  lastActivityEpochMs: now,
+                  authenticatedAtEpochMs: now,
+                  updatedAtEpochMs: now,
+                ),
+                mode: InsertMode.insertOrReplace,
+              );
+
+          return AuthSessionModel(
+            shopId: shopId,
+            shopName: shop.name,
+            deviceId: deviceId,
+            userId: userId,
+            userFullName: user.fullName,
+            phoneOrUsername: user.phoneOrUsername,
+            role: membership.role,
+            sessionState: AuthSessionState.AUTHENTICATED,
+            lastActivityEpochMs: now,
+            authenticatedAtEpochMs: now,
+            inactivityLockSeconds: shop.inactivityLockSeconds,
+          );
+        });
+
+        await _credentialStore.writeSecret(
+          key: PlatformSecureCredentialStore.activeCashierUserIdKey,
+          value: userId,
         );
-      });
 
-      await _credentialStore.writeSecret(
-        key: PlatformSecureCredentialStore.activeCashierUserIdKey,
-        value: userId,
-      );
-
-      return PosSuccess<AuthSessionModel>(session);
-    } on Object {
-      return const PosError<AuthSessionModel>(
-        'Authentication could not be completed locally.',
-        code: 'storageError',
-      );
-    }
+        return PosSuccess<AuthSessionModel>(session);
+      } on Object {
+        return const PosError<AuthSessionModel>(
+          'Authentication could not be completed locally.',
+          code: 'storageError',
+        );
+      }
+    });
   }
 
   @override

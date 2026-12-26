@@ -60,6 +60,8 @@ class CategoriesScreen extends ConsumerWidget {
         .read(categoryRepositoryProvider)
         .setCategoryActiveStatus(
           shopId: bootstrap.shopId,
+          deviceId: bootstrap.deviceId,
+          userId: bootstrap.activeUserId,
           categoryId: category.id,
           isActive: !category.isActive,
         );
@@ -89,6 +91,8 @@ class CategoriesScreen extends ConsumerWidget {
         .read(categoryRepositoryProvider)
         .deleteCategoryIfEmpty(
           shopId: bootstrap.shopId,
+          deviceId: bootstrap.deviceId,
+          userId: bootstrap.activeUserId,
           categoryId: category.id,
         );
     if (!context.mounted) {
@@ -295,6 +299,11 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
     final rawSort = _sortController.text.trim();
     final parsedSort = rawSort.isEmpty ? null : int.tryParse(rawSort);
 
+    final bootstrap = ref.read(shopFoundationBootstrapProvider).valueOrNull;
+    if (bootstrap == null) {
+      return;
+    }
+
     setState(() {
       _saving = true;
       _dialogError = null;
@@ -304,13 +313,17 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
     final PosResult<CategoryModel> result;
     if (widget.existing == null) {
       result = await repo.createCategory(
-        shopId: widget.shopId,
+        shopId: bootstrap.shopId,
+        deviceId: bootstrap.deviceId,
+        userId: bootstrap.activeUserId,
         name: _nameController.text,
         sortOrder: parsedSort,
       );
     } else {
       result = await repo.updateCategory(
-        shopId: widget.shopId,
+        shopId: bootstrap.shopId,
+        deviceId: bootstrap.deviceId,
+        userId: bootstrap.activeUserId,
         categoryId: widget.existing!.id,
         name: _nameController.text,
         sortOrder: parsedSort,

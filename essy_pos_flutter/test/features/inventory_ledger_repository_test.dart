@@ -289,6 +289,7 @@ void main() {
       await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         productId: biscuit.id,
         isActive: false,
       );

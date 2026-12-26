@@ -207,6 +207,7 @@ void main() {
         UpdateProductInput(
           shopId: shopCtx.shopId,
           deviceId: shopCtx.deviceId,
+          userId: shopCtx.activeUserId,
           productId: created.id,
           name: 'Maliban Gold Marie 80g',
           sku: 'BIS-MM-80',
@@ -227,6 +228,7 @@ void main() {
       final deactivatedRes = await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         productId: created.id,
         isActive: false,
       );
@@ -257,6 +259,7 @@ void main() {
       final reactivated = await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         productId: created.id,
         isActive: true,
       );
@@ -266,6 +269,8 @@ void main() {
     test('manages categories, blocks deleting non-empty categories, and handles inactive categories safely', () async {
       final createdCatRes = await categoryRepo.createCategory(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         name: 'Fresh Produce',
         sortOrder: 7,
       );
@@ -275,6 +280,8 @@ void main() {
       // Reject case-insensitive duplicate category name
       final dupCat = await categoryRepo.createCategory(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         name: 'fresh produce',
       );
       expect((dupCat as PosError<CategoryModel>).code, 'duplicateName');
@@ -282,6 +289,8 @@ void main() {
       // Edit category
       final editedCat = (await categoryRepo.updateCategory(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         categoryId: cat.id,
         name: 'Vegetables & Fruits',
         sortOrder: 8,
@@ -309,6 +318,8 @@ void main() {
       // Deletion of category containing products MUST be blocked
       final deleteBlocked = await categoryRepo.deleteCategoryIfEmpty(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         categoryId: cat.id,
       );
       expect(deleteBlocked, isA<PosError<void>>());
@@ -317,6 +328,8 @@ void main() {
       // Deactivate category -> product stays intact and flags hasInactiveCategory
       final deactivatedCat = (await categoryRepo.setCategoryActiveStatus(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         categoryId: cat.id,
         isActive: false,
       ) as PosSuccess<CategoryModel>)
@@ -353,11 +366,15 @@ void main() {
       // Empty category can be deleted cleanly
       final emptyCat = (await categoryRepo.createCategory(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         name: 'Temp Seasonal',
       ) as PosSuccess<CategoryModel>)
           .data;
       final deletedEmpty = await categoryRepo.deleteCategoryIfEmpty(
         shopId: shopCtx.shopId,
+        deviceId: shopCtx.deviceId,
+        userId: shopCtx.activeUserId,
         categoryId: emptyCat.id,
       );
       expect(deletedEmpty, isA<PosSuccess<void>>());
@@ -398,6 +415,8 @@ void main() {
       // Shop B can reuse exact same category name, barcode, and SKU as Shop A
       final shopBCat = (await categoryRepo.createCategory(
         shopId: shopBId,
+        deviceId: deviceBId,
+        userId: shopCtx.activeUserId,
         name: 'Rice & Pulses',
       ) as PosSuccess<CategoryModel>)
           .data;
@@ -445,6 +464,7 @@ void main() {
         UpdateProductInput(
           shopId: shopCtx.shopId,
           deviceId: shopCtx.deviceId,
+          userId: shopCtx.activeUserId,
           productId: shopBProd.id,
           name: 'Tampered',
           sellingPriceCents: 500,

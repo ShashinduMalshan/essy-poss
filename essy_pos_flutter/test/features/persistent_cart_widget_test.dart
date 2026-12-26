@@ -82,6 +82,7 @@ void main() {
         UpdateProductInput(
           shopId: snapshot.shopId,
           deviceId: snapshot.deviceId,
+          userId: snapshot.activeUserId,
           productId: dhal.id,
           name: dhal.name,
           barcode: dhal.barcode,
@@ -108,6 +109,7 @@ void main() {
       await prodRepo.setProductActiveStatus(
         shopId: snapshot.shopId,
         deviceId: snapshot.deviceId,
+        userId: snapshot.activeUserId,
         productId: dhal.id,
         isActive: false,
       );

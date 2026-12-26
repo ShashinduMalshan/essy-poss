@@ -567,7 +567,7 @@ class DriftProductRepository implements ProductRepository {
             userId: input.userId,
           ),
           permission: PosPermission.manageProducts,
-          requireDevice: false,
+          requireDevice: true,
         );
         if (auth is PosError<UserRole>) {
           return PosError<ProductModel>(auth.message, code: auth.code);
@@ -721,20 +721,18 @@ class DriftProductRepository implements ProductRepository {
 
     try {
       return await _db.transaction(() async {
-        if (input.userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: input.shopId,
-              deviceId: input.deviceId,
-              userId: input.userId!,
-            ),
-            permission: PosPermission.manageProducts,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<ProductModel>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: input.shopId,
+            deviceId: input.deviceId,
+            userId: input.userId,
+          ),
+          permission: PosPermission.manageProducts,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<ProductModel>(auth.message, code: auth.code);
         }
 
         final existing = await (_db.select(_db.products)
@@ -870,27 +868,25 @@ class DriftProductRepository implements ProductRepository {
   Future<PosResult<ProductModel>> setProductActiveStatus({
     required String shopId,
     required String deviceId,
+    required String userId,
     required String productId,
     required bool isActive,
-    String? userId,
   }) async {
     final now = _timeProvider.nowEpochMs();
     try {
       return await _db.transaction(() async {
-        if (userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: shopId,
-              deviceId: deviceId,
-              userId: userId,
-            ),
-            permission: PosPermission.manageProducts,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<ProductModel>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: shopId,
+            deviceId: deviceId,
+            userId: userId,
+          ),
+          permission: PosPermission.manageProducts,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<ProductModel>(auth.message, code: auth.code);
         }
 
         final existing = await (_db.select(_db.products)

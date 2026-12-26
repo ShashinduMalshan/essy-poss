@@ -64,6 +64,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           .setProductActiveStatus(
             shopId: bootstrap.shopId,
             deviceId: bootstrap.deviceId,
+            userId: bootstrap.activeUserId,
             productId: product.id,
             isActive: !product.isActive,
           );

@@ -278,6 +278,7 @@ void main() {
         expect(
           (await catRepo.createCategory(
             shopId: snap.shopId,
+            deviceId: snap.deviceId,
             name: 'Cashier Blocked Cat',
             userId: cashierActor.userId,
           ) as PosError<CategoryModel>)
@@ -287,6 +288,7 @@ void main() {
         expect(
           await catRepo.createCategory(
             shopId: snap.shopId,
+            deviceId: snap.deviceId,
             name: 'Manager Snacks',
             userId: managerActor.userId,
           ),

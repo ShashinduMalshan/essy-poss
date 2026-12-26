@@ -32,27 +32,30 @@ final authenticatedCheckoutContextProvider =
   );
 });
 
-/// Streams recent completed receipts for the active shop.
+/// Streams recent completed receipts for the active shop scoped to the authenticated actor.
 final recentReceiptsProvider = StreamProvider<List<SaleReceipt>>((ref) {
   final ctx = ref.watch(authenticatedCheckoutContextProvider);
   if (ctx == null) {
     return const Stream<List<SaleReceipt>>.empty();
   }
-  return ref
-      .watch(checkoutRepositoryProvider)
-      .watchRecentReceipts(shopId: ctx.shopId);
+  return ref.watch(checkoutRepositoryProvider).watchRecentReceipts(
+        shopId: ctx.shopId,
+        requestingUserId: ctx.cashierId,
+      );
 });
 
-/// Loads an immutable completed [SaleReceipt] by `saleId` scoped to the active shop.
+/// Loads an immutable completed [SaleReceipt] by `saleId` scoped to the active shop and actor.
 final saleReceiptDetailProvider =
     FutureProvider.family<SaleReceipt?, String>((ref, saleId) async {
   final ctx = ref.watch(authenticatedCheckoutContextProvider);
   if (ctx == null) {
     return null;
   }
-  return ref
-      .watch(checkoutRepositoryProvider)
-      .getReceiptBySaleId(shopId: ctx.shopId, saleId: saleId);
+  return ref.watch(checkoutRepositoryProvider).getReceiptBySaleId(
+        shopId: ctx.shopId,
+        saleId: saleId,
+        requestingUserId: ctx.cashierId,
+      );
 });
 
 @immutable

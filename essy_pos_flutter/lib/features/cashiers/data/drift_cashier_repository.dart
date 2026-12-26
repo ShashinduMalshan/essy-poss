@@ -257,17 +257,15 @@ class DriftCashierRepository implements CashierRepository {
           }
         }
 
-        if (input.fullName != null || input.isActive != null) {
+        // Update profile name on `users` if requested, but scope activation/deactivation
+        // strictly to `shop_members` so deactivating a cashier in one shop never
+        // revokes their active membership in another shop.
+        if (input.fullName != null) {
           await (_db.update(_db.users)
                 ..where((t) => t.id.equals(input.targetUserId)))
               .write(
             UsersCompanion(
-              fullName: input.fullName != null
-                  ? Value(input.fullName!.trim())
-                  : const Value.absent(),
-              isActive: input.isActive != null
-                  ? Value(input.isActive!)
-                  : const Value.absent(),
+              fullName: Value(input.fullName!.trim()),
             ),
           );
         }

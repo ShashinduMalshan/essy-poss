@@ -68,8 +68,8 @@ abstract interface class ProductRepository {
   Future<PosResult<ProductModel>> setProductActiveStatus({
     required String shopId,
     required String deviceId,
+    required String userId,
     required String productId,
     required bool isActive,
-    String? userId,
   });
 }

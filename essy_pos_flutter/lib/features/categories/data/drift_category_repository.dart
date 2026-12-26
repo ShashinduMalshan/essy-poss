@@ -116,9 +116,10 @@ class DriftCategoryRepository implements CategoryRepository {
   @override
   Future<PosResult<CategoryModel>> createCategory({
     required String shopId,
+    required String deviceId,
+    required String userId,
     required String name,
     int? sortOrder,
-    String? userId,
   }) async {
     final validationError = CategoryValidator.validate(
       name: name,
@@ -137,20 +138,18 @@ class DriftCategoryRepository implements CategoryRepository {
 
     try {
       return await _db.transaction(() async {
-        if (userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: shopId,
-              deviceId: '',
-              userId: userId,
-            ),
-            permission: PosPermission.manageCategories,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<CategoryModel>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: shopId,
+            deviceId: deviceId,
+            userId: userId,
+          ),
+          permission: PosPermission.manageCategories,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<CategoryModel>(auth.message, code: auth.code);
         }
 
         final duplicate = await _countByNormalizedName(
@@ -195,10 +194,11 @@ class DriftCategoryRepository implements CategoryRepository {
   @override
   Future<PosResult<CategoryModel>> updateCategory({
     required String shopId,
+    required String deviceId,
+    required String userId,
     required String categoryId,
     required String name,
     int? sortOrder,
-    String? userId,
   }) async {
     final validationError = CategoryValidator.validate(
       name: name,
@@ -216,20 +216,18 @@ class DriftCategoryRepository implements CategoryRepository {
 
     try {
       return await _db.transaction(() async {
-        if (userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: shopId,
-              deviceId: '',
-              userId: userId,
-            ),
-            permission: PosPermission.manageCategories,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<CategoryModel>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: shopId,
+            deviceId: deviceId,
+            userId: userId,
+          ),
+          permission: PosPermission.manageCategories,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<CategoryModel>(auth.message, code: auth.code);
         }
 
         final existing = await (_db.select(_db.categories)
@@ -282,27 +280,26 @@ class DriftCategoryRepository implements CategoryRepository {
   @override
   Future<PosResult<CategoryModel>> setCategoryActiveStatus({
     required String shopId,
+    required String deviceId,
+    required String userId,
     required String categoryId,
     required bool isActive,
-    String? userId,
   }) async {
     final now = _timeProvider.nowEpochMs();
     try {
       return await _db.transaction(() async {
-        if (userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: shopId,
-              deviceId: '',
-              userId: userId,
-            ),
-            permission: PosPermission.manageCategories,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<CategoryModel>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: shopId,
+            deviceId: deviceId,
+            userId: userId,
+          ),
+          permission: PosPermission.manageCategories,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<CategoryModel>(auth.message, code: auth.code);
         }
 
         final existing = await (_db.select(_db.categories)
@@ -344,25 +341,24 @@ class DriftCategoryRepository implements CategoryRepository {
   @override
   Future<PosResult<void>> deleteCategoryIfEmpty({
     required String shopId,
+    required String deviceId,
+    required String userId,
     required String categoryId,
-    String? userId,
   }) async {
     try {
       return await _db.transaction(() async {
-        if (userId != null) {
-          final auth = await DriftAuthRepository.authorizeActorInTx(
-            db: _db,
-            actor: AuthActorContext(
-              shopId: shopId,
-              deviceId: '',
-              userId: userId,
-            ),
-            permission: PosPermission.manageCategories,
-            requireDevice: false,
-          );
-          if (auth is PosError<UserRole>) {
-            return PosError<void>(auth.message, code: auth.code);
-          }
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: shopId,
+            deviceId: deviceId,
+            userId: userId,
+          ),
+          permission: PosPermission.manageCategories,
+          requireDevice: true,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<void>(auth.message, code: auth.code);
         }
 
         final existing = await (_db.select(_db.categories)
