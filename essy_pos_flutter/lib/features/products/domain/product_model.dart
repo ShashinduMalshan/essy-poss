@@ -221,6 +221,7 @@ class UpdateProductInput {
   const UpdateProductInput({
     required this.shopId,
     required this.deviceId,
+    this.userId,
     required this.productId,
     required this.name,
     this.sku,
@@ -234,6 +235,7 @@ class UpdateProductInput {
 
   final String shopId;
   final String deviceId;
+  final String? userId;
   final String productId;
   final String name;
   final String? sku;

@@ -70,5 +70,6 @@ abstract interface class ProductRepository {
     required String deviceId,
     required String productId,
     required bool isActive,
+    String? userId,
   });
 }

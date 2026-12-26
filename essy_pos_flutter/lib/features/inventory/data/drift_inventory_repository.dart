@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_models.dart';
 import 'package:essy_pos_flutter/features/inventory/domain/inventory_repository.dart';
 import 'package:flutter/foundation.dart';
@@ -376,9 +377,13 @@ class DriftInventoryRepository implements InventoryRepository {
           )
           ..limit(1))
         .getSingleOrNull();
-    if (membership == null) {
+    if (membership == null ||
+        !RolePermissionPolicy.allows(
+          membership.role,
+          PosPermission.manageInventory,
+        )) {
       return const PosError<StockAdjustmentResult>(
-        'User is not authorized for this shop.',
+        'User is not authorized to modify inventory for this shop.',
         code: 'userUnauthorized',
       );
     }

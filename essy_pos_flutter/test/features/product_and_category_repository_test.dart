@@ -385,6 +385,15 @@ void main() {
               registeredAtEpochMs: now,
             ),
           );
+      await db.into(db.shopMembers).insert(
+            ShopMembersCompanion.insert(
+              id: 'mem-shop-b-owner',
+              shopId: shopBId,
+              userId: shopCtx.activeUserId,
+              role: UserRole.OWNER,
+              createdAtEpochMs: now,
+            ),
+          );
 
       // Shop B can reuse exact same category name, barcode, and SKU as Shop A
       final shopBCat = (await categoryRepo.createCategory(
@@ -482,7 +491,7 @@ void main() {
       final upgraded = EssyPosDatabase.openFileSync(dbFile);
       try {
         final vRow = await upgraded.customSelect('PRAGMA user_version').getSingle();
-        expect(vRow.read<int>('user_version'), 6);
+        expect(vRow.read<int>('user_version'), 7);
 
         final migratedRepo = DriftProductRepository(
           database: upgraded,

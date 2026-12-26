@@ -31,7 +31,7 @@ void main() {
       await db.close();
     });
 
-    test('creates all 17 v5 tables and all named SQLite indexes', () async {
+    test('creates all 18 v7 tables and all named SQLite indexes', () async {
       // Trigger database open & schema creation
       await db.getPrimaryShop();
 
@@ -44,10 +44,10 @@ void main() {
       final actualTables =
           tableRows.map((r) => r.read<String>('name')).toSet();
 
-      expect(actualTables.length, 17);
+      expect(actualTables.length, 18);
       expect(
         actualTables,
-        containsAll(EssyPosDatabase.expectedTableNamesV5),
+        containsAll(EssyPosDatabase.expectedTableNamesV7),
       );
 
       final indexRows = await db
@@ -107,6 +107,7 @@ void main() {
         'index_cart_draft_items_product_id',
         'idx_cart_draft_scope_order',
         'idx_checkout_sessions_client_tx',
+        'idx_auth_sessions_shop_user',
       ];
 
       expect(actualIndexes, containsAll(expectedIndexes));
@@ -544,7 +545,7 @@ void main() {
 
         final versionRow =
             await upgradedDb.customSelect('PRAGMA user_version').getSingle();
-        expect(versionRow.read<int>('user_version'), 6);
+        expect(versionRow.read<int>('user_version'), 7);
 
         final preservedSales = await upgradedDb.select(upgradedDb.sales).get();
         expect(preservedSales.length, 1);

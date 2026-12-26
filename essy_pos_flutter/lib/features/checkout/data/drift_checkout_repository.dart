@@ -7,6 +7,7 @@ import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_repository.dart';
@@ -281,7 +282,11 @@ class DriftCheckoutRepository implements CheckoutRepository {
           )
           ..limit(1))
         .getSingleOrNull();
-    if (membership == null) {
+    if (membership == null ||
+        !RolePermissionPolicy.allows(
+          membership.role,
+          PosPermission.createSale,
+        )) {
       return const PosError<CheckoutResult>(
         'Cashier is not authorized to complete sales for this shop.',
         code: 'cashierUnauthorized',
@@ -375,7 +380,11 @@ class DriftCheckoutRepository implements CheckoutRepository {
                 )
                 ..limit(1))
               .getSingleOrNull();
-          if (membership == null) {
+          if (membership == null ||
+              !RolePermissionPolicy.allows(
+                membership.role,
+                PosPermission.createSale,
+              )) {
             return const PosError(
               'Cashier is not authorized to complete sales for this shop.',
               code: 'cashierUnauthorized',
@@ -812,8 +821,27 @@ class DriftCheckoutRepository implements CheckoutRepository {
   Future<SaleReceipt?> getReceiptBySaleId({
     required String shopId,
     required String saleId,
-  }) {
-    return _loadReceiptInTx(shopId: shopId, saleId: saleId);
+    String? requestingUserId,
+  }) async {
+    final receipt = await _loadReceiptInTx(shopId: shopId, saleId: saleId);
+    if (receipt == null || requestingUserId == null) {
+      return receipt;
+    }
+    final role = await _resolveActiveMemberRole(
+      shopId: shopId,
+      userId: requestingUserId,
+    );
+    if (role == null) {
+      return null;
+    }
+    if (RolePermissionPolicy.allows(role, PosPermission.viewAllShopSales)) {
+      return receipt;
+    }
+    if (RolePermissionPolicy.allows(role, PosPermission.viewOwnSales) &&
+        receipt.cashierId == requestingUserId) {
+      return receipt;
+    }
+    return null;
   }
 
   @override
@@ -838,6 +866,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
   @override
   Stream<List<SaleReceipt>> watchRecentReceipts({
     required String shopId,
+    String? requestingUserId,
     int limit = 50,
   }) {
     final safeLimit = limit.clamp(1, 200);
@@ -871,15 +900,45 @@ class DriftCheckoutRepository implements CheckoutRepository {
             Variable.withString(shopId),
             Variable.withInt(safeLimit),
           ],
-          readsFrom: {_db.sales, _db.shops, _db.users, _db.saleItems},
+          readsFrom: {
+            _db.sales,
+            _db.shops,
+            _db.users,
+            _db.saleItems,
+            _db.shopMembers,
+          },
         )
         .watch()
         .asyncMap((saleRows) async {
-          if (saleRows.isEmpty) {
+          var filteredRows = saleRows;
+          if (requestingUserId != null) {
+            final role = await _resolveActiveMemberRole(
+              shopId: shopId,
+              userId: requestingUserId,
+            );
+            if (role == null) {
+              return const <SaleReceipt>[];
+            }
+            if (!RolePermissionPolicy.allows(
+              role,
+              PosPermission.viewAllShopSales,
+            )) {
+              if (!RolePermissionPolicy.allows(
+                role,
+                PosPermission.viewOwnSales,
+              )) {
+                return const <SaleReceipt>[];
+              }
+              filteredRows = saleRows
+                  .where((r) => r.read<String>('cashier_id') == requestingUserId)
+                  .toList(growable: false);
+            }
+          }
+          if (filteredRows.isEmpty) {
             return const <SaleReceipt>[];
           }
           final saleIds =
-              saleRows.map((r) => r.read<String>('sale_id')).toList();
+              filteredRows.map((r) => r.read<String>('sale_id')).toList();
           final allItems = await (_db.select(_db.saleItems)
                 ..where((t) => t.saleId.isIn(saleIds)))
               .get();
@@ -889,7 +948,7 @@ class DriftCheckoutRepository implements CheckoutRepository {
                 .putIfAbsent(item.saleId, () => <ReceiptLineItem>[])
                 .add(_mapSaleItemRow(item));
           }
-          return saleRows
+          return filteredRows
               .map(
                 (row) => _mapSaleHeaderRow(
                   row,
@@ -899,6 +958,33 @@ class DriftCheckoutRepository implements CheckoutRepository {
               )
               .toList(growable: false);
         });
+  }
+
+  Future<UserRole?> _resolveActiveMemberRole({
+    required String shopId,
+    required String userId,
+  }) async {
+    final row = await _db.customSelect(
+      '''
+      SELECT sm.role
+      FROM shop_members sm
+      INNER JOIN users u ON u.id = sm.user_id
+      WHERE sm.shop_id = ?1
+        AND sm.user_id = ?2
+        AND sm.is_active = 1
+        AND u.is_active = 1
+      LIMIT 1
+      ''',
+      variables: [
+        Variable.withString(shopId),
+        Variable.withString(userId),
+      ],
+      readsFrom: {_db.shopMembers, _db.users},
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return UserRole.fromWire(row.read<String>('role'));
   }
 
   Future<SaleReceipt?> _loadReceiptInTx({

@@ -537,7 +537,7 @@ void main() {
       try {
         final vRow =
             await upgraded.customSelect('PRAGMA user_version').getSingle();
-        expect(vRow.read<int>('user_version'), 6);
+        expect(vRow.read<int>('user_version'), 7);
 
         final cartRepo = DriftCartRepository(
           database: upgraded,

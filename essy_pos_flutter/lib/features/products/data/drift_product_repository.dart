@@ -5,6 +5,8 @@ import 'package:essy_pos_flutter/core/constants/pos_enums.dart';
 import 'package:essy_pos_flutter/core/database/essy_pos_database.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/colombo_time.dart';
+import 'package:essy_pos_flutter/features/authentication/data/drift_auth_repository.dart';
+import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_model.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -557,6 +559,20 @@ class DriftProductRepository implements ProductRepository {
 
     try {
       return await _db.transaction(() async {
+        final auth = await DriftAuthRepository.authorizeActorInTx(
+          db: _db,
+          actor: AuthActorContext(
+            shopId: input.shopId,
+            deviceId: input.deviceId,
+            userId: input.userId,
+          ),
+          permission: PosPermission.manageProducts,
+          requireDevice: false,
+        );
+        if (auth is PosError<UserRole>) {
+          return PosError<ProductModel>(auth.message, code: auth.code);
+        }
+
         if (input.categoryId != null) {
           final category = await (_db.select(_db.categories)
                 ..where(
@@ -705,6 +721,22 @@ class DriftProductRepository implements ProductRepository {
 
     try {
       return await _db.transaction(() async {
+        if (input.userId != null) {
+          final auth = await DriftAuthRepository.authorizeActorInTx(
+            db: _db,
+            actor: AuthActorContext(
+              shopId: input.shopId,
+              deviceId: input.deviceId,
+              userId: input.userId!,
+            ),
+            permission: PosPermission.manageProducts,
+            requireDevice: false,
+          );
+          if (auth is PosError<UserRole>) {
+            return PosError<ProductModel>(auth.message, code: auth.code);
+          }
+        }
+
         final existing = await (_db.select(_db.products)
               ..where(
                 (t) =>
@@ -840,10 +872,27 @@ class DriftProductRepository implements ProductRepository {
     required String deviceId,
     required String productId,
     required bool isActive,
+    String? userId,
   }) async {
     final now = _timeProvider.nowEpochMs();
     try {
       return await _db.transaction(() async {
+        if (userId != null) {
+          final auth = await DriftAuthRepository.authorizeActorInTx(
+            db: _db,
+            actor: AuthActorContext(
+              shopId: shopId,
+              deviceId: deviceId,
+              userId: userId,
+            ),
+            permission: PosPermission.manageProducts,
+            requireDevice: false,
+          );
+          if (auth is PosError<UserRole>) {
+            return PosError<ProductModel>(auth.message, code: auth.code);
+          }
+        }
+
         final existing = await (_db.select(_db.products)
               ..where(
                 (t) => t.shopId.equals(shopId) & t.id.equals(productId),

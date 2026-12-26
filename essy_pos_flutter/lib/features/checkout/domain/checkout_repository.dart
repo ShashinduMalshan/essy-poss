@@ -33,9 +33,12 @@ abstract interface class CheckoutRepository {
   });
 
   /// Loads an immutable [SaleReceipt] by [saleId] scoped strictly to [shopId].
+  /// When [requestingUserId] is provided, enforces `RolePermissionPolicy`:
+  /// `CASHIER` can only read their own sales; `MANAGER`/`OWNER` can read all shop sales.
   Future<SaleReceipt?> getReceiptBySaleId({
     required String shopId,
     required String saleId,
+    String? requestingUserId,
   });
 
   /// Loads an immutable [SaleReceipt] by [clientTransactionId] scoped strictly to [shopId].
@@ -45,8 +48,10 @@ abstract interface class CheckoutRepository {
   });
 
   /// Streams recent completed receipts for [shopId] (newest first, bounded by [limit]).
+  /// When [requestingUserId] is provided, `CASHIER` receives only their own sales.
   Stream<List<SaleReceipt>> watchRecentReceipts({
     required String shopId,
+    String? requestingUserId,
     int limit = 50,
   });
 }

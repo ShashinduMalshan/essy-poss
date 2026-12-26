@@ -21,6 +21,7 @@ abstract interface class CategoryRepository {
     required String shopId,
     required String name,
     int? sortOrder,
+    String? userId,
   });
 
   Future<PosResult<CategoryModel>> updateCategory({
@@ -28,12 +29,14 @@ abstract interface class CategoryRepository {
     required String categoryId,
     required String name,
     int? sortOrder,
+    String? userId,
   });
 
   Future<PosResult<CategoryModel>> setCategoryActiveStatus({
     required String shopId,
     required String categoryId,
     required bool isActive,
+    String? userId,
   });
 
   /// Deletes a category ONLY if zero products (active or inactive) reference it.
@@ -41,5 +44,6 @@ abstract interface class CategoryRepository {
   Future<PosResult<void>> deleteCategoryIfEmpty({
     required String shopId,
     required String categoryId,
+    String? userId,
   });
 }

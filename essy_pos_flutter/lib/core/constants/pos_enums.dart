@@ -102,3 +102,12 @@ enum SyncOperation {
   static SyncOperation fromWire(String raw) =>
       SyncOperation.values.byName(raw);
 }
+
+enum AuthSessionState {
+  AUTHENTICATED,
+  LOCKED,
+  LOGGED_OUT;
+
+  static AuthSessionState fromWire(String raw) =>
+      AuthSessionState.values.byName(raw);
+}

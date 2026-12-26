@@ -19,6 +19,11 @@ class Shops extends Table {
       text().named('timezone_id').withDefault(const Constant('Asia/Colombo'))();
   IntColumn get nextSaleSequence =>
       integer().named('next_sale_sequence').withDefault(const Constant(1))();
+  IntColumn get inactivityLockSeconds => integer()
+      .named('inactivity_lock_seconds')
+      .withDefault(const Constant(300))();
+  BoolColumn get setupCompleted =>
+      boolean().named('setup_completed').withDefault(const Constant(true))();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 
@@ -46,6 +51,12 @@ class Users extends Table {
   TextColumn get passwordHash => text().named('password_hash').nullable()();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
+  IntColumn get failedPinAttempts =>
+      integer().named('failed_pin_attempts').withDefault(const Constant(0))();
+  IntColumn get pinLockedUntilEpochMs =>
+      integer().named('pin_locked_until_epoch_ms').nullable()();
+  IntColumn get pinUpdatedAtEpochMs =>
+      integer().named('pin_updated_at_epoch_ms').nullable()();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
 
   @override
@@ -81,6 +92,12 @@ class ShopMembers extends Table {
   TextColumn get role => textEnum<UserRole>().named('role')();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
+  IntColumn get failedPinAttempts =>
+      integer().named('failed_pin_attempts').withDefault(const Constant(0))();
+  IntColumn get pinLockedUntilEpochMs =>
+      integer().named('pin_locked_until_epoch_ms').nullable()();
+  IntColumn get pinUpdatedAtEpochMs =>
+      integer().named('pin_updated_at_epoch_ms').nullable()();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
 
   @override
@@ -138,6 +155,12 @@ class Categories extends Table {
       integer().named('sort_order').withDefault(const Constant(0))();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
+  IntColumn get failedPinAttempts =>
+      integer().named('failed_pin_attempts').withDefault(const Constant(0))();
+  IntColumn get pinLockedUntilEpochMs =>
+      integer().named('pin_locked_until_epoch_ms').nullable()();
+  IntColumn get pinUpdatedAtEpochMs =>
+      integer().named('pin_updated_at_epoch_ms').nullable()();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 
@@ -208,6 +231,12 @@ class Products extends Table {
       integer().named('last_sold_at_epoch_ms').nullable()();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
+  IntColumn get failedPinAttempts =>
+      integer().named('failed_pin_attempts').withDefault(const Constant(0))();
+  IntColumn get pinLockedUntilEpochMs =>
+      integer().named('pin_locked_until_epoch_ms').nullable()();
+  IntColumn get pinUpdatedAtEpochMs =>
+      integer().named('pin_updated_at_epoch_ms').nullable()();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 
@@ -239,6 +268,12 @@ class Customers extends Table {
   TextColumn get notes => text().named('notes').nullable()();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
+  IntColumn get failedPinAttempts =>
+      integer().named('failed_pin_attempts').withDefault(const Constant(0))();
+  IntColumn get pinLockedUntilEpochMs =>
+      integer().named('pin_locked_until_epoch_ms').nullable()();
+  IntColumn get pinUpdatedAtEpochMs =>
+      integer().named('pin_updated_at_epoch_ms').nullable()();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 
@@ -669,4 +704,37 @@ class CheckoutSessions extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {shopId, cashierId, deviceId};
+}
+
+// ============================================================================
+// 18. auth_sessions (v7: local device authentication session state & recovery)
+// ============================================================================
+@DataClassName('AuthSessionRow')
+@TableIndex(
+  name: 'idx_auth_sessions_shop_user',
+  columns: {#shopId, #userId},
+)
+class AuthSessions extends Table {
+  @override
+  String get tableName => 'auth_sessions';
+
+  TextColumn get deviceId => text()
+      .named('device_id')
+      .references(Devices, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get userId => text()
+      .named('user_id')
+      .references(Users, #id, onDelete: KeyAction.cascade)();
+  TextColumn get sessionState =>
+      textEnum<AuthSessionState>().named('session_state')();
+  IntColumn get lastActivityEpochMs =>
+      integer().named('last_activity_epoch_ms')();
+  IntColumn get authenticatedAtEpochMs =>
+      integer().named('authenticated_at_epoch_ms')();
+  IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
+
+  @override
+  Set<Column<Object>> get primaryKey => {deviceId};
 }

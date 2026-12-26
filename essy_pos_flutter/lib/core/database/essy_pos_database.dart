@@ -57,6 +57,7 @@ class ShopFoundationSnapshot {
     DeviceSyncCursors,
     CartDraftItems,
     CheckoutSessions,
+    AuthSessions,
   ],
 )
 class EssyPosDatabase extends _$EssyPosDatabase {
@@ -110,10 +111,16 @@ class EssyPosDatabase extends _$EssyPosDatabase {
     'checkout_sessions',
   ];
 
+  /// Canonical ordered list of all 18 operational tables in v7.
+  static const List<String> expectedTableNamesV7 = <String>[
+    ...expectedTableNamesV5,
+    'auth_sessions',
+  ];
+
   final bool enableWal;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,6 +142,9 @@ class EssyPosDatabase extends _$EssyPosDatabase {
           }
           if (from < 6) {
             await _migrateFrom5To6();
+          }
+          if (from < 7) {
+            await _migrateFrom6To7();
           }
         },
         beforeOpen: (OpeningDetails details) async {
@@ -371,6 +381,74 @@ class EssyPosDatabase extends _$EssyPosDatabase {
         'ON "products" ("shop_id", "is_active", "current_stock_milli")',
       );
     }
+  }
+
+  /// Non-destructive `v6 -> v7` upgrade adding offline PIN lockout columns on
+  /// `users`, inactivity lock timeout & onboarding status on `shops`, and the
+  /// local `auth_sessions` table.
+  Future<void> _migrateFrom6To7() async {
+    final usersTable = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'",
+    ).get();
+    if (usersTable.isNotEmpty) {
+      final userCols = (await customSelect('PRAGMA table_info("users")').get())
+          .map((r) => r.read<String>('name'))
+          .toSet();
+      if (!userCols.contains('failed_pin_attempts')) {
+        await customStatement(
+          'ALTER TABLE "users" ADD COLUMN "failed_pin_attempts" '
+          'INTEGER NOT NULL DEFAULT 0',
+        );
+      }
+      if (!userCols.contains('pin_locked_until_epoch_ms')) {
+        await customStatement(
+          'ALTER TABLE "users" ADD COLUMN "pin_locked_until_epoch_ms" INTEGER',
+        );
+      }
+      if (!userCols.contains('pin_updated_at_epoch_ms')) {
+        await customStatement(
+          'ALTER TABLE "users" ADD COLUMN "pin_updated_at_epoch_ms" INTEGER',
+        );
+      }
+    }
+
+    final shopsTable = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'shops'",
+    ).get();
+    if (shopsTable.isNotEmpty) {
+      final shopCols = (await customSelect('PRAGMA table_info("shops")').get())
+          .map((r) => r.read<String>('name'))
+          .toSet();
+      if (!shopCols.contains('inactivity_lock_seconds')) {
+        await customStatement(
+          'ALTER TABLE "shops" ADD COLUMN "inactivity_lock_seconds" '
+          'INTEGER NOT NULL DEFAULT 300',
+        );
+      }
+      if (!shopCols.contains('setup_completed')) {
+        await customStatement(
+          'ALTER TABLE "shops" ADD COLUMN "setup_completed" '
+          'INTEGER NOT NULL DEFAULT 1 CHECK ("setup_completed" IN (0, 1))',
+        );
+      }
+    }
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS "auth_sessions" (
+        "device_id" TEXT NOT NULL REFERENCES "devices" ("id") ON DELETE CASCADE,
+        "shop_id" TEXT NOT NULL REFERENCES "shops" ("id") ON DELETE CASCADE,
+        "user_id" TEXT NOT NULL REFERENCES "users" ("id") ON DELETE CASCADE,
+        "session_state" TEXT NOT NULL,
+        "last_activity_epoch_ms" INTEGER NOT NULL,
+        "authenticated_at_epoch_ms" INTEGER NOT NULL,
+        "updated_at_epoch_ms" INTEGER NOT NULL,
+        PRIMARY KEY("device_id")
+      )
+    ''');
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS "idx_auth_sessions_shop_user" '
+      'ON "auth_sessions" ("shop_id", "user_id")',
+    );
   }
 
   // --------------------------------------------------------------------------

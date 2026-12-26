@@ -53,6 +53,24 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, ShopRow> {
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(1));
+  static const VerificationMeta _inactivityLockSecondsMeta =
+      const VerificationMeta('inactivityLockSeconds');
+  @override
+  late final GeneratedColumn<int> inactivityLockSeconds = GeneratedColumn<int>(
+      'inactivity_lock_seconds', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(300));
+  static const VerificationMeta _setupCompletedMeta =
+      const VerificationMeta('setupCompleted');
+  @override
+  late final GeneratedColumn<bool> setupCompleted = GeneratedColumn<bool>(
+      'setup_completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("setup_completed" IN (0, 1))'),
+      defaultValue: const Constant(true));
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -74,6 +92,8 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, ShopRow> {
         currencyCode,
         timezoneId,
         nextSaleSequence,
+        inactivityLockSeconds,
+        setupCompleted,
         createdAtEpochMs,
         updatedAtEpochMs
       ];
@@ -124,6 +144,18 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, ShopRow> {
           nextSaleSequence.isAcceptableOrUnknown(
               data['next_sale_sequence']!, _nextSaleSequenceMeta));
     }
+    if (data.containsKey('inactivity_lock_seconds')) {
+      context.handle(
+          _inactivityLockSecondsMeta,
+          inactivityLockSeconds.isAcceptableOrUnknown(
+              data['inactivity_lock_seconds']!, _inactivityLockSecondsMeta));
+    }
+    if (data.containsKey('setup_completed')) {
+      context.handle(
+          _setupCompletedMeta,
+          setupCompleted.isAcceptableOrUnknown(
+              data['setup_completed']!, _setupCompletedMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -163,6 +195,10 @@ class $ShopsTable extends Shops with TableInfo<$ShopsTable, ShopRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}timezone_id'])!,
       nextSaleSequence: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}next_sale_sequence'])!,
+      inactivityLockSeconds: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}inactivity_lock_seconds'])!,
+      setupCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}setup_completed'])!,
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
       updatedAtEpochMs: attachedDatabase.typeMapping.read(
@@ -184,6 +220,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
   final String currencyCode;
   final String timezoneId;
   final int nextSaleSequence;
+  final int inactivityLockSeconds;
+  final bool setupCompleted;
   final int createdAtEpochMs;
   final int updatedAtEpochMs;
   const ShopRow(
@@ -194,6 +232,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       required this.currencyCode,
       required this.timezoneId,
       required this.nextSaleSequence,
+      required this.inactivityLockSeconds,
+      required this.setupCompleted,
       required this.createdAtEpochMs,
       required this.updatedAtEpochMs});
   @override
@@ -210,6 +250,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     map['currency_code'] = Variable<String>(currencyCode);
     map['timezone_id'] = Variable<String>(timezoneId);
     map['next_sale_sequence'] = Variable<int>(nextSaleSequence);
+    map['inactivity_lock_seconds'] = Variable<int>(inactivityLockSeconds);
+    map['setup_completed'] = Variable<bool>(setupCompleted);
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs);
     return map;
@@ -227,6 +269,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       currencyCode: Value(currencyCode),
       timezoneId: Value(timezoneId),
       nextSaleSequence: Value(nextSaleSequence),
+      inactivityLockSeconds: Value(inactivityLockSeconds),
+      setupCompleted: Value(setupCompleted),
       createdAtEpochMs: Value(createdAtEpochMs),
       updatedAtEpochMs: Value(updatedAtEpochMs),
     );
@@ -243,6 +287,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       timezoneId: serializer.fromJson<String>(json['timezoneId']),
       nextSaleSequence: serializer.fromJson<int>(json['nextSaleSequence']),
+      inactivityLockSeconds:
+          serializer.fromJson<int>(json['inactivityLockSeconds']),
+      setupCompleted: serializer.fromJson<bool>(json['setupCompleted']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
       updatedAtEpochMs: serializer.fromJson<int>(json['updatedAtEpochMs']),
     );
@@ -258,6 +305,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       'currencyCode': serializer.toJson<String>(currencyCode),
       'timezoneId': serializer.toJson<String>(timezoneId),
       'nextSaleSequence': serializer.toJson<int>(nextSaleSequence),
+      'inactivityLockSeconds': serializer.toJson<int>(inactivityLockSeconds),
+      'setupCompleted': serializer.toJson<bool>(setupCompleted),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
       'updatedAtEpochMs': serializer.toJson<int>(updatedAtEpochMs),
     };
@@ -271,6 +320,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
           String? currencyCode,
           String? timezoneId,
           int? nextSaleSequence,
+          int? inactivityLockSeconds,
+          bool? setupCompleted,
           int? createdAtEpochMs,
           int? updatedAtEpochMs}) =>
       ShopRow(
@@ -281,6 +332,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
         currencyCode: currencyCode ?? this.currencyCode,
         timezoneId: timezoneId ?? this.timezoneId,
         nextSaleSequence: nextSaleSequence ?? this.nextSaleSequence,
+        inactivityLockSeconds:
+            inactivityLockSeconds ?? this.inactivityLockSeconds,
+        setupCompleted: setupCompleted ?? this.setupCompleted,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
         updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       );
@@ -298,6 +352,12 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       nextSaleSequence: data.nextSaleSequence.present
           ? data.nextSaleSequence.value
           : this.nextSaleSequence,
+      inactivityLockSeconds: data.inactivityLockSeconds.present
+          ? data.inactivityLockSeconds.value
+          : this.inactivityLockSeconds,
+      setupCompleted: data.setupCompleted.present
+          ? data.setupCompleted.value
+          : this.setupCompleted,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -317,6 +377,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
           ..write('currencyCode: $currencyCode, ')
           ..write('timezoneId: $timezoneId, ')
           ..write('nextSaleSequence: $nextSaleSequence, ')
+          ..write('inactivityLockSeconds: $inactivityLockSeconds, ')
+          ..write('setupCompleted: $setupCompleted, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs')
           ..write(')'))
@@ -324,8 +386,18 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, address, phone, currencyCode,
-      timezoneId, nextSaleSequence, createdAtEpochMs, updatedAtEpochMs);
+  int get hashCode => Object.hash(
+      id,
+      name,
+      address,
+      phone,
+      currencyCode,
+      timezoneId,
+      nextSaleSequence,
+      inactivityLockSeconds,
+      setupCompleted,
+      createdAtEpochMs,
+      updatedAtEpochMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -337,6 +409,8 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
           other.currencyCode == this.currencyCode &&
           other.timezoneId == this.timezoneId &&
           other.nextSaleSequence == this.nextSaleSequence &&
+          other.inactivityLockSeconds == this.inactivityLockSeconds &&
+          other.setupCompleted == this.setupCompleted &&
           other.createdAtEpochMs == this.createdAtEpochMs &&
           other.updatedAtEpochMs == this.updatedAtEpochMs);
 }
@@ -349,6 +423,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
   final Value<String> currencyCode;
   final Value<String> timezoneId;
   final Value<int> nextSaleSequence;
+  final Value<int> inactivityLockSeconds;
+  final Value<bool> setupCompleted;
   final Value<int> createdAtEpochMs;
   final Value<int> updatedAtEpochMs;
   final Value<int> rowid;
@@ -360,6 +436,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     this.currencyCode = const Value.absent(),
     this.timezoneId = const Value.absent(),
     this.nextSaleSequence = const Value.absent(),
+    this.inactivityLockSeconds = const Value.absent(),
+    this.setupCompleted = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.updatedAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -372,6 +450,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     this.currencyCode = const Value.absent(),
     this.timezoneId = const Value.absent(),
     this.nextSaleSequence = const Value.absent(),
+    this.inactivityLockSeconds = const Value.absent(),
+    this.setupCompleted = const Value.absent(),
     required int createdAtEpochMs,
     required int updatedAtEpochMs,
     this.rowid = const Value.absent(),
@@ -387,6 +467,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     Expression<String>? currencyCode,
     Expression<String>? timezoneId,
     Expression<int>? nextSaleSequence,
+    Expression<int>? inactivityLockSeconds,
+    Expression<bool>? setupCompleted,
     Expression<int>? createdAtEpochMs,
     Expression<int>? updatedAtEpochMs,
     Expression<int>? rowid,
@@ -399,6 +481,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
       if (currencyCode != null) 'currency_code': currencyCode,
       if (timezoneId != null) 'timezone_id': timezoneId,
       if (nextSaleSequence != null) 'next_sale_sequence': nextSaleSequence,
+      if (inactivityLockSeconds != null)
+        'inactivity_lock_seconds': inactivityLockSeconds,
+      if (setupCompleted != null) 'setup_completed': setupCompleted,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (updatedAtEpochMs != null) 'updated_at_epoch_ms': updatedAtEpochMs,
       if (rowid != null) 'rowid': rowid,
@@ -413,6 +498,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
       Value<String>? currencyCode,
       Value<String>? timezoneId,
       Value<int>? nextSaleSequence,
+      Value<int>? inactivityLockSeconds,
+      Value<bool>? setupCompleted,
       Value<int>? createdAtEpochMs,
       Value<int>? updatedAtEpochMs,
       Value<int>? rowid}) {
@@ -424,6 +511,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
       currencyCode: currencyCode ?? this.currencyCode,
       timezoneId: timezoneId ?? this.timezoneId,
       nextSaleSequence: nextSaleSequence ?? this.nextSaleSequence,
+      inactivityLockSeconds:
+          inactivityLockSeconds ?? this.inactivityLockSeconds,
+      setupCompleted: setupCompleted ?? this.setupCompleted,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       rowid: rowid ?? this.rowid,
@@ -454,6 +544,13 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     if (nextSaleSequence.present) {
       map['next_sale_sequence'] = Variable<int>(nextSaleSequence.value);
     }
+    if (inactivityLockSeconds.present) {
+      map['inactivity_lock_seconds'] =
+          Variable<int>(inactivityLockSeconds.value);
+    }
+    if (setupCompleted.present) {
+      map['setup_completed'] = Variable<bool>(setupCompleted.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -476,6 +573,8 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
           ..write('currencyCode: $currencyCode, ')
           ..write('timezoneId: $timezoneId, ')
           ..write('nextSaleSequence: $nextSaleSequence, ')
+          ..write('inactivityLockSeconds: $inactivityLockSeconds, ')
+          ..write('setupCompleted: $setupCompleted, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs, ')
           ..write('rowid: $rowid')
@@ -528,6 +627,26 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
       defaultValue: const Constant(true));
+  static const VerificationMeta _failedPinAttemptsMeta =
+      const VerificationMeta('failedPinAttempts');
+  @override
+  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
+      'failed_pin_attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _pinLockedUntilEpochMsMeta =
+      const VerificationMeta('pinLockedUntilEpochMs');
+  @override
+  late final GeneratedColumn<int> pinLockedUntilEpochMs = GeneratedColumn<int>(
+      'pin_locked_until_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pinUpdatedAtEpochMsMeta =
+      const VerificationMeta('pinUpdatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pinUpdatedAtEpochMs = GeneratedColumn<int>(
+      'pin_updated_at_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -542,6 +661,9 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
         pinHash,
         passwordHash,
         isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
         createdAtEpochMs
       ];
   @override
@@ -589,6 +711,24 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
       context.handle(_isActiveMeta,
           isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
+    if (data.containsKey('failed_pin_attempts')) {
+      context.handle(
+          _failedPinAttemptsMeta,
+          failedPinAttempts.isAcceptableOrUnknown(
+              data['failed_pin_attempts']!, _failedPinAttemptsMeta));
+    }
+    if (data.containsKey('pin_locked_until_epoch_ms')) {
+      context.handle(
+          _pinLockedUntilEpochMsMeta,
+          pinLockedUntilEpochMs.isAcceptableOrUnknown(
+              data['pin_locked_until_epoch_ms']!, _pinLockedUntilEpochMsMeta));
+    }
+    if (data.containsKey('pin_updated_at_epoch_ms')) {
+      context.handle(
+          _pinUpdatedAtEpochMsMeta,
+          pinUpdatedAtEpochMs.isAcceptableOrUnknown(
+              data['pin_updated_at_epoch_ms']!, _pinUpdatedAtEpochMsMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -618,6 +758,12 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}password_hash']),
       isActive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      failedPinAttempts: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}failed_pin_attempts'])!,
+      pinLockedUntilEpochMs: attachedDatabase.typeMapping.read(DriftSqlType.int,
+          data['${effectivePrefix}pin_locked_until_epoch_ms']),
+      pinUpdatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pin_updated_at_epoch_ms']),
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
     );
@@ -636,6 +782,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
   final String pinHash;
   final String? passwordHash;
   final bool isActive;
+  final int failedPinAttempts;
+  final int? pinLockedUntilEpochMs;
+  final int? pinUpdatedAtEpochMs;
   final int createdAtEpochMs;
   const UserRow(
       {required this.id,
@@ -644,6 +793,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       required this.pinHash,
       this.passwordHash,
       required this.isActive,
+      required this.failedPinAttempts,
+      this.pinLockedUntilEpochMs,
+      this.pinUpdatedAtEpochMs,
       required this.createdAtEpochMs});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -656,6 +808,13 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       map['password_hash'] = Variable<String>(passwordHash);
     }
     map['is_active'] = Variable<bool>(isActive);
+    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
+    if (!nullToAbsent || pinLockedUntilEpochMs != null) {
+      map['pin_locked_until_epoch_ms'] = Variable<int>(pinLockedUntilEpochMs);
+    }
+    if (!nullToAbsent || pinUpdatedAtEpochMs != null) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs);
+    }
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     return map;
   }
@@ -670,6 +829,13 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           ? const Value.absent()
           : Value(passwordHash),
       isActive: Value(isActive),
+      failedPinAttempts: Value(failedPinAttempts),
+      pinLockedUntilEpochMs: pinLockedUntilEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinLockedUntilEpochMs),
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinUpdatedAtEpochMs),
       createdAtEpochMs: Value(createdAtEpochMs),
     );
   }
@@ -684,6 +850,11 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       pinHash: serializer.fromJson<String>(json['pinHash']),
       passwordHash: serializer.fromJson<String?>(json['passwordHash']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
+      pinLockedUntilEpochMs:
+          serializer.fromJson<int?>(json['pinLockedUntilEpochMs']),
+      pinUpdatedAtEpochMs:
+          serializer.fromJson<int?>(json['pinUpdatedAtEpochMs']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
     );
   }
@@ -697,6 +868,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       'pinHash': serializer.toJson<String>(pinHash),
       'passwordHash': serializer.toJson<String?>(passwordHash),
       'isActive': serializer.toJson<bool>(isActive),
+      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
+      'pinLockedUntilEpochMs': serializer.toJson<int?>(pinLockedUntilEpochMs),
+      'pinUpdatedAtEpochMs': serializer.toJson<int?>(pinUpdatedAtEpochMs),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
     };
   }
@@ -708,6 +882,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           String? pinHash,
           Value<String?> passwordHash = const Value.absent(),
           bool? isActive,
+          int? failedPinAttempts,
+          Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+          Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
           int? createdAtEpochMs}) =>
       UserRow(
         id: id ?? this.id,
@@ -717,6 +894,13 @@ class UserRow extends DataClass implements Insertable<UserRow> {
         passwordHash:
             passwordHash.present ? passwordHash.value : this.passwordHash,
         isActive: isActive ?? this.isActive,
+        failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+        pinLockedUntilEpochMs: pinLockedUntilEpochMs.present
+            ? pinLockedUntilEpochMs.value
+            : this.pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs: pinUpdatedAtEpochMs.present
+            ? pinUpdatedAtEpochMs.value
+            : this.pinUpdatedAtEpochMs,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       );
   UserRow copyWithCompanion(UsersCompanion data) {
@@ -731,6 +915,15 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           ? data.passwordHash.value
           : this.passwordHash,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      failedPinAttempts: data.failedPinAttempts.present
+          ? data.failedPinAttempts.value
+          : this.failedPinAttempts,
+      pinLockedUntilEpochMs: data.pinLockedUntilEpochMs.present
+          ? data.pinLockedUntilEpochMs.value
+          : this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: data.pinUpdatedAtEpochMs.present
+          ? data.pinUpdatedAtEpochMs.value
+          : this.pinUpdatedAtEpochMs,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -746,14 +939,26 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           ..write('pinHash: $pinHash, ')
           ..write('passwordHash: $passwordHash, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, fullName, phoneOrUsername, pinHash,
-      passwordHash, isActive, createdAtEpochMs);
+  int get hashCode => Object.hash(
+      id,
+      fullName,
+      phoneOrUsername,
+      pinHash,
+      passwordHash,
+      isActive,
+      failedPinAttempts,
+      pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs,
+      createdAtEpochMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -764,6 +969,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           other.pinHash == this.pinHash &&
           other.passwordHash == this.passwordHash &&
           other.isActive == this.isActive &&
+          other.failedPinAttempts == this.failedPinAttempts &&
+          other.pinLockedUntilEpochMs == this.pinLockedUntilEpochMs &&
+          other.pinUpdatedAtEpochMs == this.pinUpdatedAtEpochMs &&
           other.createdAtEpochMs == this.createdAtEpochMs);
 }
 
@@ -774,6 +982,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   final Value<String> pinHash;
   final Value<String?> passwordHash;
   final Value<bool> isActive;
+  final Value<int> failedPinAttempts;
+  final Value<int?> pinLockedUntilEpochMs;
+  final Value<int?> pinUpdatedAtEpochMs;
   final Value<int> createdAtEpochMs;
   final Value<int> rowid;
   const UsersCompanion({
@@ -783,6 +994,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     this.pinHash = const Value.absent(),
     this.passwordHash = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -793,6 +1007,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     required String pinHash,
     this.passwordHash = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     required int createdAtEpochMs,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
@@ -807,6 +1024,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     Expression<String>? pinHash,
     Expression<String>? passwordHash,
     Expression<bool>? isActive,
+    Expression<int>? failedPinAttempts,
+    Expression<int>? pinLockedUntilEpochMs,
+    Expression<int>? pinUpdatedAtEpochMs,
     Expression<int>? createdAtEpochMs,
     Expression<int>? rowid,
   }) {
@@ -817,6 +1037,11 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
       if (pinHash != null) 'pin_hash': pinHash,
       if (passwordHash != null) 'password_hash': passwordHash,
       if (isActive != null) 'is_active': isActive,
+      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
+      if (pinLockedUntilEpochMs != null)
+        'pin_locked_until_epoch_ms': pinLockedUntilEpochMs,
+      if (pinUpdatedAtEpochMs != null)
+        'pin_updated_at_epoch_ms': pinUpdatedAtEpochMs,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (rowid != null) 'rowid': rowid,
     });
@@ -829,6 +1054,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
       Value<String>? pinHash,
       Value<String?>? passwordHash,
       Value<bool>? isActive,
+      Value<int>? failedPinAttempts,
+      Value<int?>? pinLockedUntilEpochMs,
+      Value<int?>? pinUpdatedAtEpochMs,
       Value<int>? createdAtEpochMs,
       Value<int>? rowid}) {
     return UsersCompanion(
@@ -838,6 +1066,10 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
       pinHash: pinHash ?? this.pinHash,
       passwordHash: passwordHash ?? this.passwordHash,
       isActive: isActive ?? this.isActive,
+      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+      pinLockedUntilEpochMs:
+          pinLockedUntilEpochMs ?? this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs ?? this.pinUpdatedAtEpochMs,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       rowid: rowid ?? this.rowid,
     );
@@ -864,6 +1096,16 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (failedPinAttempts.present) {
+      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
+    }
+    if (pinLockedUntilEpochMs.present) {
+      map['pin_locked_until_epoch_ms'] =
+          Variable<int>(pinLockedUntilEpochMs.value);
+    }
+    if (pinUpdatedAtEpochMs.present) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -882,6 +1124,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
           ..write('pinHash: $pinHash, ')
           ..write('passwordHash: $passwordHash, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -932,6 +1177,26 @@ class $ShopMembersTable extends ShopMembers
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
       defaultValue: const Constant(true));
+  static const VerificationMeta _failedPinAttemptsMeta =
+      const VerificationMeta('failedPinAttempts');
+  @override
+  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
+      'failed_pin_attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _pinLockedUntilEpochMsMeta =
+      const VerificationMeta('pinLockedUntilEpochMs');
+  @override
+  late final GeneratedColumn<int> pinLockedUntilEpochMs = GeneratedColumn<int>(
+      'pin_locked_until_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pinUpdatedAtEpochMsMeta =
+      const VerificationMeta('pinUpdatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pinUpdatedAtEpochMs = GeneratedColumn<int>(
+      'pin_updated_at_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -939,8 +1204,17 @@ class $ShopMembersTable extends ShopMembers
       'created_at_epoch_ms', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, shopId, userId, role, isActive, createdAtEpochMs];
+  List<GeneratedColumn> get $columns => [
+        id,
+        shopId,
+        userId,
+        role,
+        isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
+        createdAtEpochMs
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -973,6 +1247,24 @@ class $ShopMembersTable extends ShopMembers
       context.handle(_isActiveMeta,
           isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
+    if (data.containsKey('failed_pin_attempts')) {
+      context.handle(
+          _failedPinAttemptsMeta,
+          failedPinAttempts.isAcceptableOrUnknown(
+              data['failed_pin_attempts']!, _failedPinAttemptsMeta));
+    }
+    if (data.containsKey('pin_locked_until_epoch_ms')) {
+      context.handle(
+          _pinLockedUntilEpochMsMeta,
+          pinLockedUntilEpochMs.isAcceptableOrUnknown(
+              data['pin_locked_until_epoch_ms']!, _pinLockedUntilEpochMsMeta));
+    }
+    if (data.containsKey('pin_updated_at_epoch_ms')) {
+      context.handle(
+          _pinUpdatedAtEpochMsMeta,
+          pinUpdatedAtEpochMs.isAcceptableOrUnknown(
+              data['pin_updated_at_epoch_ms']!, _pinUpdatedAtEpochMsMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -1001,6 +1293,12 @@ class $ShopMembersTable extends ShopMembers
           .read(DriftSqlType.string, data['${effectivePrefix}role'])!),
       isActive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      failedPinAttempts: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}failed_pin_attempts'])!,
+      pinLockedUntilEpochMs: attachedDatabase.typeMapping.read(DriftSqlType.int,
+          data['${effectivePrefix}pin_locked_until_epoch_ms']),
+      pinUpdatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pin_updated_at_epoch_ms']),
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
     );
@@ -1021,6 +1319,9 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
   final String userId;
   final UserRole role;
   final bool isActive;
+  final int failedPinAttempts;
+  final int? pinLockedUntilEpochMs;
+  final int? pinUpdatedAtEpochMs;
   final int createdAtEpochMs;
   const ShopMemberRow(
       {required this.id,
@@ -1028,6 +1329,9 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
       required this.userId,
       required this.role,
       required this.isActive,
+      required this.failedPinAttempts,
+      this.pinLockedUntilEpochMs,
+      this.pinUpdatedAtEpochMs,
       required this.createdAtEpochMs});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1040,6 +1344,13 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
           Variable<String>($ShopMembersTable.$converterrole.toSql(role));
     }
     map['is_active'] = Variable<bool>(isActive);
+    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
+    if (!nullToAbsent || pinLockedUntilEpochMs != null) {
+      map['pin_locked_until_epoch_ms'] = Variable<int>(pinLockedUntilEpochMs);
+    }
+    if (!nullToAbsent || pinUpdatedAtEpochMs != null) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs);
+    }
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     return map;
   }
@@ -1051,6 +1362,13 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
       userId: Value(userId),
       role: Value(role),
       isActive: Value(isActive),
+      failedPinAttempts: Value(failedPinAttempts),
+      pinLockedUntilEpochMs: pinLockedUntilEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinLockedUntilEpochMs),
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinUpdatedAtEpochMs),
       createdAtEpochMs: Value(createdAtEpochMs),
     );
   }
@@ -1065,6 +1383,11 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
       role: $ShopMembersTable.$converterrole
           .fromJson(serializer.fromJson<String>(json['role'])),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
+      pinLockedUntilEpochMs:
+          serializer.fromJson<int?>(json['pinLockedUntilEpochMs']),
+      pinUpdatedAtEpochMs:
+          serializer.fromJson<int?>(json['pinUpdatedAtEpochMs']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
     );
   }
@@ -1078,6 +1401,9 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
       'role': serializer
           .toJson<String>($ShopMembersTable.$converterrole.toJson(role)),
       'isActive': serializer.toJson<bool>(isActive),
+      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
+      'pinLockedUntilEpochMs': serializer.toJson<int?>(pinLockedUntilEpochMs),
+      'pinUpdatedAtEpochMs': serializer.toJson<int?>(pinUpdatedAtEpochMs),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
     };
   }
@@ -1088,6 +1414,9 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
           String? userId,
           UserRole? role,
           bool? isActive,
+          int? failedPinAttempts,
+          Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+          Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
           int? createdAtEpochMs}) =>
       ShopMemberRow(
         id: id ?? this.id,
@@ -1095,6 +1424,13 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
         userId: userId ?? this.userId,
         role: role ?? this.role,
         isActive: isActive ?? this.isActive,
+        failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+        pinLockedUntilEpochMs: pinLockedUntilEpochMs.present
+            ? pinLockedUntilEpochMs.value
+            : this.pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs: pinUpdatedAtEpochMs.present
+            ? pinUpdatedAtEpochMs.value
+            : this.pinUpdatedAtEpochMs,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       );
   ShopMemberRow copyWithCompanion(ShopMembersCompanion data) {
@@ -1104,6 +1440,15 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
       userId: data.userId.present ? data.userId.value : this.userId,
       role: data.role.present ? data.role.value : this.role,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      failedPinAttempts: data.failedPinAttempts.present
+          ? data.failedPinAttempts.value
+          : this.failedPinAttempts,
+      pinLockedUntilEpochMs: data.pinLockedUntilEpochMs.present
+          ? data.pinLockedUntilEpochMs.value
+          : this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: data.pinUpdatedAtEpochMs.present
+          ? data.pinUpdatedAtEpochMs.value
+          : this.pinUpdatedAtEpochMs,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -1118,14 +1463,25 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
           ..write('userId: $userId, ')
           ..write('role: $role, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, shopId, userId, role, isActive, createdAtEpochMs);
+  int get hashCode => Object.hash(
+      id,
+      shopId,
+      userId,
+      role,
+      isActive,
+      failedPinAttempts,
+      pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs,
+      createdAtEpochMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1135,6 +1491,9 @@ class ShopMemberRow extends DataClass implements Insertable<ShopMemberRow> {
           other.userId == this.userId &&
           other.role == this.role &&
           other.isActive == this.isActive &&
+          other.failedPinAttempts == this.failedPinAttempts &&
+          other.pinLockedUntilEpochMs == this.pinLockedUntilEpochMs &&
+          other.pinUpdatedAtEpochMs == this.pinUpdatedAtEpochMs &&
           other.createdAtEpochMs == this.createdAtEpochMs);
 }
 
@@ -1144,6 +1503,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
   final Value<String> userId;
   final Value<UserRole> role;
   final Value<bool> isActive;
+  final Value<int> failedPinAttempts;
+  final Value<int?> pinLockedUntilEpochMs;
+  final Value<int?> pinUpdatedAtEpochMs;
   final Value<int> createdAtEpochMs;
   final Value<int> rowid;
   const ShopMembersCompanion({
@@ -1152,6 +1514,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
     this.userId = const Value.absent(),
     this.role = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1161,6 +1526,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
     required String userId,
     required UserRole role,
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     required int createdAtEpochMs,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
@@ -1174,6 +1542,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
     Expression<String>? userId,
     Expression<String>? role,
     Expression<bool>? isActive,
+    Expression<int>? failedPinAttempts,
+    Expression<int>? pinLockedUntilEpochMs,
+    Expression<int>? pinUpdatedAtEpochMs,
     Expression<int>? createdAtEpochMs,
     Expression<int>? rowid,
   }) {
@@ -1183,6 +1554,11 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
       if (userId != null) 'user_id': userId,
       if (role != null) 'role': role,
       if (isActive != null) 'is_active': isActive,
+      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
+      if (pinLockedUntilEpochMs != null)
+        'pin_locked_until_epoch_ms': pinLockedUntilEpochMs,
+      if (pinUpdatedAtEpochMs != null)
+        'pin_updated_at_epoch_ms': pinUpdatedAtEpochMs,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1194,6 +1570,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
       Value<String>? userId,
       Value<UserRole>? role,
       Value<bool>? isActive,
+      Value<int>? failedPinAttempts,
+      Value<int?>? pinLockedUntilEpochMs,
+      Value<int?>? pinUpdatedAtEpochMs,
       Value<int>? createdAtEpochMs,
       Value<int>? rowid}) {
     return ShopMembersCompanion(
@@ -1202,6 +1581,10 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
       userId: userId ?? this.userId,
       role: role ?? this.role,
       isActive: isActive ?? this.isActive,
+      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+      pinLockedUntilEpochMs:
+          pinLockedUntilEpochMs ?? this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs ?? this.pinUpdatedAtEpochMs,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       rowid: rowid ?? this.rowid,
     );
@@ -1226,6 +1609,16 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (failedPinAttempts.present) {
+      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
+    }
+    if (pinLockedUntilEpochMs.present) {
+      map['pin_locked_until_epoch_ms'] =
+          Variable<int>(pinLockedUntilEpochMs.value);
+    }
+    if (pinUpdatedAtEpochMs.present) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -1243,6 +1636,9 @@ class ShopMembersCompanion extends UpdateCompanion<ShopMemberRow> {
           ..write('userId: $userId, ')
           ..write('role: $role, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1667,6 +2063,26 @@ class $CategoriesTable extends Categories
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
       defaultValue: const Constant(true));
+  static const VerificationMeta _failedPinAttemptsMeta =
+      const VerificationMeta('failedPinAttempts');
+  @override
+  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
+      'failed_pin_attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _pinLockedUntilEpochMsMeta =
+      const VerificationMeta('pinLockedUntilEpochMs');
+  @override
+  late final GeneratedColumn<int> pinLockedUntilEpochMs = GeneratedColumn<int>(
+      'pin_locked_until_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pinUpdatedAtEpochMsMeta =
+      const VerificationMeta('pinUpdatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pinUpdatedAtEpochMs = GeneratedColumn<int>(
+      'pin_updated_at_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -1686,6 +2102,9 @@ class $CategoriesTable extends Categories
         name,
         sortOrder,
         isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
         createdAtEpochMs,
         updatedAtEpochMs
       ];
@@ -1724,6 +2143,24 @@ class $CategoriesTable extends Categories
       context.handle(_isActiveMeta,
           isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
+    if (data.containsKey('failed_pin_attempts')) {
+      context.handle(
+          _failedPinAttemptsMeta,
+          failedPinAttempts.isAcceptableOrUnknown(
+              data['failed_pin_attempts']!, _failedPinAttemptsMeta));
+    }
+    if (data.containsKey('pin_locked_until_epoch_ms')) {
+      context.handle(
+          _pinLockedUntilEpochMsMeta,
+          pinLockedUntilEpochMs.isAcceptableOrUnknown(
+              data['pin_locked_until_epoch_ms']!, _pinLockedUntilEpochMsMeta));
+    }
+    if (data.containsKey('pin_updated_at_epoch_ms')) {
+      context.handle(
+          _pinUpdatedAtEpochMsMeta,
+          pinUpdatedAtEpochMs.isAcceptableOrUnknown(
+              data['pin_updated_at_epoch_ms']!, _pinUpdatedAtEpochMsMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -1759,6 +2196,12 @@ class $CategoriesTable extends Categories
           .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
       isActive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      failedPinAttempts: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}failed_pin_attempts'])!,
+      pinLockedUntilEpochMs: attachedDatabase.typeMapping.read(DriftSqlType.int,
+          data['${effectivePrefix}pin_locked_until_epoch_ms']),
+      pinUpdatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pin_updated_at_epoch_ms']),
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
       updatedAtEpochMs: attachedDatabase.typeMapping.read(
@@ -1778,6 +2221,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final String name;
   final int sortOrder;
   final bool isActive;
+  final int failedPinAttempts;
+  final int? pinLockedUntilEpochMs;
+  final int? pinUpdatedAtEpochMs;
   final int createdAtEpochMs;
   final int updatedAtEpochMs;
   const CategoryRow(
@@ -1786,6 +2232,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       required this.name,
       required this.sortOrder,
       required this.isActive,
+      required this.failedPinAttempts,
+      this.pinLockedUntilEpochMs,
+      this.pinUpdatedAtEpochMs,
       required this.createdAtEpochMs,
       required this.updatedAtEpochMs});
   @override
@@ -1796,6 +2245,13 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     map['name'] = Variable<String>(name);
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_active'] = Variable<bool>(isActive);
+    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
+    if (!nullToAbsent || pinLockedUntilEpochMs != null) {
+      map['pin_locked_until_epoch_ms'] = Variable<int>(pinLockedUntilEpochMs);
+    }
+    if (!nullToAbsent || pinUpdatedAtEpochMs != null) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs);
+    }
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs);
     return map;
@@ -1808,6 +2264,13 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: Value(name),
       sortOrder: Value(sortOrder),
       isActive: Value(isActive),
+      failedPinAttempts: Value(failedPinAttempts),
+      pinLockedUntilEpochMs: pinLockedUntilEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinLockedUntilEpochMs),
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinUpdatedAtEpochMs),
       createdAtEpochMs: Value(createdAtEpochMs),
       updatedAtEpochMs: Value(updatedAtEpochMs),
     );
@@ -1822,6 +2285,11 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: serializer.fromJson<String>(json['name']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
+      pinLockedUntilEpochMs:
+          serializer.fromJson<int?>(json['pinLockedUntilEpochMs']),
+      pinUpdatedAtEpochMs:
+          serializer.fromJson<int?>(json['pinUpdatedAtEpochMs']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
       updatedAtEpochMs: serializer.fromJson<int>(json['updatedAtEpochMs']),
     );
@@ -1835,6 +2303,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'name': serializer.toJson<String>(name),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isActive': serializer.toJson<bool>(isActive),
+      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
+      'pinLockedUntilEpochMs': serializer.toJson<int?>(pinLockedUntilEpochMs),
+      'pinUpdatedAtEpochMs': serializer.toJson<int?>(pinUpdatedAtEpochMs),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
       'updatedAtEpochMs': serializer.toJson<int>(updatedAtEpochMs),
     };
@@ -1846,6 +2317,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           String? name,
           int? sortOrder,
           bool? isActive,
+          int? failedPinAttempts,
+          Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+          Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
           int? createdAtEpochMs,
           int? updatedAtEpochMs}) =>
       CategoryRow(
@@ -1854,6 +2328,13 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
         name: name ?? this.name,
         sortOrder: sortOrder ?? this.sortOrder,
         isActive: isActive ?? this.isActive,
+        failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+        pinLockedUntilEpochMs: pinLockedUntilEpochMs.present
+            ? pinLockedUntilEpochMs.value
+            : this.pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs: pinUpdatedAtEpochMs.present
+            ? pinUpdatedAtEpochMs.value
+            : this.pinUpdatedAtEpochMs,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
         updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       );
@@ -1864,6 +2345,15 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: data.name.present ? data.name.value : this.name,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      failedPinAttempts: data.failedPinAttempts.present
+          ? data.failedPinAttempts.value
+          : this.failedPinAttempts,
+      pinLockedUntilEpochMs: data.pinLockedUntilEpochMs.present
+          ? data.pinLockedUntilEpochMs.value
+          : this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: data.pinUpdatedAtEpochMs.present
+          ? data.pinUpdatedAtEpochMs.value
+          : this.pinUpdatedAtEpochMs,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -1881,6 +2371,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs')
           ..write(')'))
@@ -1888,8 +2381,17 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, shopId, name, sortOrder, isActive,
-      createdAtEpochMs, updatedAtEpochMs);
+  int get hashCode => Object.hash(
+      id,
+      shopId,
+      name,
+      sortOrder,
+      isActive,
+      failedPinAttempts,
+      pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs,
+      createdAtEpochMs,
+      updatedAtEpochMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1899,6 +2401,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.name == this.name &&
           other.sortOrder == this.sortOrder &&
           other.isActive == this.isActive &&
+          other.failedPinAttempts == this.failedPinAttempts &&
+          other.pinLockedUntilEpochMs == this.pinLockedUntilEpochMs &&
+          other.pinUpdatedAtEpochMs == this.pinUpdatedAtEpochMs &&
           other.createdAtEpochMs == this.createdAtEpochMs &&
           other.updatedAtEpochMs == this.updatedAtEpochMs);
 }
@@ -1909,6 +2414,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String> name;
   final Value<int> sortOrder;
   final Value<bool> isActive;
+  final Value<int> failedPinAttempts;
+  final Value<int?> pinLockedUntilEpochMs;
+  final Value<int?> pinUpdatedAtEpochMs;
   final Value<int> createdAtEpochMs;
   final Value<int> updatedAtEpochMs;
   final Value<int> rowid;
@@ -1918,6 +2426,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.name = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.updatedAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1928,6 +2439,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     required String name,
     this.sortOrder = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     required int createdAtEpochMs,
     required int updatedAtEpochMs,
     this.rowid = const Value.absent(),
@@ -1942,6 +2456,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Expression<String>? name,
     Expression<int>? sortOrder,
     Expression<bool>? isActive,
+    Expression<int>? failedPinAttempts,
+    Expression<int>? pinLockedUntilEpochMs,
+    Expression<int>? pinUpdatedAtEpochMs,
     Expression<int>? createdAtEpochMs,
     Expression<int>? updatedAtEpochMs,
     Expression<int>? rowid,
@@ -1952,6 +2469,11 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       if (name != null) 'name': name,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isActive != null) 'is_active': isActive,
+      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
+      if (pinLockedUntilEpochMs != null)
+        'pin_locked_until_epoch_ms': pinLockedUntilEpochMs,
+      if (pinUpdatedAtEpochMs != null)
+        'pin_updated_at_epoch_ms': pinUpdatedAtEpochMs,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (updatedAtEpochMs != null) 'updated_at_epoch_ms': updatedAtEpochMs,
       if (rowid != null) 'rowid': rowid,
@@ -1964,6 +2486,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       Value<String>? name,
       Value<int>? sortOrder,
       Value<bool>? isActive,
+      Value<int>? failedPinAttempts,
+      Value<int?>? pinLockedUntilEpochMs,
+      Value<int?>? pinUpdatedAtEpochMs,
       Value<int>? createdAtEpochMs,
       Value<int>? updatedAtEpochMs,
       Value<int>? rowid}) {
@@ -1973,6 +2498,10 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
       isActive: isActive ?? this.isActive,
+      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+      pinLockedUntilEpochMs:
+          pinLockedUntilEpochMs ?? this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs ?? this.pinUpdatedAtEpochMs,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       rowid: rowid ?? this.rowid,
@@ -1997,6 +2526,16 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (failedPinAttempts.present) {
+      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
+    }
+    if (pinLockedUntilEpochMs.present) {
+      map['pin_locked_until_epoch_ms'] =
+          Variable<int>(pinLockedUntilEpochMs.value);
+    }
+    if (pinUpdatedAtEpochMs.present) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -2017,6 +2556,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs, ')
           ..write('rowid: $rowid')
@@ -2132,6 +2674,26 @@ class $ProductsTable extends Products
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
       defaultValue: const Constant(true));
+  static const VerificationMeta _failedPinAttemptsMeta =
+      const VerificationMeta('failedPinAttempts');
+  @override
+  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
+      'failed_pin_attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _pinLockedUntilEpochMsMeta =
+      const VerificationMeta('pinLockedUntilEpochMs');
+  @override
+  late final GeneratedColumn<int> pinLockedUntilEpochMs = GeneratedColumn<int>(
+      'pin_locked_until_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pinUpdatedAtEpochMsMeta =
+      const VerificationMeta('pinUpdatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pinUpdatedAtEpochMs = GeneratedColumn<int>(
+      'pin_updated_at_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -2161,6 +2723,9 @@ class $ProductsTable extends Products
         salesCount,
         lastSoldAtEpochMs,
         isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
         createdAtEpochMs,
         updatedAtEpochMs
       ];
@@ -2260,6 +2825,24 @@ class $ProductsTable extends Products
       context.handle(_isActiveMeta,
           isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
+    if (data.containsKey('failed_pin_attempts')) {
+      context.handle(
+          _failedPinAttemptsMeta,
+          failedPinAttempts.isAcceptableOrUnknown(
+              data['failed_pin_attempts']!, _failedPinAttemptsMeta));
+    }
+    if (data.containsKey('pin_locked_until_epoch_ms')) {
+      context.handle(
+          _pinLockedUntilEpochMsMeta,
+          pinLockedUntilEpochMs.isAcceptableOrUnknown(
+              data['pin_locked_until_epoch_ms']!, _pinLockedUntilEpochMsMeta));
+    }
+    if (data.containsKey('pin_updated_at_epoch_ms')) {
+      context.handle(
+          _pinUpdatedAtEpochMsMeta,
+          pinUpdatedAtEpochMs.isAcceptableOrUnknown(
+              data['pin_updated_at_epoch_ms']!, _pinUpdatedAtEpochMsMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -2316,6 +2899,12 @@ class $ProductsTable extends Products
           DriftSqlType.int, data['${effectivePrefix}last_sold_at_epoch_ms']),
       isActive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      failedPinAttempts: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}failed_pin_attempts'])!,
+      pinLockedUntilEpochMs: attachedDatabase.typeMapping.read(DriftSqlType.int,
+          data['${effectivePrefix}pin_locked_until_epoch_ms']),
+      pinUpdatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pin_updated_at_epoch_ms']),
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
       updatedAtEpochMs: attachedDatabase.typeMapping.read(
@@ -2348,6 +2937,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final int salesCount;
   final int? lastSoldAtEpochMs;
   final bool isActive;
+  final int failedPinAttempts;
+  final int? pinLockedUntilEpochMs;
+  final int? pinUpdatedAtEpochMs;
   final int createdAtEpochMs;
   final int updatedAtEpochMs;
   const ProductRow(
@@ -2366,6 +2958,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       required this.salesCount,
       this.lastSoldAtEpochMs,
       required this.isActive,
+      required this.failedPinAttempts,
+      this.pinLockedUntilEpochMs,
+      this.pinUpdatedAtEpochMs,
       required this.createdAtEpochMs,
       required this.updatedAtEpochMs});
   @override
@@ -2399,6 +2994,13 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       map['last_sold_at_epoch_ms'] = Variable<int>(lastSoldAtEpochMs);
     }
     map['is_active'] = Variable<bool>(isActive);
+    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
+    if (!nullToAbsent || pinLockedUntilEpochMs != null) {
+      map['pin_locked_until_epoch_ms'] = Variable<int>(pinLockedUntilEpochMs);
+    }
+    if (!nullToAbsent || pinUpdatedAtEpochMs != null) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs);
+    }
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs);
     return map;
@@ -2429,6 +3031,13 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ? const Value.absent()
           : Value(lastSoldAtEpochMs),
       isActive: Value(isActive),
+      failedPinAttempts: Value(failedPinAttempts),
+      pinLockedUntilEpochMs: pinLockedUntilEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinLockedUntilEpochMs),
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinUpdatedAtEpochMs),
       createdAtEpochMs: Value(createdAtEpochMs),
       updatedAtEpochMs: Value(updatedAtEpochMs),
     );
@@ -2454,6 +3063,11 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       salesCount: serializer.fromJson<int>(json['salesCount']),
       lastSoldAtEpochMs: serializer.fromJson<int?>(json['lastSoldAtEpochMs']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
+      pinLockedUntilEpochMs:
+          serializer.fromJson<int?>(json['pinLockedUntilEpochMs']),
+      pinUpdatedAtEpochMs:
+          serializer.fromJson<int?>(json['pinUpdatedAtEpochMs']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
       updatedAtEpochMs: serializer.fromJson<int>(json['updatedAtEpochMs']),
     );
@@ -2478,6 +3092,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'salesCount': serializer.toJson<int>(salesCount),
       'lastSoldAtEpochMs': serializer.toJson<int?>(lastSoldAtEpochMs),
       'isActive': serializer.toJson<bool>(isActive),
+      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
+      'pinLockedUntilEpochMs': serializer.toJson<int?>(pinLockedUntilEpochMs),
+      'pinUpdatedAtEpochMs': serializer.toJson<int?>(pinUpdatedAtEpochMs),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
       'updatedAtEpochMs': serializer.toJson<int>(updatedAtEpochMs),
     };
@@ -2499,6 +3116,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           int? salesCount,
           Value<int?> lastSoldAtEpochMs = const Value.absent(),
           bool? isActive,
+          int? failedPinAttempts,
+          Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+          Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
           int? createdAtEpochMs,
           int? updatedAtEpochMs}) =>
       ProductRow(
@@ -2520,6 +3140,13 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
             ? lastSoldAtEpochMs.value
             : this.lastSoldAtEpochMs,
         isActive: isActive ?? this.isActive,
+        failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+        pinLockedUntilEpochMs: pinLockedUntilEpochMs.present
+            ? pinLockedUntilEpochMs.value
+            : this.pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs: pinUpdatedAtEpochMs.present
+            ? pinUpdatedAtEpochMs.value
+            : this.pinUpdatedAtEpochMs,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
         updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       );
@@ -2554,6 +3181,15 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ? data.lastSoldAtEpochMs.value
           : this.lastSoldAtEpochMs,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      failedPinAttempts: data.failedPinAttempts.present
+          ? data.failedPinAttempts.value
+          : this.failedPinAttempts,
+      pinLockedUntilEpochMs: data.pinLockedUntilEpochMs.present
+          ? data.pinLockedUntilEpochMs.value
+          : this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: data.pinUpdatedAtEpochMs.present
+          ? data.pinUpdatedAtEpochMs.value
+          : this.pinUpdatedAtEpochMs,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -2581,6 +3217,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('salesCount: $salesCount, ')
           ..write('lastSoldAtEpochMs: $lastSoldAtEpochMs, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs')
           ..write(')'))
@@ -2604,6 +3243,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       salesCount,
       lastSoldAtEpochMs,
       isActive,
+      failedPinAttempts,
+      pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs,
       createdAtEpochMs,
       updatedAtEpochMs);
   @override
@@ -2625,6 +3267,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.salesCount == this.salesCount &&
           other.lastSoldAtEpochMs == this.lastSoldAtEpochMs &&
           other.isActive == this.isActive &&
+          other.failedPinAttempts == this.failedPinAttempts &&
+          other.pinLockedUntilEpochMs == this.pinLockedUntilEpochMs &&
+          other.pinUpdatedAtEpochMs == this.pinUpdatedAtEpochMs &&
           other.createdAtEpochMs == this.createdAtEpochMs &&
           other.updatedAtEpochMs == this.updatedAtEpochMs);
 }
@@ -2645,6 +3290,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<int> salesCount;
   final Value<int?> lastSoldAtEpochMs;
   final Value<bool> isActive;
+  final Value<int> failedPinAttempts;
+  final Value<int?> pinLockedUntilEpochMs;
+  final Value<int?> pinUpdatedAtEpochMs;
   final Value<int> createdAtEpochMs;
   final Value<int> updatedAtEpochMs;
   final Value<int> rowid;
@@ -2664,6 +3312,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.salesCount = const Value.absent(),
     this.lastSoldAtEpochMs = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.updatedAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2684,6 +3335,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.salesCount = const Value.absent(),
     this.lastSoldAtEpochMs = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     required int createdAtEpochMs,
     required int updatedAtEpochMs,
     this.rowid = const Value.absent(),
@@ -2712,6 +3366,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<int>? salesCount,
     Expression<int>? lastSoldAtEpochMs,
     Expression<bool>? isActive,
+    Expression<int>? failedPinAttempts,
+    Expression<int>? pinLockedUntilEpochMs,
+    Expression<int>? pinUpdatedAtEpochMs,
     Expression<int>? createdAtEpochMs,
     Expression<int>? updatedAtEpochMs,
     Expression<int>? rowid,
@@ -2732,6 +3389,11 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (salesCount != null) 'sales_count': salesCount,
       if (lastSoldAtEpochMs != null) 'last_sold_at_epoch_ms': lastSoldAtEpochMs,
       if (isActive != null) 'is_active': isActive,
+      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
+      if (pinLockedUntilEpochMs != null)
+        'pin_locked_until_epoch_ms': pinLockedUntilEpochMs,
+      if (pinUpdatedAtEpochMs != null)
+        'pin_updated_at_epoch_ms': pinUpdatedAtEpochMs,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (updatedAtEpochMs != null) 'updated_at_epoch_ms': updatedAtEpochMs,
       if (rowid != null) 'rowid': rowid,
@@ -2754,6 +3416,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       Value<int>? salesCount,
       Value<int?>? lastSoldAtEpochMs,
       Value<bool>? isActive,
+      Value<int>? failedPinAttempts,
+      Value<int?>? pinLockedUntilEpochMs,
+      Value<int?>? pinUpdatedAtEpochMs,
       Value<int>? createdAtEpochMs,
       Value<int>? updatedAtEpochMs,
       Value<int>? rowid}) {
@@ -2773,6 +3438,10 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       salesCount: salesCount ?? this.salesCount,
       lastSoldAtEpochMs: lastSoldAtEpochMs ?? this.lastSoldAtEpochMs,
       isActive: isActive ?? this.isActive,
+      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+      pinLockedUntilEpochMs:
+          pinLockedUntilEpochMs ?? this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs ?? this.pinUpdatedAtEpochMs,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       rowid: rowid ?? this.rowid,
@@ -2828,6 +3497,16 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (failedPinAttempts.present) {
+      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
+    }
+    if (pinLockedUntilEpochMs.present) {
+      map['pin_locked_until_epoch_ms'] =
+          Variable<int>(pinLockedUntilEpochMs.value);
+    }
+    if (pinUpdatedAtEpochMs.present) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -2858,6 +3537,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('salesCount: $salesCount, ')
           ..write('lastSoldAtEpochMs: $lastSoldAtEpochMs, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs, ')
           ..write('rowid: $rowid')
@@ -2910,6 +3592,26 @@ class $CustomersTable extends Customers
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
       defaultValue: const Constant(true));
+  static const VerificationMeta _failedPinAttemptsMeta =
+      const VerificationMeta('failedPinAttempts');
+  @override
+  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
+      'failed_pin_attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _pinLockedUntilEpochMsMeta =
+      const VerificationMeta('pinLockedUntilEpochMs');
+  @override
+  late final GeneratedColumn<int> pinLockedUntilEpochMs = GeneratedColumn<int>(
+      'pin_locked_until_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pinUpdatedAtEpochMsMeta =
+      const VerificationMeta('pinUpdatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pinUpdatedAtEpochMs = GeneratedColumn<int>(
+      'pin_updated_at_epoch_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtEpochMsMeta =
       const VerificationMeta('createdAtEpochMs');
   @override
@@ -2930,6 +3632,9 @@ class $CustomersTable extends Customers
         phone,
         notes,
         isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
         createdAtEpochMs,
         updatedAtEpochMs
       ];
@@ -2972,6 +3677,24 @@ class $CustomersTable extends Customers
       context.handle(_isActiveMeta,
           isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
+    if (data.containsKey('failed_pin_attempts')) {
+      context.handle(
+          _failedPinAttemptsMeta,
+          failedPinAttempts.isAcceptableOrUnknown(
+              data['failed_pin_attempts']!, _failedPinAttemptsMeta));
+    }
+    if (data.containsKey('pin_locked_until_epoch_ms')) {
+      context.handle(
+          _pinLockedUntilEpochMsMeta,
+          pinLockedUntilEpochMs.isAcceptableOrUnknown(
+              data['pin_locked_until_epoch_ms']!, _pinLockedUntilEpochMsMeta));
+    }
+    if (data.containsKey('pin_updated_at_epoch_ms')) {
+      context.handle(
+          _pinUpdatedAtEpochMsMeta,
+          pinUpdatedAtEpochMs.isAcceptableOrUnknown(
+              data['pin_updated_at_epoch_ms']!, _pinUpdatedAtEpochMsMeta));
+    }
     if (data.containsKey('created_at_epoch_ms')) {
       context.handle(
           _createdAtEpochMsMeta,
@@ -3009,6 +3732,12 @@ class $CustomersTable extends Customers
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       isActive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      failedPinAttempts: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}failed_pin_attempts'])!,
+      pinLockedUntilEpochMs: attachedDatabase.typeMapping.read(DriftSqlType.int,
+          data['${effectivePrefix}pin_locked_until_epoch_ms']),
+      pinUpdatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pin_updated_at_epoch_ms']),
       createdAtEpochMs: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}created_at_epoch_ms'])!,
       updatedAtEpochMs: attachedDatabase.typeMapping.read(
@@ -3029,6 +3758,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   final String? phone;
   final String? notes;
   final bool isActive;
+  final int failedPinAttempts;
+  final int? pinLockedUntilEpochMs;
+  final int? pinUpdatedAtEpochMs;
   final int createdAtEpochMs;
   final int updatedAtEpochMs;
   const CustomerRow(
@@ -3038,6 +3770,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       this.phone,
       this.notes,
       required this.isActive,
+      required this.failedPinAttempts,
+      this.pinLockedUntilEpochMs,
+      this.pinUpdatedAtEpochMs,
       required this.createdAtEpochMs,
       required this.updatedAtEpochMs});
   @override
@@ -3053,6 +3788,13 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       map['notes'] = Variable<String>(notes);
     }
     map['is_active'] = Variable<bool>(isActive);
+    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
+    if (!nullToAbsent || pinLockedUntilEpochMs != null) {
+      map['pin_locked_until_epoch_ms'] = Variable<int>(pinLockedUntilEpochMs);
+    }
+    if (!nullToAbsent || pinUpdatedAtEpochMs != null) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs);
+    }
     map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs);
     map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs);
     return map;
@@ -3068,6 +3810,13 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       isActive: Value(isActive),
+      failedPinAttempts: Value(failedPinAttempts),
+      pinLockedUntilEpochMs: pinLockedUntilEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinLockedUntilEpochMs),
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinUpdatedAtEpochMs),
       createdAtEpochMs: Value(createdAtEpochMs),
       updatedAtEpochMs: Value(updatedAtEpochMs),
     );
@@ -3083,6 +3832,11 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       phone: serializer.fromJson<String?>(json['phone']),
       notes: serializer.fromJson<String?>(json['notes']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
+      pinLockedUntilEpochMs:
+          serializer.fromJson<int?>(json['pinLockedUntilEpochMs']),
+      pinUpdatedAtEpochMs:
+          serializer.fromJson<int?>(json['pinUpdatedAtEpochMs']),
       createdAtEpochMs: serializer.fromJson<int>(json['createdAtEpochMs']),
       updatedAtEpochMs: serializer.fromJson<int>(json['updatedAtEpochMs']),
     );
@@ -3097,6 +3851,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       'phone': serializer.toJson<String?>(phone),
       'notes': serializer.toJson<String?>(notes),
       'isActive': serializer.toJson<bool>(isActive),
+      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
+      'pinLockedUntilEpochMs': serializer.toJson<int?>(pinLockedUntilEpochMs),
+      'pinUpdatedAtEpochMs': serializer.toJson<int?>(pinUpdatedAtEpochMs),
       'createdAtEpochMs': serializer.toJson<int>(createdAtEpochMs),
       'updatedAtEpochMs': serializer.toJson<int>(updatedAtEpochMs),
     };
@@ -3109,6 +3866,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           Value<String?> phone = const Value.absent(),
           Value<String?> notes = const Value.absent(),
           bool? isActive,
+          int? failedPinAttempts,
+          Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+          Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
           int? createdAtEpochMs,
           int? updatedAtEpochMs}) =>
       CustomerRow(
@@ -3118,6 +3878,13 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
         phone: phone.present ? phone.value : this.phone,
         notes: notes.present ? notes.value : this.notes,
         isActive: isActive ?? this.isActive,
+        failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+        pinLockedUntilEpochMs: pinLockedUntilEpochMs.present
+            ? pinLockedUntilEpochMs.value
+            : this.pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs: pinUpdatedAtEpochMs.present
+            ? pinUpdatedAtEpochMs.value
+            : this.pinUpdatedAtEpochMs,
         createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
         updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       );
@@ -3129,6 +3896,15 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       phone: data.phone.present ? data.phone.value : this.phone,
       notes: data.notes.present ? data.notes.value : this.notes,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      failedPinAttempts: data.failedPinAttempts.present
+          ? data.failedPinAttempts.value
+          : this.failedPinAttempts,
+      pinLockedUntilEpochMs: data.pinLockedUntilEpochMs.present
+          ? data.pinLockedUntilEpochMs.value
+          : this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: data.pinUpdatedAtEpochMs.present
+          ? data.pinUpdatedAtEpochMs.value
+          : this.pinUpdatedAtEpochMs,
       createdAtEpochMs: data.createdAtEpochMs.present
           ? data.createdAtEpochMs.value
           : this.createdAtEpochMs,
@@ -3147,6 +3923,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ..write('phone: $phone, ')
           ..write('notes: $notes, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs')
           ..write(')'))
@@ -3154,8 +3933,18 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, shopId, name, phone, notes, isActive,
-      createdAtEpochMs, updatedAtEpochMs);
+  int get hashCode => Object.hash(
+      id,
+      shopId,
+      name,
+      phone,
+      notes,
+      isActive,
+      failedPinAttempts,
+      pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs,
+      createdAtEpochMs,
+      updatedAtEpochMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3166,6 +3955,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           other.phone == this.phone &&
           other.notes == this.notes &&
           other.isActive == this.isActive &&
+          other.failedPinAttempts == this.failedPinAttempts &&
+          other.pinLockedUntilEpochMs == this.pinLockedUntilEpochMs &&
+          other.pinUpdatedAtEpochMs == this.pinUpdatedAtEpochMs &&
           other.createdAtEpochMs == this.createdAtEpochMs &&
           other.updatedAtEpochMs == this.updatedAtEpochMs);
 }
@@ -3177,6 +3969,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
   final Value<String?> phone;
   final Value<String?> notes;
   final Value<bool> isActive;
+  final Value<int> failedPinAttempts;
+  final Value<int?> pinLockedUntilEpochMs;
+  final Value<int?> pinUpdatedAtEpochMs;
   final Value<int> createdAtEpochMs;
   final Value<int> updatedAtEpochMs;
   final Value<int> rowid;
@@ -3187,6 +3982,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.phone = const Value.absent(),
     this.notes = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     this.createdAtEpochMs = const Value.absent(),
     this.updatedAtEpochMs = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3198,6 +3996,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.phone = const Value.absent(),
     this.notes = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.failedPinAttempts = const Value.absent(),
+    this.pinLockedUntilEpochMs = const Value.absent(),
+    this.pinUpdatedAtEpochMs = const Value.absent(),
     required int createdAtEpochMs,
     required int updatedAtEpochMs,
     this.rowid = const Value.absent(),
@@ -3213,6 +4014,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Expression<String>? phone,
     Expression<String>? notes,
     Expression<bool>? isActive,
+    Expression<int>? failedPinAttempts,
+    Expression<int>? pinLockedUntilEpochMs,
+    Expression<int>? pinUpdatedAtEpochMs,
     Expression<int>? createdAtEpochMs,
     Expression<int>? updatedAtEpochMs,
     Expression<int>? rowid,
@@ -3224,6 +4028,11 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       if (phone != null) 'phone': phone,
       if (notes != null) 'notes': notes,
       if (isActive != null) 'is_active': isActive,
+      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
+      if (pinLockedUntilEpochMs != null)
+        'pin_locked_until_epoch_ms': pinLockedUntilEpochMs,
+      if (pinUpdatedAtEpochMs != null)
+        'pin_updated_at_epoch_ms': pinUpdatedAtEpochMs,
       if (createdAtEpochMs != null) 'created_at_epoch_ms': createdAtEpochMs,
       if (updatedAtEpochMs != null) 'updated_at_epoch_ms': updatedAtEpochMs,
       if (rowid != null) 'rowid': rowid,
@@ -3237,6 +4046,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       Value<String?>? phone,
       Value<String?>? notes,
       Value<bool>? isActive,
+      Value<int>? failedPinAttempts,
+      Value<int?>? pinLockedUntilEpochMs,
+      Value<int?>? pinUpdatedAtEpochMs,
       Value<int>? createdAtEpochMs,
       Value<int>? updatedAtEpochMs,
       Value<int>? rowid}) {
@@ -3247,6 +4059,10 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       phone: phone ?? this.phone,
       notes: notes ?? this.notes,
       isActive: isActive ?? this.isActive,
+      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
+      pinLockedUntilEpochMs:
+          pinLockedUntilEpochMs ?? this.pinLockedUntilEpochMs,
+      pinUpdatedAtEpochMs: pinUpdatedAtEpochMs ?? this.pinUpdatedAtEpochMs,
       createdAtEpochMs: createdAtEpochMs ?? this.createdAtEpochMs,
       updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
       rowid: rowid ?? this.rowid,
@@ -3274,6 +4090,16 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (failedPinAttempts.present) {
+      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
+    }
+    if (pinLockedUntilEpochMs.present) {
+      map['pin_locked_until_epoch_ms'] =
+          Variable<int>(pinLockedUntilEpochMs.value);
+    }
+    if (pinUpdatedAtEpochMs.present) {
+      map['pin_updated_at_epoch_ms'] = Variable<int>(pinUpdatedAtEpochMs.value);
+    }
     if (createdAtEpochMs.present) {
       map['created_at_epoch_ms'] = Variable<int>(createdAtEpochMs.value);
     }
@@ -3295,6 +4121,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
           ..write('phone: $phone, ')
           ..write('notes: $notes, ')
           ..write('isActive: $isActive, ')
+          ..write('failedPinAttempts: $failedPinAttempts, ')
+          ..write('pinLockedUntilEpochMs: $pinLockedUntilEpochMs, ')
+          ..write('pinUpdatedAtEpochMs: $pinUpdatedAtEpochMs, ')
           ..write('createdAtEpochMs: $createdAtEpochMs, ')
           ..write('updatedAtEpochMs: $updatedAtEpochMs, ')
           ..write('rowid: $rowid')
@@ -8650,6 +9479,437 @@ class CheckoutSessionsCompanion extends UpdateCompanion<CheckoutSessionRow> {
   }
 }
 
+class $AuthSessionsTable extends AuthSessions
+    with TableInfo<$AuthSessionsTable, AuthSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AuthSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta =
+      const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+      'device_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES devices (id) ON DELETE CASCADE'));
+  static const VerificationMeta _shopIdMeta = const VerificationMeta('shopId');
+  @override
+  late final GeneratedColumn<String> shopId = GeneratedColumn<String>(
+      'shop_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES shops (id) ON DELETE CASCADE'));
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES users (id) ON DELETE CASCADE'));
+  static const VerificationMeta _sessionStateMeta =
+      const VerificationMeta('sessionState');
+  @override
+  late final GeneratedColumnWithTypeConverter<AuthSessionState, String>
+      sessionState = GeneratedColumn<String>(
+              'session_state', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<AuthSessionState>(
+              $AuthSessionsTable.$convertersessionState);
+  static const VerificationMeta _lastActivityEpochMsMeta =
+      const VerificationMeta('lastActivityEpochMs');
+  @override
+  late final GeneratedColumn<int> lastActivityEpochMs = GeneratedColumn<int>(
+      'last_activity_epoch_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _authenticatedAtEpochMsMeta =
+      const VerificationMeta('authenticatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> authenticatedAtEpochMs = GeneratedColumn<int>(
+      'authenticated_at_epoch_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtEpochMsMeta =
+      const VerificationMeta('updatedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> updatedAtEpochMs = GeneratedColumn<int>(
+      'updated_at_epoch_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        deviceId,
+        shopId,
+        userId,
+        sessionState,
+        lastActivityEpochMs,
+        authenticatedAtEpochMs,
+        updatedAtEpochMs
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'auth_sessions';
+  @override
+  VerificationContext validateIntegrity(Insertable<AuthSessionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(_deviceIdMeta,
+          deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta));
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('shop_id')) {
+      context.handle(_shopIdMeta,
+          shopId.isAcceptableOrUnknown(data['shop_id']!, _shopIdMeta));
+    } else if (isInserting) {
+      context.missing(_shopIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    context.handle(_sessionStateMeta, const VerificationResult.success());
+    if (data.containsKey('last_activity_epoch_ms')) {
+      context.handle(
+          _lastActivityEpochMsMeta,
+          lastActivityEpochMs.isAcceptableOrUnknown(
+              data['last_activity_epoch_ms']!, _lastActivityEpochMsMeta));
+    } else if (isInserting) {
+      context.missing(_lastActivityEpochMsMeta);
+    }
+    if (data.containsKey('authenticated_at_epoch_ms')) {
+      context.handle(
+          _authenticatedAtEpochMsMeta,
+          authenticatedAtEpochMs.isAcceptableOrUnknown(
+              data['authenticated_at_epoch_ms']!, _authenticatedAtEpochMsMeta));
+    } else if (isInserting) {
+      context.missing(_authenticatedAtEpochMsMeta);
+    }
+    if (data.containsKey('updated_at_epoch_ms')) {
+      context.handle(
+          _updatedAtEpochMsMeta,
+          updatedAtEpochMs.isAcceptableOrUnknown(
+              data['updated_at_epoch_ms']!, _updatedAtEpochMsMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtEpochMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId};
+  @override
+  AuthSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AuthSessionRow(
+      deviceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}device_id'])!,
+      shopId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}shop_id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      sessionState: $AuthSessionsTable.$convertersessionState.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}session_state'])!),
+      lastActivityEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}last_activity_epoch_ms'])!,
+      authenticatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}authenticated_at_epoch_ms'])!,
+      updatedAtEpochMs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}updated_at_epoch_ms'])!,
+    );
+  }
+
+  @override
+  $AuthSessionsTable createAlias(String alias) {
+    return $AuthSessionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AuthSessionState, String, String>
+      $convertersessionState =
+      const EnumNameConverter<AuthSessionState>(AuthSessionState.values);
+}
+
+class AuthSessionRow extends DataClass implements Insertable<AuthSessionRow> {
+  final String deviceId;
+  final String shopId;
+  final String userId;
+  final AuthSessionState sessionState;
+  final int lastActivityEpochMs;
+  final int authenticatedAtEpochMs;
+  final int updatedAtEpochMs;
+  const AuthSessionRow(
+      {required this.deviceId,
+      required this.shopId,
+      required this.userId,
+      required this.sessionState,
+      required this.lastActivityEpochMs,
+      required this.authenticatedAtEpochMs,
+      required this.updatedAtEpochMs});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    map['shop_id'] = Variable<String>(shopId);
+    map['user_id'] = Variable<String>(userId);
+    {
+      map['session_state'] = Variable<String>(
+          $AuthSessionsTable.$convertersessionState.toSql(sessionState));
+    }
+    map['last_activity_epoch_ms'] = Variable<int>(lastActivityEpochMs);
+    map['authenticated_at_epoch_ms'] = Variable<int>(authenticatedAtEpochMs);
+    map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs);
+    return map;
+  }
+
+  AuthSessionsCompanion toCompanion(bool nullToAbsent) {
+    return AuthSessionsCompanion(
+      deviceId: Value(deviceId),
+      shopId: Value(shopId),
+      userId: Value(userId),
+      sessionState: Value(sessionState),
+      lastActivityEpochMs: Value(lastActivityEpochMs),
+      authenticatedAtEpochMs: Value(authenticatedAtEpochMs),
+      updatedAtEpochMs: Value(updatedAtEpochMs),
+    );
+  }
+
+  factory AuthSessionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AuthSessionRow(
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      shopId: serializer.fromJson<String>(json['shopId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      sessionState: $AuthSessionsTable.$convertersessionState
+          .fromJson(serializer.fromJson<String>(json['sessionState'])),
+      lastActivityEpochMs:
+          serializer.fromJson<int>(json['lastActivityEpochMs']),
+      authenticatedAtEpochMs:
+          serializer.fromJson<int>(json['authenticatedAtEpochMs']),
+      updatedAtEpochMs: serializer.fromJson<int>(json['updatedAtEpochMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<String>(deviceId),
+      'shopId': serializer.toJson<String>(shopId),
+      'userId': serializer.toJson<String>(userId),
+      'sessionState': serializer.toJson<String>(
+          $AuthSessionsTable.$convertersessionState.toJson(sessionState)),
+      'lastActivityEpochMs': serializer.toJson<int>(lastActivityEpochMs),
+      'authenticatedAtEpochMs': serializer.toJson<int>(authenticatedAtEpochMs),
+      'updatedAtEpochMs': serializer.toJson<int>(updatedAtEpochMs),
+    };
+  }
+
+  AuthSessionRow copyWith(
+          {String? deviceId,
+          String? shopId,
+          String? userId,
+          AuthSessionState? sessionState,
+          int? lastActivityEpochMs,
+          int? authenticatedAtEpochMs,
+          int? updatedAtEpochMs}) =>
+      AuthSessionRow(
+        deviceId: deviceId ?? this.deviceId,
+        shopId: shopId ?? this.shopId,
+        userId: userId ?? this.userId,
+        sessionState: sessionState ?? this.sessionState,
+        lastActivityEpochMs: lastActivityEpochMs ?? this.lastActivityEpochMs,
+        authenticatedAtEpochMs:
+            authenticatedAtEpochMs ?? this.authenticatedAtEpochMs,
+        updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
+      );
+  AuthSessionRow copyWithCompanion(AuthSessionsCompanion data) {
+    return AuthSessionRow(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      shopId: data.shopId.present ? data.shopId.value : this.shopId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      sessionState: data.sessionState.present
+          ? data.sessionState.value
+          : this.sessionState,
+      lastActivityEpochMs: data.lastActivityEpochMs.present
+          ? data.lastActivityEpochMs.value
+          : this.lastActivityEpochMs,
+      authenticatedAtEpochMs: data.authenticatedAtEpochMs.present
+          ? data.authenticatedAtEpochMs.value
+          : this.authenticatedAtEpochMs,
+      updatedAtEpochMs: data.updatedAtEpochMs.present
+          ? data.updatedAtEpochMs.value
+          : this.updatedAtEpochMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuthSessionRow(')
+          ..write('deviceId: $deviceId, ')
+          ..write('shopId: $shopId, ')
+          ..write('userId: $userId, ')
+          ..write('sessionState: $sessionState, ')
+          ..write('lastActivityEpochMs: $lastActivityEpochMs, ')
+          ..write('authenticatedAtEpochMs: $authenticatedAtEpochMs, ')
+          ..write('updatedAtEpochMs: $updatedAtEpochMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deviceId, shopId, userId, sessionState,
+      lastActivityEpochMs, authenticatedAtEpochMs, updatedAtEpochMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AuthSessionRow &&
+          other.deviceId == this.deviceId &&
+          other.shopId == this.shopId &&
+          other.userId == this.userId &&
+          other.sessionState == this.sessionState &&
+          other.lastActivityEpochMs == this.lastActivityEpochMs &&
+          other.authenticatedAtEpochMs == this.authenticatedAtEpochMs &&
+          other.updatedAtEpochMs == this.updatedAtEpochMs);
+}
+
+class AuthSessionsCompanion extends UpdateCompanion<AuthSessionRow> {
+  final Value<String> deviceId;
+  final Value<String> shopId;
+  final Value<String> userId;
+  final Value<AuthSessionState> sessionState;
+  final Value<int> lastActivityEpochMs;
+  final Value<int> authenticatedAtEpochMs;
+  final Value<int> updatedAtEpochMs;
+  final Value<int> rowid;
+  const AuthSessionsCompanion({
+    this.deviceId = const Value.absent(),
+    this.shopId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.sessionState = const Value.absent(),
+    this.lastActivityEpochMs = const Value.absent(),
+    this.authenticatedAtEpochMs = const Value.absent(),
+    this.updatedAtEpochMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AuthSessionsCompanion.insert({
+    required String deviceId,
+    required String shopId,
+    required String userId,
+    required AuthSessionState sessionState,
+    required int lastActivityEpochMs,
+    required int authenticatedAtEpochMs,
+    required int updatedAtEpochMs,
+    this.rowid = const Value.absent(),
+  })  : deviceId = Value(deviceId),
+        shopId = Value(shopId),
+        userId = Value(userId),
+        sessionState = Value(sessionState),
+        lastActivityEpochMs = Value(lastActivityEpochMs),
+        authenticatedAtEpochMs = Value(authenticatedAtEpochMs),
+        updatedAtEpochMs = Value(updatedAtEpochMs);
+  static Insertable<AuthSessionRow> custom({
+    Expression<String>? deviceId,
+    Expression<String>? shopId,
+    Expression<String>? userId,
+    Expression<String>? sessionState,
+    Expression<int>? lastActivityEpochMs,
+    Expression<int>? authenticatedAtEpochMs,
+    Expression<int>? updatedAtEpochMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (shopId != null) 'shop_id': shopId,
+      if (userId != null) 'user_id': userId,
+      if (sessionState != null) 'session_state': sessionState,
+      if (lastActivityEpochMs != null)
+        'last_activity_epoch_ms': lastActivityEpochMs,
+      if (authenticatedAtEpochMs != null)
+        'authenticated_at_epoch_ms': authenticatedAtEpochMs,
+      if (updatedAtEpochMs != null) 'updated_at_epoch_ms': updatedAtEpochMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AuthSessionsCompanion copyWith(
+      {Value<String>? deviceId,
+      Value<String>? shopId,
+      Value<String>? userId,
+      Value<AuthSessionState>? sessionState,
+      Value<int>? lastActivityEpochMs,
+      Value<int>? authenticatedAtEpochMs,
+      Value<int>? updatedAtEpochMs,
+      Value<int>? rowid}) {
+    return AuthSessionsCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      shopId: shopId ?? this.shopId,
+      userId: userId ?? this.userId,
+      sessionState: sessionState ?? this.sessionState,
+      lastActivityEpochMs: lastActivityEpochMs ?? this.lastActivityEpochMs,
+      authenticatedAtEpochMs:
+          authenticatedAtEpochMs ?? this.authenticatedAtEpochMs,
+      updatedAtEpochMs: updatedAtEpochMs ?? this.updatedAtEpochMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (shopId.present) {
+      map['shop_id'] = Variable<String>(shopId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (sessionState.present) {
+      map['session_state'] = Variable<String>(
+          $AuthSessionsTable.$convertersessionState.toSql(sessionState.value));
+    }
+    if (lastActivityEpochMs.present) {
+      map['last_activity_epoch_ms'] = Variable<int>(lastActivityEpochMs.value);
+    }
+    if (authenticatedAtEpochMs.present) {
+      map['authenticated_at_epoch_ms'] =
+          Variable<int>(authenticatedAtEpochMs.value);
+    }
+    if (updatedAtEpochMs.present) {
+      map['updated_at_epoch_ms'] = Variable<int>(updatedAtEpochMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuthSessionsCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('shopId: $shopId, ')
+          ..write('userId: $userId, ')
+          ..write('sessionState: $sessionState, ')
+          ..write('lastActivityEpochMs: $lastActivityEpochMs, ')
+          ..write('authenticatedAtEpochMs: $authenticatedAtEpochMs, ')
+          ..write('updatedAtEpochMs: $updatedAtEpochMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$EssyPosDatabase extends GeneratedDatabase {
   _$EssyPosDatabase(QueryExecutor e) : super(e);
   $EssyPosDatabaseManager get managers => $EssyPosDatabaseManager(this);
@@ -8673,6 +9933,7 @@ abstract class _$EssyPosDatabase extends GeneratedDatabase {
   late final $CartDraftItemsTable cartDraftItems = $CartDraftItemsTable(this);
   late final $CheckoutSessionsTable checkoutSessions =
       $CheckoutSessionsTable(this);
+  late final $AuthSessionsTable authSessions = $AuthSessionsTable(this);
   late final Index indexUsersPhoneOrUsername = Index(
       'index_users_phone_or_username',
       'CREATE UNIQUE INDEX index_users_phone_or_username ON users (phone_or_username)');
@@ -8796,6 +10057,9 @@ abstract class _$EssyPosDatabase extends GeneratedDatabase {
   late final Index idxCheckoutSessionsClientTx = Index(
       'idx_checkout_sessions_client_tx',
       'CREATE UNIQUE INDEX idx_checkout_sessions_client_tx ON checkout_sessions (client_transaction_id)');
+  late final Index idxAuthSessionsShopUser = Index(
+      'idx_auth_sessions_shop_user',
+      'CREATE INDEX idx_auth_sessions_shop_user ON auth_sessions (shop_id, user_id)');
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8818,6 +10082,7 @@ abstract class _$EssyPosDatabase extends GeneratedDatabase {
         deviceSyncCursors,
         cartDraftItems,
         checkoutSessions,
+        authSessions,
         indexUsersPhoneOrUsername,
         indexShopMembersShopIdUserId,
         indexShopMembersUserId,
@@ -8864,7 +10129,8 @@ abstract class _$EssyPosDatabase extends GeneratedDatabase {
         indexSyncEventsShopId,
         indexCartDraftItemsProductId,
         idxCartDraftScopeOrder,
-        idxCheckoutSessionsClientTx
+        idxCheckoutSessionsClientTx,
+        idxAuthSessionsShopUser
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -8967,6 +10233,27 @@ abstract class _$EssyPosDatabase extends GeneratedDatabase {
               TableUpdate('checkout_sessions', kind: UpdateKind.delete),
             ],
           ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('devices',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('auth_sessions', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('shops',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('auth_sessions', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('users',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('auth_sessions', kind: UpdateKind.delete),
+            ],
+          ),
         ],
       );
 }
@@ -8979,6 +10266,8 @@ typedef $$ShopsTableCreateCompanionBuilder = ShopsCompanion Function({
   Value<String> currencyCode,
   Value<String> timezoneId,
   Value<int> nextSaleSequence,
+  Value<int> inactivityLockSeconds,
+  Value<bool> setupCompleted,
   required int createdAtEpochMs,
   required int updatedAtEpochMs,
   Value<int> rowid,
@@ -8991,6 +10280,8 @@ typedef $$ShopsTableUpdateCompanionBuilder = ShopsCompanion Function({
   Value<String> currencyCode,
   Value<String> timezoneId,
   Value<int> nextSaleSequence,
+  Value<int> inactivityLockSeconds,
+  Value<bool> setupCompleted,
   Value<int> createdAtEpochMs,
   Value<int> updatedAtEpochMs,
   Value<int> rowid,
@@ -9147,6 +10438,21 @@ final class $$ShopsTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$AuthSessionsTable, List<AuthSessionRow>>
+      _authSessionsRefsTable(_$EssyPosDatabase db) =>
+          MultiTypedResultKey.fromTable(db.authSessions,
+              aliasName:
+                  $_aliasNameGenerator(db.shops.id, db.authSessions.shopId));
+
+  $$AuthSessionsTableProcessedTableManager get authSessionsRefs {
+    final manager = $$AuthSessionsTableTableManager($_db, $_db.authSessions)
+        .filter((f) => f.shopId.id($_item.id));
+
+    final cache = $_typedResult.readTableOrNull(_authSessionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$ShopsTableFilterComposer
@@ -9178,6 +10484,14 @@ class $$ShopsTableFilterComposer
 
   ColumnFilters<int> get nextSaleSequence => $composableBuilder(
       column: $table.nextSaleSequence,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get inactivityLockSeconds => $composableBuilder(
+      column: $table.inactivityLockSeconds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get setupCompleted => $composableBuilder(
+      column: $table.setupCompleted,
       builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
@@ -9397,6 +10711,27 @@ class $$ShopsTableFilterComposer
             ));
     return f(composer);
   }
+
+  Expression<bool> authSessionsRefs(
+      Expression<bool> Function($$AuthSessionsTableFilterComposer f) f) {
+    final $$AuthSessionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.shopId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableFilterComposer(
+              $db: $db,
+              $table: $db.authSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ShopsTableOrderingComposer
@@ -9429,6 +10764,14 @@ class $$ShopsTableOrderingComposer
 
   ColumnOrderings<int> get nextSaleSequence => $composableBuilder(
       column: $table.nextSaleSequence,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get inactivityLockSeconds => $composableBuilder(
+      column: $table.inactivityLockSeconds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get setupCompleted => $composableBuilder(
+      column: $table.setupCompleted,
       builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
@@ -9469,6 +10812,12 @@ class $$ShopsTableAnnotationComposer
 
   GeneratedColumn<int> get nextSaleSequence => $composableBuilder(
       column: $table.nextSaleSequence, builder: (column) => column);
+
+  GeneratedColumn<int> get inactivityLockSeconds => $composableBuilder(
+      column: $table.inactivityLockSeconds, builder: (column) => column);
+
+  GeneratedColumn<bool> get setupCompleted => $composableBuilder(
+      column: $table.setupCompleted, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -9685,6 +11034,27 @@ class $$ShopsTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> authSessionsRefs<T extends Object>(
+      Expression<T> Function($$AuthSessionsTableAnnotationComposer a) f) {
+    final $$AuthSessionsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.shopId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.authSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ShopsTableTableManager extends RootTableManager<
@@ -9708,7 +11078,8 @@ class $$ShopsTableTableManager extends RootTableManager<
         bool saleRefundsRefs,
         bool paymentsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})> {
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})> {
   $$ShopsTableTableManager(_$EssyPosDatabase db, $ShopsTable table)
       : super(TableManagerState(
           db: db,
@@ -9727,6 +11098,8 @@ class $$ShopsTableTableManager extends RootTableManager<
             Value<String> currencyCode = const Value.absent(),
             Value<String> timezoneId = const Value.absent(),
             Value<int> nextSaleSequence = const Value.absent(),
+            Value<int> inactivityLockSeconds = const Value.absent(),
+            Value<bool> setupCompleted = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> updatedAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -9739,6 +11112,8 @@ class $$ShopsTableTableManager extends RootTableManager<
             currencyCode: currencyCode,
             timezoneId: timezoneId,
             nextSaleSequence: nextSaleSequence,
+            inactivityLockSeconds: inactivityLockSeconds,
+            setupCompleted: setupCompleted,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -9751,6 +11126,8 @@ class $$ShopsTableTableManager extends RootTableManager<
             Value<String> currencyCode = const Value.absent(),
             Value<String> timezoneId = const Value.absent(),
             Value<int> nextSaleSequence = const Value.absent(),
+            Value<int> inactivityLockSeconds = const Value.absent(),
+            Value<bool> setupCompleted = const Value.absent(),
             required int createdAtEpochMs,
             required int updatedAtEpochMs,
             Value<int> rowid = const Value.absent(),
@@ -9763,6 +11140,8 @@ class $$ShopsTableTableManager extends RootTableManager<
             currencyCode: currencyCode,
             timezoneId: timezoneId,
             nextSaleSequence: nextSaleSequence,
+            inactivityLockSeconds: inactivityLockSeconds,
+            setupCompleted: setupCompleted,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -9781,7 +11160,8 @@ class $$ShopsTableTableManager extends RootTableManager<
               saleRefundsRefs = false,
               paymentsRefs = false,
               stockMovementsRefs = false,
-              checkoutSessionsRefs = false}) {
+              checkoutSessionsRefs = false,
+              authSessionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
@@ -9794,7 +11174,8 @@ class $$ShopsTableTableManager extends RootTableManager<
                 if (saleRefundsRefs) db.saleRefunds,
                 if (paymentsRefs) db.payments,
                 if (stockMovementsRefs) db.stockMovements,
-                if (checkoutSessionsRefs) db.checkoutSessions
+                if (checkoutSessionsRefs) db.checkoutSessions,
+                if (authSessionsRefs) db.authSessions
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -9913,6 +11294,18 @@ class $$ShopsTableTableManager extends RootTableManager<
                         referencedItemsForCurrentItem: (item,
                                 referencedItems) =>
                             referencedItems.where((e) => e.shopId == item.id),
+                        typedResults: items),
+                  if (authSessionsRefs)
+                    await $_getPrefetchedData(
+                        currentTable: table,
+                        referencedTable:
+                            $$ShopsTableReferences._authSessionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ShopsTableReferences(db, table, p0)
+                                .authSessionsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.shopId == item.id),
                         typedResults: items)
                 ];
               },
@@ -9942,7 +11335,8 @@ typedef $$ShopsTableProcessedTableManager = ProcessedTableManager<
         bool saleRefundsRefs,
         bool paymentsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})>;
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})>;
 typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
   required String id,
   required String fullName,
@@ -9950,6 +11344,9 @@ typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
   required String pinHash,
   Value<String?> passwordHash,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   required int createdAtEpochMs,
   Value<int> rowid,
 });
@@ -9960,6 +11357,9 @@ typedef $$UsersTableUpdateCompanionBuilder = UsersCompanion Function({
   Value<String> pinHash,
   Value<String?> passwordHash,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   Value<int> createdAtEpochMs,
   Value<int> rowid,
 });
@@ -10043,6 +11443,21 @@ final class $$UsersTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$AuthSessionsTable, List<AuthSessionRow>>
+      _authSessionsRefsTable(_$EssyPosDatabase db) =>
+          MultiTypedResultKey.fromTable(db.authSessions,
+              aliasName:
+                  $_aliasNameGenerator(db.users.id, db.authSessions.userId));
+
+  $$AuthSessionsTableProcessedTableManager get authSessionsRefs {
+    final manager = $$AuthSessionsTableTableManager($_db, $_db.authSessions)
+        .filter((f) => f.userId.id($_item.id));
+
+    final cache = $_typedResult.readTableOrNull(_authSessionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$UsersTableFilterComposer
@@ -10072,6 +11487,18 @@ class $$UsersTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -10181,6 +11608,27 @@ class $$UsersTableFilterComposer
             ));
     return f(composer);
   }
+
+  Expression<bool> authSessionsRefs(
+      Expression<bool> Function($$AuthSessionsTableFilterComposer f) f) {
+    final $$AuthSessionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.userId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableFilterComposer(
+              $db: $db,
+              $table: $db.authSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$UsersTableOrderingComposer
@@ -10211,6 +11659,18 @@ class $$UsersTableOrderingComposer
 
   ColumnOrderings<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -10243,6 +11703,15 @@ class $$UsersTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts, builder: (column) => column);
+
+  GeneratedColumn<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -10351,6 +11820,27 @@ class $$UsersTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> authSessionsRefs<T extends Object>(
+      Expression<T> Function($$AuthSessionsTableAnnotationComposer a) f) {
+    final $$AuthSessionsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.userId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.authSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager extends RootTableManager<
@@ -10369,7 +11859,8 @@ class $$UsersTableTableManager extends RootTableManager<
         bool salesRefs,
         bool saleRefundsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})> {
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})> {
   $$UsersTableTableManager(_$EssyPosDatabase db, $UsersTable table)
       : super(TableManagerState(
           db: db,
@@ -10387,6 +11878,9 @@ class $$UsersTableTableManager extends RootTableManager<
             Value<String> pinHash = const Value.absent(),
             Value<String?> passwordHash = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -10397,6 +11891,9 @@ class $$UsersTableTableManager extends RootTableManager<
             pinHash: pinHash,
             passwordHash: passwordHash,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             rowid: rowid,
           ),
@@ -10407,6 +11904,9 @@ class $$UsersTableTableManager extends RootTableManager<
             required String pinHash,
             Value<String?> passwordHash = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             required int createdAtEpochMs,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -10417,6 +11917,9 @@ class $$UsersTableTableManager extends RootTableManager<
             pinHash: pinHash,
             passwordHash: passwordHash,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             rowid: rowid,
           ),
@@ -10429,7 +11932,8 @@ class $$UsersTableTableManager extends RootTableManager<
               salesRefs = false,
               saleRefundsRefs = false,
               stockMovementsRefs = false,
-              checkoutSessionsRefs = false}) {
+              checkoutSessionsRefs = false,
+              authSessionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
@@ -10437,7 +11941,8 @@ class $$UsersTableTableManager extends RootTableManager<
                 if (salesRefs) db.sales,
                 if (saleRefundsRefs) db.saleRefunds,
                 if (stockMovementsRefs) db.stockMovements,
-                if (checkoutSessionsRefs) db.checkoutSessions
+                if (checkoutSessionsRefs) db.checkoutSessions,
+                if (authSessionsRefs) db.authSessions
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -10500,6 +12005,18 @@ class $$UsersTableTableManager extends RootTableManager<
                         referencedItemsForCurrentItem:
                             (item, referencedItems) => referencedItems
                                 .where((e) => e.cashierId == item.id),
+                        typedResults: items),
+                  if (authSessionsRefs)
+                    await $_getPrefetchedData(
+                        currentTable: table,
+                        referencedTable:
+                            $$UsersTableReferences._authSessionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$UsersTableReferences(db, table, p0)
+                                .authSessionsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.userId == item.id),
                         typedResults: items)
                 ];
               },
@@ -10524,7 +12041,8 @@ typedef $$UsersTableProcessedTableManager = ProcessedTableManager<
         bool salesRefs,
         bool saleRefundsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})>;
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})>;
 typedef $$ShopMembersTableCreateCompanionBuilder = ShopMembersCompanion
     Function({
   required String id,
@@ -10532,6 +12050,9 @@ typedef $$ShopMembersTableCreateCompanionBuilder = ShopMembersCompanion
   required String userId,
   required UserRole role,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   required int createdAtEpochMs,
   Value<int> rowid,
 });
@@ -10542,6 +12063,9 @@ typedef $$ShopMembersTableUpdateCompanionBuilder = ShopMembersCompanion
   Value<String> userId,
   Value<UserRole> role,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   Value<int> createdAtEpochMs,
   Value<int> rowid,
 });
@@ -10594,6 +12118,18 @@ class $$ShopMembersTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -10658,6 +12194,18 @@ class $$ShopMembersTableOrderingComposer
   ColumnOrderings<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
       builder: (column) => ColumnOrderings(column));
@@ -10720,6 +12268,15 @@ class $$ShopMembersTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts, builder: (column) => column);
+
+  GeneratedColumn<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -10793,6 +12350,9 @@ class $$ShopMembersTableTableManager extends RootTableManager<
             Value<String> userId = const Value.absent(),
             Value<UserRole> role = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -10802,6 +12362,9 @@ class $$ShopMembersTableTableManager extends RootTableManager<
             userId: userId,
             role: role,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             rowid: rowid,
           ),
@@ -10811,6 +12374,9 @@ class $$ShopMembersTableTableManager extends RootTableManager<
             required String userId,
             required UserRole role,
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             required int createdAtEpochMs,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -10820,6 +12386,9 @@ class $$ShopMembersTableTableManager extends RootTableManager<
             userId: userId,
             role: role,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             rowid: rowid,
           ),
@@ -10984,6 +12553,21 @@ final class $$DevicesTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$AuthSessionsTable, List<AuthSessionRow>>
+      _authSessionsRefsTable(_$EssyPosDatabase db) =>
+          MultiTypedResultKey.fromTable(db.authSessions,
+              aliasName: $_aliasNameGenerator(
+                  db.devices.id, db.authSessions.deviceId));
+
+  $$AuthSessionsTableProcessedTableManager get authSessionsRefs {
+    final manager = $$AuthSessionsTableTableManager($_db, $_db.authSessions)
+        .filter((f) => f.deviceId.id($_item.id));
+
+    final cache = $_typedResult.readTableOrNull(_authSessionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$DevicesTableFilterComposer
@@ -11108,6 +12692,27 @@ class $$DevicesTableFilterComposer
             $$CheckoutSessionsTableFilterComposer(
               $db: $db,
               $table: $db.checkoutSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> authSessionsRefs(
+      Expression<bool> Function($$AuthSessionsTableFilterComposer f) f) {
+    final $$AuthSessionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.deviceId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableFilterComposer(
+              $db: $db,
+              $table: $db.authSessions,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -11291,6 +12896,27 @@ class $$DevicesTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> authSessionsRefs<T extends Object>(
+      Expression<T> Function($$AuthSessionsTableAnnotationComposer a) f) {
+    final $$AuthSessionsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.authSessions,
+        getReferencedColumn: (t) => t.deviceId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AuthSessionsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.authSessions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$DevicesTableTableManager extends RootTableManager<
@@ -11309,7 +12935,8 @@ class $$DevicesTableTableManager extends RootTableManager<
         bool salesRefs,
         bool saleRefundsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})> {
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})> {
   $$DevicesTableTableManager(_$EssyPosDatabase db, $DevicesTable table)
       : super(TableManagerState(
           db: db,
@@ -11365,14 +12992,16 @@ class $$DevicesTableTableManager extends RootTableManager<
               salesRefs = false,
               saleRefundsRefs = false,
               stockMovementsRefs = false,
-              checkoutSessionsRefs = false}) {
+              checkoutSessionsRefs = false,
+              authSessionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (salesRefs) db.sales,
                 if (saleRefundsRefs) db.saleRefunds,
                 if (stockMovementsRefs) db.stockMovements,
-                if (checkoutSessionsRefs) db.checkoutSessions
+                if (checkoutSessionsRefs) db.checkoutSessions,
+                if (authSessionsRefs) db.authSessions
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -11447,6 +13076,18 @@ class $$DevicesTableTableManager extends RootTableManager<
                         referencedItemsForCurrentItem: (item,
                                 referencedItems) =>
                             referencedItems.where((e) => e.deviceId == item.id),
+                        typedResults: items),
+                  if (authSessionsRefs)
+                    await $_getPrefetchedData(
+                        currentTable: table,
+                        referencedTable:
+                            $$DevicesTableReferences._authSessionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$DevicesTableReferences(db, table, p0)
+                                .authSessionsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.deviceId == item.id),
                         typedResults: items)
                 ];
               },
@@ -11471,13 +13112,17 @@ typedef $$DevicesTableProcessedTableManager = ProcessedTableManager<
         bool salesRefs,
         bool saleRefundsRefs,
         bool stockMovementsRefs,
-        bool checkoutSessionsRefs})>;
+        bool checkoutSessionsRefs,
+        bool authSessionsRefs})>;
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String id,
   required String shopId,
   required String name,
   Value<int> sortOrder,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   required int createdAtEpochMs,
   required int updatedAtEpochMs,
   Value<int> rowid,
@@ -11488,6 +13133,9 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> name,
   Value<int> sortOrder,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   Value<int> createdAtEpochMs,
   Value<int> updatedAtEpochMs,
   Value<int> rowid,
@@ -11545,6 +13193,18 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -11617,6 +13277,18 @@ class $$CategoriesTableOrderingComposer
   ColumnOrderings<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
       builder: (column) => ColumnOrderings(column));
@@ -11666,6 +13338,15 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts, builder: (column) => column);
+
+  GeneratedColumn<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -11743,6 +13424,9 @@ class $$CategoriesTableTableManager extends RootTableManager<
             Value<String> name = const Value.absent(),
             Value<int> sortOrder = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> updatedAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -11753,6 +13437,9 @@ class $$CategoriesTableTableManager extends RootTableManager<
             name: name,
             sortOrder: sortOrder,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -11763,6 +13450,9 @@ class $$CategoriesTableTableManager extends RootTableManager<
             required String name,
             Value<int> sortOrder = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             required int createdAtEpochMs,
             required int updatedAtEpochMs,
             Value<int> rowid = const Value.absent(),
@@ -11773,6 +13463,9 @@ class $$CategoriesTableTableManager extends RootTableManager<
             name: name,
             sortOrder: sortOrder,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -11862,6 +13555,9 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<int> salesCount,
   Value<int?> lastSoldAtEpochMs,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   required int createdAtEpochMs,
   required int updatedAtEpochMs,
   Value<int> rowid,
@@ -11882,6 +13578,9 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<int> salesCount,
   Value<int?> lastSoldAtEpochMs,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   Value<int> createdAtEpochMs,
   Value<int> updatedAtEpochMs,
   Value<int> rowid,
@@ -12033,6 +13732,18 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -12221,6 +13932,18 @@ class $$ProductsTableOrderingComposer
   ColumnOrderings<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
       builder: (column) => ColumnOrderings(column));
@@ -12317,6 +14040,15 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts, builder: (column) => column);
+
+  GeneratedColumn<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -12493,6 +14225,9 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<int> salesCount = const Value.absent(),
             Value<int?> lastSoldAtEpochMs = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> updatedAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -12513,6 +14248,9 @@ class $$ProductsTableTableManager extends RootTableManager<
             salesCount: salesCount,
             lastSoldAtEpochMs: lastSoldAtEpochMs,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -12533,6 +14271,9 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<int> salesCount = const Value.absent(),
             Value<int?> lastSoldAtEpochMs = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             required int createdAtEpochMs,
             required int updatedAtEpochMs,
             Value<int> rowid = const Value.absent(),
@@ -12553,6 +14294,9 @@ class $$ProductsTableTableManager extends RootTableManager<
             salesCount: salesCount,
             lastSoldAtEpochMs: lastSoldAtEpochMs,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -12693,6 +14437,9 @@ typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   Value<String?> phone,
   Value<String?> notes,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   required int createdAtEpochMs,
   required int updatedAtEpochMs,
   Value<int> rowid,
@@ -12704,6 +14451,9 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<String?> phone,
   Value<String?> notes,
   Value<bool> isActive,
+  Value<int> failedPinAttempts,
+  Value<int?> pinLockedUntilEpochMs,
+  Value<int?> pinUpdatedAtEpochMs,
   Value<int> createdAtEpochMs,
   Value<int> updatedAtEpochMs,
   Value<int> rowid,
@@ -12764,6 +14514,18 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
@@ -12839,6 +14601,18 @@ class $$CustomersTableOrderingComposer
   ColumnOrderings<bool> get isActive => $composableBuilder(
       column: $table.isActive, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs,
       builder: (column) => ColumnOrderings(column));
@@ -12891,6 +14665,15 @@ class $$CustomersTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
+      column: $table.failedPinAttempts, builder: (column) => column);
+
+  GeneratedColumn<int> get pinLockedUntilEpochMs => $composableBuilder(
+      column: $table.pinLockedUntilEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pinUpdatedAtEpochMs => $composableBuilder(
+      column: $table.pinUpdatedAtEpochMs, builder: (column) => column);
 
   GeneratedColumn<int> get createdAtEpochMs => $composableBuilder(
       column: $table.createdAtEpochMs, builder: (column) => column);
@@ -12969,6 +14752,9 @@ class $$CustomersTableTableManager extends RootTableManager<
             Value<String?> phone = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             Value<int> createdAtEpochMs = const Value.absent(),
             Value<int> updatedAtEpochMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -12980,6 +14766,9 @@ class $$CustomersTableTableManager extends RootTableManager<
             phone: phone,
             notes: notes,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -12991,6 +14780,9 @@ class $$CustomersTableTableManager extends RootTableManager<
             Value<String?> phone = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
+            Value<int> failedPinAttempts = const Value.absent(),
+            Value<int?> pinLockedUntilEpochMs = const Value.absent(),
+            Value<int?> pinUpdatedAtEpochMs = const Value.absent(),
             required int createdAtEpochMs,
             required int updatedAtEpochMs,
             Value<int> rowid = const Value.absent(),
@@ -13002,6 +14794,9 @@ class $$CustomersTableTableManager extends RootTableManager<
             phone: phone,
             notes: notes,
             isActive: isActive,
+            failedPinAttempts: failedPinAttempts,
+            pinLockedUntilEpochMs: pinLockedUntilEpochMs,
+            pinUpdatedAtEpochMs: pinUpdatedAtEpochMs,
             createdAtEpochMs: createdAtEpochMs,
             updatedAtEpochMs: updatedAtEpochMs,
             rowid: rowid,
@@ -17903,6 +19698,467 @@ typedef $$CheckoutSessionsTableProcessedTableManager = ProcessedTableManager<
     (CheckoutSessionRow, $$CheckoutSessionsTableReferences),
     CheckoutSessionRow,
     PrefetchHooks Function({bool shopId, bool cashierId, bool deviceId})>;
+typedef $$AuthSessionsTableCreateCompanionBuilder = AuthSessionsCompanion
+    Function({
+  required String deviceId,
+  required String shopId,
+  required String userId,
+  required AuthSessionState sessionState,
+  required int lastActivityEpochMs,
+  required int authenticatedAtEpochMs,
+  required int updatedAtEpochMs,
+  Value<int> rowid,
+});
+typedef $$AuthSessionsTableUpdateCompanionBuilder = AuthSessionsCompanion
+    Function({
+  Value<String> deviceId,
+  Value<String> shopId,
+  Value<String> userId,
+  Value<AuthSessionState> sessionState,
+  Value<int> lastActivityEpochMs,
+  Value<int> authenticatedAtEpochMs,
+  Value<int> updatedAtEpochMs,
+  Value<int> rowid,
+});
+
+final class $$AuthSessionsTableReferences extends BaseReferences<
+    _$EssyPosDatabase, $AuthSessionsTable, AuthSessionRow> {
+  $$AuthSessionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DevicesTable _deviceIdTable(_$EssyPosDatabase db) =>
+      db.devices.createAlias(
+          $_aliasNameGenerator(db.authSessions.deviceId, db.devices.id));
+
+  $$DevicesTableProcessedTableManager get deviceId {
+    final manager = $$DevicesTableTableManager($_db, $_db.devices)
+        .filter((f) => f.id($_item.deviceId));
+    final item = $_typedResult.readTableOrNull(_deviceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ShopsTable _shopIdTable(_$EssyPosDatabase db) => db.shops
+      .createAlias($_aliasNameGenerator(db.authSessions.shopId, db.shops.id));
+
+  $$ShopsTableProcessedTableManager get shopId {
+    final manager = $$ShopsTableTableManager($_db, $_db.shops)
+        .filter((f) => f.id($_item.shopId));
+    final item = $_typedResult.readTableOrNull(_shopIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $UsersTable _userIdTable(_$EssyPosDatabase db) => db.users
+      .createAlias($_aliasNameGenerator(db.authSessions.userId, db.users.id));
+
+  $$UsersTableProcessedTableManager get userId {
+    final manager = $$UsersTableTableManager($_db, $_db.users)
+        .filter((f) => f.id($_item.userId));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AuthSessionsTableFilterComposer
+    extends Composer<_$EssyPosDatabase, $AuthSessionsTable> {
+  $$AuthSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<AuthSessionState, AuthSessionState, String>
+      get sessionState => $composableBuilder(
+          column: $table.sessionState,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get lastActivityEpochMs => $composableBuilder(
+      column: $table.lastActivityEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get authenticatedAtEpochMs => $composableBuilder(
+      column: $table.authenticatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAtEpochMs => $composableBuilder(
+      column: $table.updatedAtEpochMs,
+      builder: (column) => ColumnFilters(column));
+
+  $$DevicesTableFilterComposer get deviceId {
+    final $$DevicesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.deviceId,
+        referencedTable: $db.devices,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DevicesTableFilterComposer(
+              $db: $db,
+              $table: $db.devices,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ShopsTableFilterComposer get shopId {
+    final $$ShopsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.shopId,
+        referencedTable: $db.shops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShopsTableFilterComposer(
+              $db: $db,
+              $table: $db.shops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.userId,
+        referencedTable: $db.users,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$UsersTableFilterComposer(
+              $db: $db,
+              $table: $db.users,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AuthSessionsTableOrderingComposer
+    extends Composer<_$EssyPosDatabase, $AuthSessionsTable> {
+  $$AuthSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionState => $composableBuilder(
+      column: $table.sessionState,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get lastActivityEpochMs => $composableBuilder(
+      column: $table.lastActivityEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get authenticatedAtEpochMs => $composableBuilder(
+      column: $table.authenticatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAtEpochMs => $composableBuilder(
+      column: $table.updatedAtEpochMs,
+      builder: (column) => ColumnOrderings(column));
+
+  $$DevicesTableOrderingComposer get deviceId {
+    final $$DevicesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.deviceId,
+        referencedTable: $db.devices,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DevicesTableOrderingComposer(
+              $db: $db,
+              $table: $db.devices,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ShopsTableOrderingComposer get shopId {
+    final $$ShopsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.shopId,
+        referencedTable: $db.shops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShopsTableOrderingComposer(
+              $db: $db,
+              $table: $db.shops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.userId,
+        referencedTable: $db.users,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$UsersTableOrderingComposer(
+              $db: $db,
+              $table: $db.users,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AuthSessionsTableAnnotationComposer
+    extends Composer<_$EssyPosDatabase, $AuthSessionsTable> {
+  $$AuthSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<AuthSessionState, String> get sessionState =>
+      $composableBuilder(
+          column: $table.sessionState, builder: (column) => column);
+
+  GeneratedColumn<int> get lastActivityEpochMs => $composableBuilder(
+      column: $table.lastActivityEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get authenticatedAtEpochMs => $composableBuilder(
+      column: $table.authenticatedAtEpochMs, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtEpochMs => $composableBuilder(
+      column: $table.updatedAtEpochMs, builder: (column) => column);
+
+  $$DevicesTableAnnotationComposer get deviceId {
+    final $$DevicesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.deviceId,
+        referencedTable: $db.devices,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DevicesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.devices,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ShopsTableAnnotationComposer get shopId {
+    final $$ShopsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.shopId,
+        referencedTable: $db.shops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShopsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.shops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.userId,
+        referencedTable: $db.users,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$UsersTableAnnotationComposer(
+              $db: $db,
+              $table: $db.users,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AuthSessionsTableTableManager extends RootTableManager<
+    _$EssyPosDatabase,
+    $AuthSessionsTable,
+    AuthSessionRow,
+    $$AuthSessionsTableFilterComposer,
+    $$AuthSessionsTableOrderingComposer,
+    $$AuthSessionsTableAnnotationComposer,
+    $$AuthSessionsTableCreateCompanionBuilder,
+    $$AuthSessionsTableUpdateCompanionBuilder,
+    (AuthSessionRow, $$AuthSessionsTableReferences),
+    AuthSessionRow,
+    PrefetchHooks Function({bool deviceId, bool shopId, bool userId})> {
+  $$AuthSessionsTableTableManager(
+      _$EssyPosDatabase db, $AuthSessionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AuthSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AuthSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AuthSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> deviceId = const Value.absent(),
+            Value<String> shopId = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+            Value<AuthSessionState> sessionState = const Value.absent(),
+            Value<int> lastActivityEpochMs = const Value.absent(),
+            Value<int> authenticatedAtEpochMs = const Value.absent(),
+            Value<int> updatedAtEpochMs = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AuthSessionsCompanion(
+            deviceId: deviceId,
+            shopId: shopId,
+            userId: userId,
+            sessionState: sessionState,
+            lastActivityEpochMs: lastActivityEpochMs,
+            authenticatedAtEpochMs: authenticatedAtEpochMs,
+            updatedAtEpochMs: updatedAtEpochMs,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String deviceId,
+            required String shopId,
+            required String userId,
+            required AuthSessionState sessionState,
+            required int lastActivityEpochMs,
+            required int authenticatedAtEpochMs,
+            required int updatedAtEpochMs,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AuthSessionsCompanion.insert(
+            deviceId: deviceId,
+            shopId: shopId,
+            userId: userId,
+            sessionState: sessionState,
+            lastActivityEpochMs: lastActivityEpochMs,
+            authenticatedAtEpochMs: authenticatedAtEpochMs,
+            updatedAtEpochMs: updatedAtEpochMs,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$AuthSessionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {deviceId = false, shopId = false, userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (deviceId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.deviceId,
+                    referencedTable:
+                        $$AuthSessionsTableReferences._deviceIdTable(db),
+                    referencedColumn:
+                        $$AuthSessionsTableReferences._deviceIdTable(db).id,
+                  ) as T;
+                }
+                if (shopId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.shopId,
+                    referencedTable:
+                        $$AuthSessionsTableReferences._shopIdTable(db),
+                    referencedColumn:
+                        $$AuthSessionsTableReferences._shopIdTable(db).id,
+                  ) as T;
+                }
+                if (userId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.userId,
+                    referencedTable:
+                        $$AuthSessionsTableReferences._userIdTable(db),
+                    referencedColumn:
+                        $$AuthSessionsTableReferences._userIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$AuthSessionsTableProcessedTableManager = ProcessedTableManager<
+    _$EssyPosDatabase,
+    $AuthSessionsTable,
+    AuthSessionRow,
+    $$AuthSessionsTableFilterComposer,
+    $$AuthSessionsTableOrderingComposer,
+    $$AuthSessionsTableAnnotationComposer,
+    $$AuthSessionsTableCreateCompanionBuilder,
+    $$AuthSessionsTableUpdateCompanionBuilder,
+    (AuthSessionRow, $$AuthSessionsTableReferences),
+    AuthSessionRow,
+    PrefetchHooks Function({bool deviceId, bool shopId, bool userId})>;
 
 class $EssyPosDatabaseManager {
   final _$EssyPosDatabase _db;
@@ -17941,4 +20197,6 @@ class $EssyPosDatabaseManager {
       $$CartDraftItemsTableTableManager(_db, _db.cartDraftItems);
   $$CheckoutSessionsTableTableManager get checkoutSessions =>
       $$CheckoutSessionsTableTableManager(_db, _db.checkoutSessions);
+  $$AuthSessionsTableTableManager get authSessions =>
+      $$AuthSessionsTableTableManager(_db, _db.authSessions);
 }
