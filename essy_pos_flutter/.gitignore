@@ -41,3 +41,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Android release signing secrets (must remain outside Git)
+*.jks
+*.keystore
+*.p12
+key.properties
+android/key.properties
+

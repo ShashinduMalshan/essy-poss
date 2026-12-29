@@ -4,6 +4,7 @@ import 'package:essy_pos_flutter/features/authentication/presentation/cashier_lo
 import 'package:essy_pos_flutter/features/authentication/presentation/owner_onboarding_screen.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/pin_lock_screen.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/splash_screen.dart';
+import 'package:essy_pos_flutter/features/backup/presentation/backup_restore_screen.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/sell_cart_workspace_screen.dart';
 import 'package:essy_pos_flutter/features/cashiers/presentation/cashiers_management_screen.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/categories_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const String more = '/more';
   static const String moreCashiers = '/more/cashiers';
   static const String moreShopSettings = '/more/shop-settings';
+  static const String moreBackupRestore = '/more/backup-restore';
 
   static String productDetail(String productId) => '/products/$productId';
   static String productEdit(String productId) => '/products/$productId/edit';
@@ -93,7 +95,8 @@ String? resolveAuthRedirect({
           !session.hasPermission(PosPermission.manageCashiers)) {
         return AppRoutes.more;
       }
-      if (matchedLocation == AppRoutes.moreShopSettings &&
+      if ((matchedLocation == AppRoutes.moreShopSettings ||
+              matchedLocation == AppRoutes.moreBackupRestore) &&
           !session.hasPermission(PosPermission.manageShopSettings)) {
         return AppRoutes.more;
       }
@@ -302,6 +305,12 @@ GoRouter createEssyRouter({
                     path: 'shop-settings',
                     pageBuilder: (context, state) => const NoTransitionPage(
                       child: ShopSettingsScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'backup-restore',
+                    pageBuilder: (context, state) => const NoTransitionPage(
+                      child: BackupRestoreScreen(),
                     ),
                   ),
                 ],

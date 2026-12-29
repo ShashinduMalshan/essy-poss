@@ -32,6 +32,7 @@ class MoreFoundationPlaceholderScreen extends ConsumerWidget {
       sectionKey: 'more',
       title: l10n.moreHeaderTitle,
       icon: Icons.settings,
+      showPlaceholderBadge: false,
       descriptionBuilder: (loc, snapshot) => loc.placeholderMoreSubtitle(
         snapshot.cashierCount,
       ),
@@ -54,7 +55,7 @@ class MoreFoundationPlaceholderScreen extends ConsumerWidget {
                     ),
                   if (canManageCashiers && canManageShopSettings)
                     const Divider(height: 1),
-                  if (canManageShopSettings)
+                  if (canManageShopSettings) ...[
                     ListTile(
                       key: const Key('more_shop_settings_tile'),
                       minTileHeight: 56,
@@ -64,6 +65,17 @@ class MoreFoundationPlaceholderScreen extends ConsumerWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => context.go(AppRoutes.moreShopSettings),
                     ),
+                    const Divider(height: 1),
+                    ListTile(
+                      key: const Key('more_backup_restore_tile'),
+                      minTileHeight: 56,
+                      leading: const Icon(Icons.backup_outlined),
+                      title: Text(l10n.backupRestoreTitle),
+                      subtitle: Text(l10n.backupCreateAction),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.go(AppRoutes.moreBackupRestore),
+                    ),
+                  ],
                 ],
               ),
             ),
