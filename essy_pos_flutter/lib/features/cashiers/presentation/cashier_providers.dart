@@ -8,13 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [CashierRepository.listShopCashiers] using the live verified session context.
 final shopCashiersProvider =
     FutureProvider<List<CashierAccountModel>>((ref) async {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
+  final actor = ref.watch(
+    authenticatedSessionContextProvider.select((s) => s?.toActorContext()),
+  );
+  if (actor == null) {
     return const <CashierAccountModel>[];
   }
-  final result = await ref
-      .watch(cashierRepositoryProvider)
-      .listShopCashiers(actor: session.toActorContext());
+  final result =
+      await ref.watch(cashierRepositoryProvider).listShopCashiers(actor: actor);
   return switch (result) {
     PosSuccess<List<CashierAccountModel>>(data: final list) => list,
     PosError<List<CashierAccountModel>>() => const <CashierAccountModel>[],

@@ -261,9 +261,21 @@ abstract final class EssyTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: EssyShapes.borderMedium,
+          borderRadius: EssyShapes.borderLarge,
           side: BorderSide(color: colorScheme.outlineVariant),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        selectedColor: colorScheme.primary,
+        checkmarkColor: colorScheme.onPrimary,
+        labelStyle: textTheme.labelLarge,
+        secondaryLabelStyle: textTheme.labelLarge?.copyWith(
+          color: colorScheme.onPrimary,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -314,11 +326,11 @@ abstract final class EssyTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: EssyShapes.borderMedium,
-          borderSide: BorderSide(color: colorScheme.outline),
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: EssyShapes.borderMedium,
-          borderSide: BorderSide(color: colorScheme.outline),
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: EssyShapes.borderMedium,

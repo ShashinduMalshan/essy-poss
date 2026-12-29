@@ -2,7 +2,10 @@ import 'package:essy_pos_flutter/app/localization/generated/app_localizations.da
 import 'package:essy_pos_flutter/app/router/app_router.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
+import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/categories/domain/category_model.dart';
 import 'package:essy_pos_flutter/features/categories/presentation/category_providers.dart';
 import 'package:essy_pos_flutter/features/products/domain/product_model.dart';
@@ -18,6 +21,10 @@ class ProductsScreen extends ConsumerStatefulWidget {
   static const Key searchFieldKey = Key('products_search_field');
   static const Key newProductButtonKey = Key('products_new_button');
   static const Key categoriesButtonKey = Key('products_categories_button');
+  static const Key loadSampleCatalogButtonKey =
+      Key('products_load_sample_catalog_button');
+  static const Key loadSampleCatalogActionKey =
+      Key('products_load_sample_catalog_action');
 
   @override
   ConsumerState<ProductsScreen> createState() => _ProductsScreenState();
@@ -25,6 +32,7 @@ class ProductsScreen extends ConsumerStatefulWidget {
 
 class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   late final TextEditingController _searchController;
+  bool _isImportingSample = false;
 
   @override
   void initState() {
@@ -40,6 +48,41 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     super.dispose();
   }
 
+  Future<void> _loadSampleCatalog() async {
+    if (_isImportingSample) {
+      return;
+    }
+    final session = ref.read(authenticatedSessionContextProvider);
+    if (session == null) {
+      return;
+    }
+    setState(() => _isImportingSample = true);
+    try {
+      final result = await ref
+          .read(sampleCatalogSeederProvider)
+          .importIntoActiveShop(session: session);
+      if (!mounted) {
+        return;
+      }
+      final l10n = AppLocalizations.of(context);
+      switch (result) {
+        case PosSuccess<int>(data: final addedCount):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content: Text(l10n.productsSampleCatalogLoaded(addedCount))),
+          );
+        case PosError<int>(message: final msg):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg)),
+          );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isImportingSample = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -51,6 +94,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final productsAsync = ref.watch(filteredProductsProvider);
 
     final productCount = productsAsync.valueOrNull?.length ?? 0;
+    final canManageProducts =
+        ref.watch(hasPermissionProvider(PosPermission.manageProducts));
 
     return Scaffold(
       key: ProductsScreen.screenKey,
@@ -60,6 +105,21 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: [
+          if (canManageProducts)
+            IconButton(
+              key: ProductsScreen.loadSampleCatalogActionKey,
+              tooltip: l10n.productsLoadSampleCatalogCta,
+              onPressed: _isImportingSample ? null : _loadSampleCatalog,
+              icon: _isImportingSample
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.download_for_offline_outlined),
+            ),
+        ],
       ),
       body: bootstrapAsync.when(
         loading: () => Center(
@@ -134,6 +194,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   if (products.isEmpty) {
                     return _EmptyProductsState(
                       onCreateTap: () => context.go(AppRoutes.productNew),
+                      onLoadSampleTap: canManageProducts && !_isImportingSample
+                          ? _loadSampleCatalog
+                          : null,
                     );
                   }
                   final canLoadMore =
@@ -527,9 +590,13 @@ class _BadgePill extends StatelessWidget {
 }
 
 class _EmptyProductsState extends StatelessWidget {
-  const _EmptyProductsState({required this.onCreateTap});
+  const _EmptyProductsState({
+    required this.onCreateTap,
+    this.onLoadSampleTap,
+  });
 
   final VoidCallback onCreateTap;
+  final VoidCallback? onLoadSampleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -565,6 +632,15 @@ class _EmptyProductsState extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: Text(l10n.productsNewCta),
             ),
+            if (onLoadSampleTap != null) ...[
+              SizedBox(height: spacing.sm),
+              OutlinedButton.icon(
+                key: ProductsScreen.loadSampleCatalogButtonKey,
+                onPressed: onLoadSampleTap,
+                icon: const Icon(Icons.download_for_offline_outlined),
+                label: Text(l10n.productsLoadSampleCatalogCta),
+              ),
+            ],
           ],
         ),
       ),

@@ -510,7 +510,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get backupRestoreDescription => 'වෙළඳසැලේ භාණ්ඩ, විකුණුම්, ආපසු ගෙවීම්, තොග සහ කාර්ය මණ්ඩල වාර්තා ගොනුවකට සුරකින්න හෝ නැවත ලබාගන්න.';
 
   @override
-  String get backupSecurityWarning => 'උපස්ථ ගොනු සංකේතනය කර නොමැති බැවින් ආරක්ෂිත ස්ථානයක තබාගන්න. ප්‍රතිසාධනය කිරීමෙන් දැනට පවතින දත්ත ප්‍රතිස්ථාපනය වේ.';
+  String get backupSecurityWarning => 'උපස්ථ ගොනුවල සංවේදී වෙළඳසැල් සහ කාර්ය මණ්ඩල දත්ත අඩංගු වේ. හැකි සෑම විටම මුරපද සංකේතනය සක්‍රීය කර ආරක්ෂිත ස්ථානයක තබාගන්න. ප්‍රතිසාධනය කිරීමෙන් මෙම උපාංගයේ සියලුම දත්ත ප්‍රතිස්ථාපනය වේ.';
 
   @override
   String get backupCreateAction => 'උපස්ථයක් සාදන්න';
@@ -1216,4 +1216,28 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get shopSettingsSavedSuccess => 'වෙළඳසැල් සැකසුම් සුරැකිණි.';
+
+  @override
+  String get productsLoadSampleCatalogCta => 'නියැදි භාණ්ඩ 40ක් එක් කරන්න';
+
+  @override
+  String productsSampleCatalogLoaded(int count) {
+    return 'නියැදි භාණ්ඩ $countක් ඔබේ වෙළඳසැලට එක් කරන ලදී.';
+  }
+
+  @override
+  String get cartInsufficientStockBadge => 'තොගය ප්‍රමාණවත් නැත';
+
+  @override
+  String cartInsufficientStockExplanation(String productName, String available, String requested, String unit) {
+    return '$productName: තොගයේ ඇත්තේ $available $unit පමණි, නමුත් මෙම බිලේ $requested $unit ඇත. ප්‍රමාණය අඩු කරන්න හෝ භාණ්ඩය ඉවත් කරන්න.';
+  }
+
+  @override
+  String cartInsufficientStockUseAvailableCta(String available, String unit) {
+    return '$available $unit භාවිතා කරන්න';
+  }
+
+  @override
+  String get cartCheckoutBlockedInsufficientStock => 'සමහර භාණ්ඩ සඳහා තොගය ප්‍රමාණවත් නැත. ගෙවීමට පෙර ප්‍රමාණය අඩු කරන්න.';
 }

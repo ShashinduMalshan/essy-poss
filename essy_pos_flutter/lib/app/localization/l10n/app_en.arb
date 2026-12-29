@@ -394,7 +394,7 @@
   "settingsTitle": "Settings",
   "backupRestoreTitle": "Local Backup and Restore",
   "backupRestoreDescription": "Export a portable copy of this shop’s catalog, sales, refunds, payments, stock ledger, staff, and sync records. Choose where to save or open the file.",
-  "backupSecurityWarning": "Backup files are not encrypted and include sensitive shop and staff data. Keep the file in a trusted location. Restore replaces local records on this device.",
+  "backupSecurityWarning": "Backups include sensitive shop and staff data. Enable passphrase encryption whenever possible and store backup files in a trusted location. Restoring replaces all local records on this device.",
   "backupCreateAction": "Create backup",
   "backupRestoreAction": "Restore backup",
   "backupWorking": "Working with local business data…",
@@ -739,5 +739,44 @@
   "shopSettingsTimeout10Min": "10 min",
   "shopSettingsTimeoutNever": "Never",
   "shopSettingsSaveCta": "Save Settings",
-  "shopSettingsSavedSuccess": "Shop settings saved locally."
+  "shopSettingsSavedSuccess": "Shop settings saved locally.",
+  "productsLoadSampleCatalogCta": "Load Sample Catalog (40 items)",
+  "productsSampleCatalogLoaded": "Added {count} sample items to your shop.",
+  "@productsSampleCatalogLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartInsufficientStockBadge": "NOT ENOUGH STOCK",
+  "cartInsufficientStockExplanation": "{productName}: only {available} {unit} in stock, but {requested} {unit} in this bill. Reduce the quantity or remove the item.",
+  "@cartInsufficientStockExplanation": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cartInsufficientStockUseAvailableCta": "Use {available} {unit}",
+  "@cartInsufficientStockUseAvailableCta": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCheckoutBlockedInsufficientStock": "Not enough stock for some items. Reduce the quantity before payment."
 }

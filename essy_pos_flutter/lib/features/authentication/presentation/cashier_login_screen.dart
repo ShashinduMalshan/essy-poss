@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
+import 'package:essy_pos_flutter/app/theme/essy_colors.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_error_localizer.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/pin_keypad_widget.dart';
+import 'package:essy_pos_flutter/shared/widgets/essy_brand_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -184,45 +186,37 @@ class _CashierLoginScreenState extends ConsumerState<CashierLoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: EssyShapes.borderMedium,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          decoration: BoxDecoration(
+            color: EssyColors.kadeEmeraldLight,
+            borderRadius: EssyShapes.borderExtraLarge,
+          ),
+          child: Column(
+            children: [
+              const EssyBrandMark(onDark: true, showIcon: true, fontSize: 22),
+              const SizedBox(height: 6),
+              Text(
+                shopNameAsync.valueOrNull ?? l10n.appName,
+                key: CashierLoginScreen.shopNameKey,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              child: Icon(
-                Icons.point_of_sale_rounded,
-                color: colors.primary,
-                size: 26,
+              const SizedBox(height: 2),
+              Text(
+                l10n.authLoginTitle,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white.withOpacity(0.85),
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    shopNameAsync.valueOrNull ?? l10n.appName,
-                    key: CashierLoginScreen.shopNameKey,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    l10n.authLoginTitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         if (cashiersAsync.isLoading)

@@ -29,14 +29,16 @@ final adjustStockUseCaseProvider = Provider<AdjustStockUseCase>((ref) {
 
 final authenticatedInventoryContextProvider =
     Provider<InventoryOperationContext?>((ref) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
-    return null;
-  }
-  return InventoryOperationContext(
-    shopId: session.shopId,
-    deviceId: session.deviceId,
-    userId: session.userId,
+  return ref.watch(
+    authenticatedSessionContextProvider.select(
+      (s) => s == null
+          ? null
+          : InventoryOperationContext(
+              shopId: s.shopId,
+              deviceId: s.deviceId,
+              userId: s.userId,
+            ),
+    ),
   );
 });
 

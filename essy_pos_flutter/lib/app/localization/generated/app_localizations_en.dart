@@ -510,7 +510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestoreDescription => 'Export a portable copy of this shop’s catalog, sales, refunds, payments, stock ledger, staff, and sync records. Choose where to save or open the file.';
 
   @override
-  String get backupSecurityWarning => 'Backup files are not encrypted and include sensitive shop and staff data. Keep the file in a trusted location. Restore replaces local records on this device.';
+  String get backupSecurityWarning => 'Backups include sensitive shop and staff data. Enable passphrase encryption whenever possible and store backup files in a trusted location. Restoring replaces all local records on this device.';
 
   @override
   String get backupCreateAction => 'Create backup';
@@ -1216,4 +1216,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopSettingsSavedSuccess => 'Shop settings saved locally.';
+
+  @override
+  String get productsLoadSampleCatalogCta => 'Load Sample Catalog (40 items)';
+
+  @override
+  String productsSampleCatalogLoaded(int count) {
+    return 'Added $count sample items to your shop.';
+  }
+
+  @override
+  String get cartInsufficientStockBadge => 'NOT ENOUGH STOCK';
+
+  @override
+  String cartInsufficientStockExplanation(String productName, String available, String requested, String unit) {
+    return '$productName: only $available $unit in stock, but $requested $unit in this bill. Reduce the quantity or remove the item.';
+  }
+
+  @override
+  String cartInsufficientStockUseAvailableCta(String available, String unit) {
+    return 'Use $available $unit';
+  }
+
+  @override
+  String get cartCheckoutBlockedInsufficientStock => 'Not enough stock for some items. Reduce the quantity before payment.';
 }

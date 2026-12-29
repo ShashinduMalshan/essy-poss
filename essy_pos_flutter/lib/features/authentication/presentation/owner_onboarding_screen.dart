@@ -1,4 +1,5 @@
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
+import 'package:essy_pos_flutter/app/theme/essy_colors.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
@@ -176,77 +177,70 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: EssyShapes.borderMedium,
-                        ),
-                        child: Icon(
-                          Icons.storefront_rounded,
-                          color: colors.primary,
-                          size: 28,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.authOnboardingTitle,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              l10n.authOnboardingSubtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  Text(
+                    _step == 1
+                        ? l10n.authOnboardingTitle
+                        : l10n.authOnboardingStep2Title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.authOnboardingSubtitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.secondaryContainer,
-                          borderRadius: EssyShapes.borderSmall,
-                        ),
-                        child: Text(
-                          l10n.authOnboardingStepIndicator(_step),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.onSecondaryContainer,
-                            fontWeight: FontWeight.w700,
-                          ),
+                  // Storefront Hero Illustration Badge
+                  Center(
+                    child: Container(
+                      width: 112,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer.withOpacity(0.55),
+                        borderRadius: EssyShapes.borderExtraLarge,
+                        border: Border.all(
+                          color: colors.primary.withOpacity(0.18),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _step == 1
-                              ? l10n.authOnboardingStep1Title
-                              : l10n.authOnboardingStep2Title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(
+                            Icons.storefront_rounded,
+                            color: _step == 1
+                                ? EssyColors.accentOrangeLight
+                                : colors.primary,
+                            size: 52,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  // Emerald Step Pill
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      decoration: const ShapeDecoration(
+                        color: EssyColors.kadeEmeraldLight,
+                        shape: StadiumBorder(),
+                      ),
+                      child: Text(
+                        l10n.authOnboardingStepIndicator(_step),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   if (_errorMessage != null) ...[
@@ -273,6 +267,34 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
                           ? _buildStep1(l10n, busy)
                           : _buildStep2(l10n, busy, colors),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Bottom Step Indicator Dots
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: _step == 1 ? 10 : 8,
+                        height: _step == 1 ? 10 : 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _step == 1
+                              ? colors.primary
+                              : colors.outlineVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: _step == 2 ? 10 : 8,
+                        height: _step == 2 ? 10 : 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _step == 2
+                              ? colors.primary
+                              : colors.outlineVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

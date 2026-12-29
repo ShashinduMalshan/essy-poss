@@ -3,6 +3,7 @@ import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_error_localizer.dart';
 import 'package:essy_pos_flutter/features/settings/presentation/shop_settings_providers.dart';
+import 'package:essy_pos_flutter/shared/widgets/essy_pos_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -108,8 +109,15 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
 
     return Scaffold(
       key: ShopSettingsScreen.screenKey,
-      appBar: AppBar(
-        title: Text(l10n.shopSettingsTitle),
+      appBar: EssyPosAppBar(
+        title: l10n.shopSettingsTitle,
+        actions: [
+          IconButton(
+            tooltip: l10n.shopSettingsSaveCta,
+            onPressed: isSubmitting ? null : _save,
+            icon: const Icon(Icons.save_outlined, color: Colors.white),
+          ),
+        ],
       ),
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

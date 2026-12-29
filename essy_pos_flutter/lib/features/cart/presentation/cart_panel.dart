@@ -4,19 +4,31 @@ import 'package:essy_pos_flutter/app/theme/essy_colors.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/authentication/presentation/auth_providers.dart';
 import 'package:essy_pos_flutter/features/cart/domain/cart_model.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_error_messages.dart';
 import 'package:essy_pos_flutter/features/cart/presentation/cart_providers.dart';
+import 'package:essy_pos_flutter/features/cart/presentation/sell_cart_workspace_screen.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
 import 'package:essy_pos_flutter/features/checkout/presentation/cash_checkout_dialog.dart';
+import 'package:essy_pos_flutter/shared/widgets/essy_empty_error_state.dart';
+import 'package:essy_pos_flutter/shared/widgets/product_visual_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Persistent offline shopping cart panel optimized for low-end Android phones
-/// and desktop counters (`>= 48dp` controls, zero wasteful animations).
+/// Persistent offline shopping cart panel matching the clean Essy POS mobile
+/// checkout design (white header, cashier pill, real product photo item cards,
+/// compact steppers, and elevated Grand Total + emerald Proceed to Payment CTA).
 class CartPanel extends ConsumerWidget {
-  const CartPanel({super.key});
+  const CartPanel({
+    super.key,
+    this.onBackToCatalog,
+  });
+
+  /// When rendered as a full-screen mobile view inside [SellCartWorkspaceScreen],
+  /// tapping the back button returns to the product catalog.
+  final VoidCallback? onBackToCatalog;
 
   static const Key panelKey = Key('cart_panel');
   static const Key clearCartButtonKey = Key('cart_clear_button');
@@ -25,8 +37,12 @@ class CartPanel extends ConsumerWidget {
 
   Future<void> _openCashCheckout(
     BuildContext context,
+    WidgetRef ref,
     CartSummary cart,
   ) async {
+    if (!cart.isReadyForCheckout) {
+      return;
+    }
     final receipt = await showDialog<SaleReceipt>(
       context: context,
       barrierDismissible: false,
@@ -36,6 +52,9 @@ class CartPanel extends ConsumerWidget {
       ),
     );
     if (receipt != null && context.mounted) {
+      // DEF-PILOT-01: Close the mobile cart overlay on checkout completion so
+      // returning to /sell via "+ Next Customer" lands directly on the catalog.
+      ref.read(mobileCartOverlayVisibleProvider.notifier).state = false;
       context.go(AppRoutes.saleReceipt(receipt.saleId));
     }
   }
@@ -44,7 +63,8 @@ class CartPanel extends ConsumerWidget {
     BuildContext context,
     PosResult<CartSummary> result,
   ) async {
-    if (result case PosError<CartSummary>(message: final msg, code: final code)) {
+    if (result
+        case PosError<CartSummary>(message: final msg, code: final code)) {
       if (!context.mounted) {
         return;
       }
@@ -112,47 +132,77 @@ class CartPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final spacing = context.essySpacing;
     final ext = context.essyColors;
+    final isDark = theme.brightness == Brightness.dark;
     final cartAsync = ref.watch(activeCartProvider);
+    final session = ref.watch(authenticatedSessionContextProvider);
 
     return Container(
       key: CartPanel.panelKey,
-      color: theme.colorScheme.surface,
+      color: theme.scaffoldBackgroundColor,
       child: cartAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => Center(
-          child: Padding(
-            padding: EdgeInsets.all(spacing.lg),
-            child: Text(l10n.statusStartupErrorTitle),
-          ),
+        loading: () => EssyEmptyErrorState.loading(
+          title: l10n.statusInitializingDb,
+        ),
+        error: (_, __) => EssyEmptyErrorState(
+          icon: Icons.error_outline_rounded,
+          title: l10n.statusStartupErrorTitle,
+          isError: true,
         ),
         data: (cart) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Cart header
-              Padding(
+              // Clean White Shopping Cart Header
+              Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border(
+                    bottom: BorderSide(color: colors.outlineVariant),
+                  ),
+                ),
                 padding: EdgeInsets.fromLTRB(
-                  spacing.md,
+                  onBackToCatalog != null ? spacing.xs : spacing.md,
                   spacing.sm,
                   spacing.md,
                   spacing.sm,
                 ),
                 child: Row(
                   children: [
+                    if (onBackToCatalog != null)
+                      IconButton(
+                        key: SellCartWorkspaceScreen.mobileCatalogTabKey,
+                        tooltip: l10n.navSell,
+                        onPressed: onBackToCatalog,
+                        icon: Icon(
+                          Icons.arrow_back_rounded,
+                          color: colors.onSurface,
+                        ),
+                      ),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: onBackToCatalog != null
+                            ? CrossAxisAlignment.center
+                            : CrossAxisAlignment.start,
                         children: [
                           Text(
                             l10n.sellCartTitle,
-                            style: theme.textTheme.titleMedium,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSurface,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            '${l10n.cartItemCountLabel(cart.itemCount)} • '
-                            '${l10n.cartTotalQuantityLabel(LkrMoney.formatQuantity(cart.totalQuantityMilli))}',
-                            style: theme.textTheme.bodyMedium,
+                            '(${l10n.cartItemCountLabel(cart.itemCount)})',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -160,41 +210,87 @@ class CartPanel extends ConsumerWidget {
                     if (cart.isNotEmpty)
                       OutlinedButton.icon(
                         key: CartPanel.clearCartButtonKey,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          side: BorderSide(color: colors.outlineVariant),
+                          foregroundColor: colors.onSurface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
                         onPressed: () =>
                             _confirmClearCart(context, ref, cart.itemCount),
-                        icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-                        label: Text(l10n.sellClearCart),
-                      ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              // Cart items or empty state
-              Expanded(
-                child: cart.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(spacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.shopping_cart_outlined,
-                                size: 48,
-                                color: theme.colorScheme.outline,
-                              ),
-                              SizedBox(height: spacing.md),
-                              Text(
-                                l10n.sellCartEmpty,
-                                style: theme.textTheme.bodyLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          l10n.sellClearCart,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       )
+                    else if (onBackToCatalog != null)
+                      const SizedBox(width: 48),
+                  ],
+                ),
+              ),
+
+              // Centered Cashier Pill
+              if (session != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    spacing.md,
+                    spacing.sm,
+                    spacing.md,
+                    spacing.xs,
+                  ),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? EssyColors.darkGreen.withOpacity(0.5)
+                            : const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${l10n.receiptCashierLabel}: ${session.userFullName}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: isDark
+                              ? const Color(0xFF86EFAC)
+                              : EssyColors.darkGreen,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+
+              // Cart items or empty state
+              Expanded(
+                child: cart.isEmpty
+                    ? EssyEmptyErrorState(
+                        icon: Icons.shopping_cart_outlined,
+                        title: l10n.sellCartEmpty,
+                      )
                     : ListView.separated(
-                        padding: EdgeInsets.all(spacing.md),
+                        padding: EdgeInsets.fromLTRB(
+                          spacing.md,
+                          spacing.sm,
+                          spacing.md,
+                          spacing.md,
+                        ),
                         itemCount: cart.items.length,
                         separatorBuilder: (_, __) =>
                             SizedBox(height: spacing.sm),
@@ -236,23 +332,112 @@ class CartPanel extends ConsumerWidget {
                                 await _handleResult(context, res);
                               }
                             },
+                            onUseAvailableStock: () async {
+                              final res = await ref
+                                  .read(cartControllerProvider)
+                                  .setExactQuantity(
+                                    item.productId,
+                                    quantityMilli: item.availableStockMilli,
+                                  );
+                              if (context.mounted) {
+                                await _handleResult(context, res);
+                              }
+                            },
                           );
                         },
                       ),
               ),
-              // Sticky subtotal & readiness footer
-              const Divider(height: 1),
-              Padding(
-                padding: EdgeInsets.all(spacing.md),
+
+              // Clean White Summary Sheet & Emerald Proceed to Payment CTA
+              Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(22),
+                  ),
+                  border: Border(
+                    top: BorderSide(
+                      color: colors.outlineVariant,
+                      width: 1.25,
+                    ),
+                  ),
+                ),
+                padding: EdgeInsets.fromLTRB(
+                  spacing.md,
+                  spacing.sm,
+                  spacing.md,
+                  spacing.md,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Subtle handle bar
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: colors.outlineVariant,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.sellSubtotal,
-                            style: theme.textTheme.titleMedium,
+                            '${l10n.sellSubtotal} (${cart.itemCount})',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text(
+                          LkrMoney.format(cart.subtotalCents),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.sellDiscount,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text(
+                          LkrMoney.format(0),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: spacing.sm),
+                      child: Divider(height: 1, color: colors.outlineVariant),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.sellTotal,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -262,23 +447,51 @@ class CartPanel extends ConsumerWidget {
                           LkrMoney.format(cart.subtotalCents),
                           key: CartPanel.subtotalTextKey,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: colors.primary,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
                     ),
                     if (cart.isNotEmpty) ...[
-                      SizedBox(height: spacing.sm),
+                      SizedBox(height: spacing.md),
                       if (cart.isReadyForCheckout)
                         SizedBox(
-                          height: spacing.primaryButtonHeight,
+                          height: 52,
                           child: FilledButton(
                             key: CartPanel.checkoutButtonKey,
-                            onPressed: () => _openCashCheckout(context, cart),
-                            child: Text(
-                              l10n.sellCheckoutCta(
-                                LkrMoney.format(cart.subtotalCents),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: EssyColors.kadeEmeraldLight,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
                               ),
+                            ),
+                            onPressed: () =>
+                                _openCashCheckout(context, ref, cart),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    l10n.sellCheckoutCta(
+                                      LkrMoney.format(cart.subtotalCents),
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20,
+                                ),
+                              ],
                             ),
                           ),
                         )
@@ -321,6 +534,10 @@ class _CartReadinessBanner extends StatelessWidget {
       bg = theme.colorScheme.errorContainer;
       fg = theme.colorScheme.onErrorContainer;
       message = l10n.cartCheckoutBlockedUnavailable;
+    } else if (cart.hasInsufficientStockItems) {
+      bg = theme.colorScheme.errorContainer;
+      fg = theme.colorScheme.onErrorContainer;
+      message = l10n.cartCheckoutBlockedInsufficientStock;
     } else if (cart.hasPendingPriceChanges) {
       bg = ext.warningContainer;
       fg = ext.onWarningContainer;
@@ -336,7 +553,7 @@ class _CartReadinessBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: EssyShapes.borderSmall,
+        borderRadius: EssyShapes.borderMedium,
       ),
       child: Text(
         message,
@@ -354,6 +571,7 @@ class _CartItemCard extends StatelessWidget {
     required this.onSetExactQty,
     required this.onRemove,
     required this.onConfirmNewPrice,
+    required this.onUseAvailableStock,
   });
 
   final CartItemModel item;
@@ -362,89 +580,247 @@ class _CartItemCard extends StatelessWidget {
   final VoidCallback onSetExactQty;
   final VoidCallback onRemove;
   final VoidCallback onConfirmNewPrice;
+  final VoidCallback onUseAvailableStock;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final spacing = context.essySpacing;
     final ext = context.essyColors;
 
-    final qtyLabel =
-        '${LkrMoney.formatQuantity(item.quantityMilli)} ${item.unitType.displayLabel}';
+    final qtyLabel = LkrMoney.formatQuantity(item.quantityMilli);
+    final stockLabel = LkrMoney.formatQuantity(item.availableStockMilli);
+    final canApplyAvailableStock = item.availableStockMilli > 0 &&
+        (item.unitType.allowsDecimal ||
+            item.availableStockMilli % LkrMoney.milliUnitsPerWhole == 0);
 
-    return Card(
+    return Container(
       key: Key('cart_item_${item.productId}'),
-      child: Padding(
-        padding: EdgeInsets.all(spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.productName,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: spacing.xs),
-                      Text(
-                        '${LkrMoney.format(item.snapshotUnitPriceCents)} '
-                        '${l10n.sellPricePerUnit(item.unitType.displayLabel)}',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: spacing.sm),
-                Text(
-                  LkrMoney.format(item.lineTotalCents),
-                  key: Key('cart_line_total_${item.productId}'),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: item.isUnavailable
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-            if (item.isUnavailable) ...[
-              SizedBox(height: spacing.sm),
-              Container(
-                key: Key('cart_unavailable_banner_${item.productId}'),
-                padding: EdgeInsets.all(spacing.sm),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer,
-                  borderRadius: EssyShapes.borderSmall,
-                ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: (item.isUnavailable || item.hasInsufficientStock)
+              ? colors.error.withOpacity(0.55)
+              : colors.outlineVariant,
+        ),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Real Product Photo (54x54)
+              ProductVisualBadge(
+                productName: item.productName,
+                unitType: item.unitType,
+                imageUrl: item.imageUrl,
+                size: 54,
+                iconSize: 24,
+              ),
+              const SizedBox(width: 12),
+
+              // Product Name, Unit Price + In Stock, and Bold Line Total
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.cartUnavailableBadge,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
+                      item.productName,
+                      style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: spacing.xs),
+                    const SizedBox(height: 2),
                     Text(
-                      l10n.cartUnavailableExplanation,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
+                      '${LkrMoney.format(item.snapshotUnitPriceCents)} / '
+                      '${item.unitType.displayLabel} • '
+                      'Stock: $stockLabel',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      LkrMoney.format(item.lineTotalCents),
+                      key: Key('cart_line_total_${item.productId}'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: item.isUnavailable
+                            ? colors.error
+                            : colors.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
               ),
-            ] else if (item.hasPriceChanged) ...[
+
+              const SizedBox(width: 8),
+
+              // Compact Stepper + Delete Icon on Right
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _StepperSquareButton(
+                        buttonKey: Key('cart_dec_${item.productId}'),
+                        icon: Icons.remove_rounded,
+                        onPressed: item.isUnavailable ? null : onDecrease,
+                      ),
+                      InkWell(
+                        key: Key('cart_qty_${item.productId}'),
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: item.isUnavailable ? null : onSetExactQty,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 36,
+                            minHeight: 48,
+                          ),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            qtyLabel,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      _StepperSquareButton(
+                        buttonKey: Key('cart_inc_${item.productId}'),
+                        icon: Icons.add_rounded,
+                        isPrimary: true,
+                        onPressed: item.isUnavailable ? null : onIncrease,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    key: Key('cart_remove_${item.productId}'),
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: onRemove,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: colors.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Unavailable / Insufficient-stock / Price-change integrity banners
+          if (item.isUnavailable) ...[
+            SizedBox(height: spacing.sm),
+            Container(
+              key: Key('cart_unavailable_banner_${item.productId}'),
+              padding: EdgeInsets.all(spacing.sm),
+              decoration: BoxDecoration(
+                color: colors.errorContainer,
+                borderRadius: EssyShapes.borderSmall,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.cartUnavailableBadge,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onErrorContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: spacing.xs),
+                  Text(
+                    l10n.cartUnavailableExplanation,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onErrorContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            if (item.hasInsufficientStock) ...[
+              SizedBox(height: spacing.sm),
+              Container(
+                key: Key('cart_insufficient_stock_banner_${item.productId}'),
+                padding: EdgeInsets.all(spacing.sm),
+                decoration: BoxDecoration(
+                  color: colors.errorContainer,
+                  borderRadius: EssyShapes.borderSmall,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 16,
+                          color: colors.onErrorContainer,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            l10n.cartInsufficientStockBadge,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colors.onErrorContainer,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: spacing.xs),
+                    Text(
+                      l10n.cartInsufficientStockExplanation(
+                        item.productName,
+                        stockLabel,
+                        qtyLabel,
+                        item.unitType.displayLabel,
+                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onErrorContainer,
+                      ),
+                    ),
+                    if (canApplyAvailableStock) ...[
+                      SizedBox(height: spacing.xs),
+                      FilledButton.tonal(
+                        key: Key(
+                          'cart_use_available_stock_${item.productId}',
+                        ),
+                        onPressed: onUseAvailableStock,
+                        child: Text(
+                          l10n.cartInsufficientStockUseAvailableCta(
+                            stockLabel,
+                            item.unitType.displayLabel,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (item.hasPriceChanged) ...[
               SizedBox(height: spacing.sm),
               Container(
                 key: Key('cart_price_change_banner_${item.productId}'),
@@ -475,36 +851,63 @@ class _CartItemCard extends StatelessWidget {
                 ),
               ),
             ],
-            SizedBox(height: spacing.sm),
-            Wrap(
-              spacing: spacing.xs,
-              runSpacing: spacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton(
-                  key: Key('cart_dec_${item.productId}'),
-                  onPressed: item.isUnavailable ? null : onDecrease,
-                  child: const Icon(Icons.remove, size: 20),
-                ),
-                OutlinedButton(
-                  key: Key('cart_qty_${item.productId}'),
-                  onPressed: item.isUnavailable ? null : onSetExactQty,
-                  child: Text(qtyLabel),
-                ),
-                OutlinedButton(
-                  key: Key('cart_inc_${item.productId}'),
-                  onPressed: item.isUnavailable ? null : onIncrease,
-                  child: const Icon(Icons.add, size: 20),
-                ),
-                TextButton.icon(
-                  key: Key('cart_remove_${item.productId}'),
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: Text(l10n.cartRemoveItemCta),
-                ),
-              ],
-            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StepperSquareButton extends StatelessWidget {
+  const _StepperSquareButton({
+    required this.buttonKey,
+    required this.icon,
+    required this.onPressed,
+    this.isPrimary = false,
+  });
+
+  final Key buttonKey;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool isPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          key: buttonKey,
+          borderRadius: BorderRadius.circular(10),
+          onTap: onPressed,
+          child: Center(
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(
+                  color: isPrimary
+                      ? EssyColors.kadeEmeraldLight.withOpacity(0.5)
+                      : colors.outlineVariant,
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: onPressed == null
+                    ? colors.onSurfaceVariant.withOpacity(0.4)
+                    : isPrimary
+                        ? EssyColors.kadeEmeraldLight
+                        : colors.onSurface,
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -120,7 +120,7 @@ class EssyPosDatabase extends _$EssyPosDatabase {
   final bool enableWal;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -145,6 +145,9 @@ class EssyPosDatabase extends _$EssyPosDatabase {
           }
           if (from < 7) {
             await _migrateFrom6To7();
+          }
+          if (from < 8) {
+            await _migrateFrom7To8();
           }
         },
         beforeOpen: (OpeningDetails details) async {
@@ -451,6 +454,24 @@ class EssyPosDatabase extends _$EssyPosDatabase {
     );
   }
 
+  /// Non-destructive `v7 -> v8` upgrade adding optional `image_url` on `products`.
+  Future<void> _migrateFrom7To8() async {
+    final productsTable = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'products'",
+    ).get();
+    if (productsTable.isEmpty) {
+      return;
+    }
+    final columns = await customSelect('PRAGMA table_info("products")').get();
+    final hasImageUrl =
+        columns.any((row) => row.read<String>('name') == 'image_url');
+    if (!hasImageUrl) {
+      await customStatement(
+        'ALTER TABLE "products" ADD COLUMN "image_url" TEXT',
+      );
+    }
+  }
+
   // --------------------------------------------------------------------------
   // Foundation & Verification Queries
   // --------------------------------------------------------------------------
@@ -522,7 +543,13 @@ class EssyPosDatabase extends _$EssyPosDatabase {
         (SELECT COUNT(*) FROM sync_events WHERE shop_id = ?1 AND sync_status IN ('PENDING', 'FAILED')) AS pending_sync
       ''',
       variables: [Variable.withString(shop.id)],
-      readsFrom: {products, categories, stockMovements, shopMembers, syncEvents},
+      readsFrom: {
+        products,
+        categories,
+        stockMovements,
+        shopMembers,
+        syncEvents
+      },
     ).getSingle();
 
     return ShopFoundationSnapshot(

@@ -85,10 +85,12 @@ class ShopMembers extends Table {
   String get tableName => 'shop_members';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
-  TextColumn get userId =>
-      text().named('user_id').references(Users, #id, onDelete: KeyAction.restrict)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get userId => text()
+      .named('user_id')
+      .references(Users, #id, onDelete: KeyAction.restrict)();
   TextColumn get role => textEnum<UserRole>().named('role')();
   BoolColumn get isActive =>
       boolean().named('is_active').withDefault(const Constant(true))();
@@ -117,8 +119,9 @@ class Devices extends Table {
   String get tableName => 'devices';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
   TextColumn get deviceName => text().named('device_name')();
   TextColumn get deviceCode => text().named('device_code')();
   IntColumn get lastSyncedAtEpochMs =>
@@ -148,8 +151,9 @@ class Categories extends Table {
   String get tableName => 'categories';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text().named('name')();
   IntColumn get sortOrder =>
       integer().named('sort_order').withDefault(const Constant(0))();
@@ -207,8 +211,9 @@ class Products extends Table {
   String get tableName => 'products';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
   TextColumn get categoryId => text()
       .named('category_id')
       .nullable()
@@ -217,6 +222,7 @@ class Products extends Table {
   TextColumn get nameSearchKey => text().named('name_search_key')();
   TextColumn get sku => text().named('sku').nullable()();
   TextColumn get barcode => text().named('barcode').nullable()();
+  TextColumn get imageUrl => text().named('image_url').nullable()();
   IntColumn get sellingPriceCents => integer().named('selling_price_cents')();
   IntColumn get costPriceCents =>
       integer().named('cost_price_cents').nullable()();
@@ -261,8 +267,9 @@ class Customers extends Table {
   String get tableName => 'customers';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text().named('name')();
   TextColumn get phone => text().named('phone').nullable()();
   TextColumn get notes => text().named('notes').nullable()();
@@ -319,8 +326,9 @@ class Sales extends Table {
   String get tableName => 'sales';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.restrict)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.restrict)();
   TextColumn get deviceId => text()
       .named('device_id')
       .references(Devices, #id, onDelete: KeyAction.restrict)();
@@ -332,8 +340,7 @@ class Sales extends Table {
       .nullable()
       .references(Customers, #id, onDelete: KeyAction.setNull)();
   TextColumn get saleNumber => text().named('sale_number')();
-  TextColumn get clientTransactionId =>
-      text().named('client_transaction_id')();
+  TextColumn get clientTransactionId => text().named('client_transaction_id')();
   TextColumn get status => textEnum<SaleStatus>()
       .named('status')
       .withDefault(const Constant('COMPLETED'))();
@@ -373,13 +380,13 @@ class SaleItems extends Table {
   String get tableName => 'sale_items';
 
   TextColumn get id => text().named('id')();
-  TextColumn get saleId =>
-      text().named('sale_id').references(Sales, #id, onDelete: KeyAction.cascade)();
+  TextColumn get saleId => text()
+      .named('sale_id')
+      .references(Sales, #id, onDelete: KeyAction.cascade)();
   TextColumn get productId => text()
       .named('product_id')
       .references(Products, #id, onDelete: KeyAction.restrict)();
-  TextColumn get productNameSnapshot =>
-      text().named('product_name_snapshot')();
+  TextColumn get productNameSnapshot => text().named('product_name_snapshot')();
   TextColumn get unitTypeSnapshot =>
       textEnum<UnitType>().named('unit_type_snapshot')();
   IntColumn get unitPriceCentsSnapshot =>
@@ -420,8 +427,9 @@ class SaleRefunds extends Table {
   String get tableName => 'sale_refunds';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.restrict)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.restrict)();
   TextColumn get originalSaleId => text()
       .named('original_sale_id')
       .references(Sales, #id, onDelete: KeyAction.restrict)();
@@ -500,10 +508,12 @@ class Payments extends Table {
   String get tableName => 'payments';
 
   TextColumn get id => text().named('id')();
-  TextColumn get saleId =>
-      text().named('sale_id').references(Sales, #id, onDelete: KeyAction.cascade)();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.restrict)();
+  TextColumn get saleId => text()
+      .named('sale_id')
+      .references(Sales, #id, onDelete: KeyAction.cascade)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.restrict)();
   TextColumn get method => textEnum<PaymentMethod>()
       .named('method')
       .withDefault(const Constant('CASH'))();
@@ -559,16 +569,18 @@ class StockMovements extends Table {
   String get tableName => 'stock_movements';
 
   TextColumn get id => text().named('id')();
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.restrict)();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.restrict)();
   TextColumn get productId => text()
       .named('product_id')
       .references(Products, #id, onDelete: KeyAction.restrict)();
   TextColumn get deviceId => text()
       .named('device_id')
       .references(Devices, #id, onDelete: KeyAction.restrict)();
-  TextColumn get userId =>
-      text().named('user_id').references(Users, #id, onDelete: KeyAction.restrict)();
+  TextColumn get userId => text()
+      .named('user_id')
+      .references(Users, #id, onDelete: KeyAction.restrict)();
   TextColumn get movementType =>
       textEnum<StockMovementType>().named('movement_type')();
   IntColumn get quantityDeltaMilli => integer().named('quantity_delta_milli')();
@@ -675,7 +687,8 @@ class CartDraftItems extends Table {
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 
   @override
-  Set<Column<Object>> get primaryKey => {shopId, cashierId, deviceId, productId};
+  Set<Column<Object>> get primaryKey =>
+      {shopId, cashierId, deviceId, productId};
 }
 
 // ============================================================================
@@ -691,14 +704,16 @@ class CheckoutSessions extends Table {
   @override
   String get tableName => 'checkout_sessions';
 
-  TextColumn get shopId =>
-      text().named('shop_id').references(Shops, #id, onDelete: KeyAction.cascade)();
-  TextColumn get cashierId =>
-      text().named('cashier_id').references(Users, #id, onDelete: KeyAction.cascade)();
-  TextColumn get deviceId =>
-      text().named('device_id').references(Devices, #id, onDelete: KeyAction.cascade)();
-  TextColumn get clientTransactionId =>
-      text().named('client_transaction_id')();
+  TextColumn get shopId => text()
+      .named('shop_id')
+      .references(Shops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get cashierId => text()
+      .named('cashier_id')
+      .references(Users, #id, onDelete: KeyAction.cascade)();
+  TextColumn get deviceId => text()
+      .named('device_id')
+      .references(Devices, #id, onDelete: KeyAction.cascade)();
+  TextColumn get clientTransactionId => text().named('client_transaction_id')();
   IntColumn get createdAtEpochMs => integer().named('created_at_epoch_ms')();
   IntColumn get updatedAtEpochMs => integer().named('updated_at_epoch_ms')();
 

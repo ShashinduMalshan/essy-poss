@@ -22,13 +22,15 @@ class ShopSettingsViewModel {
 /// Loads current shop settings scoped strictly to [authenticatedSessionContextProvider].
 final currentShopSettingsProvider =
     FutureProvider<ShopSettingsViewModel?>((ref) async {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
+  final shopId = ref.watch(
+    authenticatedSessionContextProvider.select((s) => s?.shopId),
+  );
+  if (shopId == null) {
     return null;
   }
   final db = ref.watch(essyPosDatabaseProvider);
   final shop = await (db.select(db.shops)
-        ..where((t) => t.id.equals(session.shopId))
+        ..where((t) => t.id.equals(shopId))
         ..limit(1))
       .getSingleOrNull();
   if (shop == null) {

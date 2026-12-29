@@ -6,6 +6,7 @@ import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart
 import 'package:essy_pos_flutter/features/authentication/presentation/auth_error_localizer.dart';
 import 'package:essy_pos_flutter/features/cashiers/domain/cashier_models.dart';
 import 'package:essy_pos_flutter/features/cashiers/presentation/cashier_providers.dart';
+import 'package:essy_pos_flutter/shared/widgets/essy_pos_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,16 +154,21 @@ class _CashiersManagementScreenState
 
     return Scaffold(
       key: CashiersManagementScreen.screenKey,
-      appBar: AppBar(
-        title: Text(l10n.cashiersTitle),
+      appBar: EssyPosAppBar(
+        title: l10n.cashiersTitle,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(
+            child: IconButton.filled(
               key: CashiersManagementScreen.addButtonKey,
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: colors.primary,
+                minimumSize: const Size(40, 40),
+              ),
+              tooltip: l10n.cashiersAddCta,
               onPressed: isSubmitting ? null : _openCreateDialog,
-              icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-              label: Text(l10n.cashiersAddCta),
+              icon: const Icon(Icons.add_rounded, size: 22),
             ),
           ),
         ],

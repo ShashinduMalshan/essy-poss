@@ -41,6 +41,7 @@ class DriftProductRepository implements ProductRepository {
       p.name_search_key,
       p.sku,
       p.barcode,
+      p.image_url,
       p.selling_price_cents,
       p.cost_price_cents,
       p.current_stock_milli,
@@ -68,6 +69,7 @@ class DriftProductRepository implements ProductRepository {
       nameSearchKey: row.read<String>('name_search_key'),
       sku: row.readNullable<String>('sku'),
       barcode: row.readNullable<String>('barcode'),
+      imageUrl: row.readNullable<String>('image_url'),
       sellingPriceCents: row.read<int>('selling_price_cents'),
       costPriceCents: row.readNullable<int>('cost_price_cents'),
       currentStockMilli: row.read<int>('current_stock_milli'),
@@ -630,6 +632,9 @@ class DriftProductRepository implements ProductRepository {
                 nameSearchKey: normalizedName.toLowerCase(),
                 sku: Value(normalizedSku),
                 barcode: Value(normalizedBarcode),
+                imageUrl: Value(input.imageUrl?.trim().isEmpty == true
+                    ? null
+                    : input.imageUrl?.trim()),
                 sellingPriceCents: input.sellingPriceCents,
                 costPriceCents: Value(input.costPriceCents),
                 currentStockMilli: input.openingStockMilli,

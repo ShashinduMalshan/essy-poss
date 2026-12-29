@@ -36,6 +36,10 @@ enum CartItemAvailability {
   /// Product was deactivated while already in the cart.
   /// The cart row is preserved (never silently deleted) and checkout is blocked until removed.
   productInactive,
+
+  /// Product record is missing from the shop catalog while still referenced by a cart draft row.
+  /// The cart row is preserved (never silently deleted) and checkout is blocked until removed.
+  productMissing,
 }
 
 /// Immutable cart line item combining persisted draft fields with live SQLite product state.
@@ -55,8 +59,10 @@ class CartItemModel {
     required this.isProductActive,
     required this.addedOrder,
     required this.updatedAtEpochMs,
+    this.isProductMissing = false,
     this.barcode,
     this.sku,
+    this.imageUrl,
   });
 
   final String shopId;
@@ -76,16 +82,36 @@ class CartItemModel {
 
   final int currentStockMilli;
   final bool isProductActive;
+  final bool isProductMissing;
   final int addedOrder;
   final int updatedAtEpochMs;
   final String? barcode;
   final String? sku;
+  final String? imageUrl;
 
-  CartItemAvailability get availability => isProductActive
-      ? CartItemAvailability.available
-      : CartItemAvailability.productInactive;
+  CartItemAvailability get availability {
+    if (isProductMissing) {
+      return CartItemAvailability.productMissing;
+    }
+    if (!isProductActive) {
+      return CartItemAvailability.productInactive;
+    }
+    return CartItemAvailability.available;
+  }
 
   bool get isUnavailable => availability != CartItemAvailability.available;
+
+  /// Effective live available stock in integer milli-units, floored at 0.
+  int get availableStockMilli => currentStockMilli < 0 ? 0 : currentStockMilli;
+
+  /// True when an active, existing product's requested cart quantity exceeds
+  /// currently available stock. Never silently mutates the requested quantity.
+  bool get hasInsufficientStock =>
+      !isUnavailable && quantityMilli > availableStockMilli;
+
+  /// Stock shortfall in integer milli-units (`0` when sufficient or unavailable).
+  int get stockShortfallMilli =>
+      hasInsufficientStock ? quantityMilli - availableStockMilli : 0;
 
   /// True when the live catalog price differs from the confirmed cart snapshot price.
   bool get hasPriceChanged => currentUnitPriceCents != snapshotUnitPriceCents;
@@ -120,6 +146,7 @@ class CartItemModel {
             currentUnitPriceCents == other.currentUnitPriceCents &&
             currentStockMilli == other.currentStockMilli &&
             isProductActive == other.isProductActive &&
+            isProductMissing == other.isProductMissing &&
             addedOrder == other.addedOrder &&
             updatedAtEpochMs == other.updatedAtEpochMs &&
             barcode == other.barcode &&
@@ -139,6 +166,7 @@ class CartItemModel {
         currentUnitPriceCents,
         currentStockMilli,
         isProductActive,
+        isProductMissing,
         addedOrder,
         updatedAtEpochMs,
         barcode,
@@ -155,6 +183,7 @@ class CartSummary {
     required this.totalQuantityMilli,
     required this.unavailableCount,
     required this.priceChangedCount,
+    this.insufficientStockCount = 0,
     this.hasOverflowError = false,
   });
 
@@ -164,6 +193,7 @@ class CartSummary {
     totalQuantityMilli: 0,
     unavailableCount: 0,
     priceChangedCount: 0,
+    insufficientStockCount: 0,
   );
 
   final List<CartItemModel> items;
@@ -171,6 +201,7 @@ class CartSummary {
   final int totalQuantityMilli;
   final int unavailableCount;
   final int priceChangedCount;
+  final int insufficientStockCount;
   final bool hasOverflowError;
 
   int get itemCount => items.length;
@@ -181,13 +212,20 @@ class CartSummary {
 
   bool get hasUnavailableItems => unavailableCount > 0;
 
+  bool get hasInsufficientStockItems => insufficientStockCount > 0;
+
   bool get hasPendingPriceChanges => priceChangedCount > 0;
 
-  /// True only when the cart has items, zero unavailable items, zero unconfirmed
-  /// price changes, and zero numeric overflow errors.
+  List<CartItemModel> get insufficientStockItems =>
+      items.where((item) => item.hasInsufficientStock).toList(growable: false);
+
+  /// True only when the cart has items, zero unavailable items, zero
+  /// insufficient-stock items, zero unconfirmed price changes, and zero
+  /// numeric overflow errors.
   bool get isReadyForCheckout =>
       items.isNotEmpty &&
       !hasUnavailableItems &&
+      !hasInsufficientStockItems &&
       !hasPendingPriceChanges &&
       !hasOverflowError;
 
@@ -199,20 +237,24 @@ class CartSummary {
     var subtotal = 0;
     var totalQtyMilli = 0;
     var unavailable = 0;
+    var insufficientStock = 0;
     var priceChanged = 0;
     var overflow = false;
 
     for (final item in items) {
       if (item.isUnavailable) {
         unavailable++;
+      } else if (item.hasInsufficientStock) {
+        insufficientStock++;
       }
-      if (item.hasPriceChanged) {
+      if (!item.isUnavailable && item.hasPriceChanged) {
         priceChanged++;
       }
       try {
         final lineTotal = item.lineTotalCents;
         subtotal = LkrMoney.safeAddCents(subtotal, lineTotal);
-        totalQtyMilli = LkrMoney.safeAddCents(totalQtyMilli, item.quantityMilli);
+        totalQtyMilli =
+            LkrMoney.safeAddCents(totalQtyMilli, item.quantityMilli);
       } on MoneyOverflowException {
         overflow = true;
       }
@@ -224,6 +266,7 @@ class CartSummary {
       totalQuantityMilli: totalQtyMilli,
       unavailableCount: unavailable,
       priceChangedCount: priceChanged,
+      insufficientStockCount: insufficientStock,
       hasOverflowError: overflow,
     );
   }

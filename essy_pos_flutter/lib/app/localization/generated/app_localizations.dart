@@ -982,7 +982,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupSecurityWarning.
   ///
   /// In en, this message translates to:
-  /// **'Backup files are not encrypted and include sensitive shop and staff data. Keep the file in a trusted location. Restore replaces local records on this device.'**
+  /// **'Backups include sensitive shop and staff data. Enable passphrase encryption whenever possible and store backup files in a trusted location. Restoring replaces all local records on this device.'**
   String get backupSecurityWarning;
 
   /// No description provided for @backupCreateAction.
@@ -2334,6 +2334,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop settings saved locally.'**
   String get shopSettingsSavedSuccess;
+
+  /// No description provided for @productsLoadSampleCatalogCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Sample Catalog (40 items)'**
+  String get productsLoadSampleCatalogCta;
+
+  /// No description provided for @productsSampleCatalogLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} sample items to your shop.'**
+  String productsSampleCatalogLoaded(int count);
+
+  /// No description provided for @cartInsufficientStockBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT ENOUGH STOCK'**
+  String get cartInsufficientStockBadge;
+
+  /// No description provided for @cartInsufficientStockExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName}: only {available} {unit} in stock, but {requested} {unit} in this bill. Reduce the quantity or remove the item.'**
+  String cartInsufficientStockExplanation(String productName, String available, String requested, String unit);
+
+  /// No description provided for @cartInsufficientStockUseAvailableCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {available} {unit}'**
+  String cartInsufficientStockUseAvailableCta(String available, String unit);
+
+  /// No description provided for @cartCheckoutBlockedInsufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock for some items. Reduce the quantity before payment.'**
+  String get cartCheckoutBlockedInsufficientStock;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

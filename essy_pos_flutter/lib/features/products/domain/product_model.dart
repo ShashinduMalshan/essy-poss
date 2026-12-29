@@ -14,6 +14,7 @@ class ProductModel {
     required this.nameSearchKey,
     required this.sku,
     required this.barcode,
+    this.imageUrl,
     required this.sellingPriceCents,
     required this.costPriceCents,
     required this.currentStockMilli,
@@ -35,6 +36,7 @@ class ProductModel {
   final String nameSearchKey;
   final String? sku;
   final String? barcode;
+  final String? imageUrl;
   final int sellingPriceCents;
   final int? costPriceCents;
   final int currentStockMilli;
@@ -194,6 +196,7 @@ class CreateProductInput {
     required this.name,
     this.sku,
     this.barcode,
+    this.imageUrl,
     this.categoryId,
     required this.sellingPriceCents,
     this.costPriceCents,
@@ -208,6 +211,7 @@ class CreateProductInput {
   final String name;
   final String? sku;
   final String? barcode;
+  final String? imageUrl;
   final String? categoryId;
   final int sellingPriceCents;
   final int? costPriceCents;
@@ -226,6 +230,7 @@ class UpdateProductInput {
     required this.name,
     this.sku,
     this.barcode,
+    this.imageUrl,
     this.categoryId,
     required this.sellingPriceCents,
     this.costPriceCents,
@@ -240,6 +245,7 @@ class UpdateProductInput {
   final String name;
   final String? sku;
   final String? barcode;
+  final String? imageUrl;
   final String? categoryId;
   final int sellingPriceCents;
   final int? costPriceCents;

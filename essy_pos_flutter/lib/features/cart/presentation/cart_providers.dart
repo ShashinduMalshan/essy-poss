@@ -16,14 +16,16 @@ final cartRepositoryProvider = Provider<CartRepository>((ref) {
 /// Resolves the active shop + cashier + device cart scope strictly from the
 /// live verified [authenticatedSessionContextProvider].
 final activeCartScopeProvider = Provider<CartScope?>((ref) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
-    return null;
-  }
-  return CartScope(
-    shopId: session.shopId,
-    cashierId: session.userId,
-    deviceId: session.deviceId,
+  return ref.watch(
+    authenticatedSessionContextProvider.select(
+      (s) => s == null
+          ? null
+          : CartScope(
+              shopId: s.shopId,
+              cashierId: s.userId,
+              deviceId: s.deviceId,
+            ),
+    ),
   );
 });
 
@@ -158,3 +160,11 @@ final cartControllerProvider = Provider<CartController>((ref) {
     scope: ref.watch(activeCartScopeProvider),
   );
 });
+
+/// Controls whether the mobile single-pane Sell workspace is currently showing
+/// the full-screen [CartPanel] overlay (`true`) or the product catalog (`false`).
+///
+/// Centralized in Riverpod so checkout completion and `+ Next Customer`
+/// deterministically return mobile cashiers to the Sell product catalog without
+/// leaving an empty cart overlay open inside `StatefulShellRoute.indexedStack`.
+final mobileCartOverlayVisibleProvider = StateProvider<bool>((ref) => false);

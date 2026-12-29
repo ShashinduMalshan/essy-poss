@@ -17,6 +17,7 @@ class Phase1PlaceholderView extends ConsumerWidget {
     required this.icon,
     required this.descriptionBuilder,
     this.extraContent,
+    this.showPlaceholderBadge = true,
   });
 
   final String sectionKey;
@@ -25,6 +26,7 @@ class Phase1PlaceholderView extends ConsumerWidget {
   final String Function(AppLocalizations l10n, ShopFoundationSnapshot snapshot)
       descriptionBuilder;
   final Widget? extraContent;
+  final bool showPlaceholderBadge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,22 +95,23 @@ class Phase1PlaceholderView extends ConsumerWidget {
                               size: 32,
                               color: theme.colorScheme.primary,
                             ),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: spacing.sm,
-                                vertical: spacing.xs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: extColors.warningContainer,
-                                borderRadius: EssyShapes.borderExtraSmall,
-                              ),
-                              child: Text(
-                                l10n.placeholderBadge,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: extColors.onWarningContainer,
+                            if (showPlaceholderBadge)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: spacing.sm,
+                                  vertical: spacing.xs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: extColors.warningContainer,
+                                  borderRadius: EssyShapes.borderExtraSmall,
+                                ),
+                                child: Text(
+                                  l10n.placeholderBadge,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: extColors.onWarningContainer,
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                         SizedBox(height: spacing.md),

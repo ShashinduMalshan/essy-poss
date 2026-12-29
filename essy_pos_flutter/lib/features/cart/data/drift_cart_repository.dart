@@ -46,9 +46,8 @@ class DriftCartRepository implements CartRepository {
   }
 
   Selectable<CartItemModel> _buildCartQuery(CartScope scope) {
-    return _db
-        .customSelect(
-          '''
+    return _db.customSelect(
+      '''
           SELECT
             d.shop_id,
             d.cashier_id,
@@ -58,47 +57,58 @@ class DriftCartRepository implements CartRepository {
             d.unit_price_cents_snapshot,
             d.added_order,
             d.updated_at_epoch_ms,
+            p.id AS joined_product_id,
             p.name AS product_name,
             p.unit_type AS unit_type,
             p.selling_price_cents AS current_unit_price_cents,
             p.current_stock_milli AS current_stock_milli,
             p.is_active AS is_product_active,
             p.barcode AS barcode,
-            p.sku AS sku
+            p.sku AS sku,
+            p.image_url AS image_url
           FROM cart_draft_items d
-          INNER JOIN products p
+          LEFT JOIN products p
             ON p.id = d.product_id AND p.shop_id = d.shop_id
           WHERE d.shop_id = ?1
             AND d.cashier_id = ?2
             AND d.device_id = ?3
           ORDER BY d.added_order ASC, d.product_id ASC
           ''',
-          variables: [
-            Variable.withString(scope.shopId),
-            Variable.withString(scope.cashierId),
-            Variable.withString(scope.deviceId),
-          ],
-          readsFrom: {_db.cartDraftItems, _db.products},
-        )
-        .map(
-          (row) => CartItemModel(
-            shopId: row.read<String>('shop_id'),
-            cashierId: row.read<String>('cashier_id'),
-            deviceId: row.read<String>('device_id'),
-            productId: row.read<String>('product_id'),
-            productName: row.read<String>('product_name'),
-            unitType: UnitType.fromWire(row.read<String>('unit_type')),
-            quantityMilli: row.read<int>('quantity_milli'),
-            snapshotUnitPriceCents: row.read<int>('unit_price_cents_snapshot'),
-            currentUnitPriceCents: row.read<int>('current_unit_price_cents'),
-            currentStockMilli: row.read<int>('current_stock_milli'),
-            isProductActive: row.read<bool>('is_product_active'),
-            addedOrder: row.read<int>('added_order'),
-            updatedAtEpochMs: row.read<int>('updated_at_epoch_ms'),
-            barcode: row.readNullable<String>('barcode'),
-            sku: row.readNullable<String>('sku'),
-          ),
-        );
+      variables: [
+        Variable.withString(scope.shopId),
+        Variable.withString(scope.cashierId),
+        Variable.withString(scope.deviceId),
+      ],
+      readsFrom: {_db.cartDraftItems, _db.products},
+    ).map((row) {
+      final isMissing = row.readNullable<String>('joined_product_id') == null;
+      final snapshotPriceCents = row.read<int>('unit_price_cents_snapshot');
+      final rawUnitType = row.readNullable<String>('unit_type');
+      return CartItemModel(
+        shopId: row.read<String>('shop_id'),
+        cashierId: row.read<String>('cashier_id'),
+        deviceId: row.read<String>('device_id'),
+        productId: row.read<String>('product_id'),
+        productName: row.readNullable<String>('product_name') ??
+            row.read<String>('product_id'),
+        unitType:
+            rawUnitType != null ? UnitType.fromWire(rawUnitType) : UnitType.PCS,
+        quantityMilli: row.read<int>('quantity_milli'),
+        snapshotUnitPriceCents: snapshotPriceCents,
+        currentUnitPriceCents: isMissing
+            ? snapshotPriceCents
+            : row.read<int>('current_unit_price_cents'),
+        currentStockMilli: isMissing ? 0 : row.read<int>('current_stock_milli'),
+        isProductActive:
+            isMissing ? false : row.read<bool>('is_product_active'),
+        isProductMissing: isMissing,
+        addedOrder: row.read<int>('added_order'),
+        updatedAtEpochMs: row.read<int>('updated_at_epoch_ms'),
+        barcode: row.readNullable<String>('barcode'),
+        sku: row.readNullable<String>('sku'),
+        imageUrl: row.readNullable<String>('image_url'),
+      );
+    });
   }
 
   @override

@@ -510,7 +510,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get backupRestoreDescription => 'கடையின் பொருட்கள், விற்பனை, திருப்பியளிப்பு, இருப்பு மற்றும் பணியாளர் தரவுகளை கோப்பாக சேமிக்கவும் அல்லது மீட்டெடுக்கவும்.';
 
   @override
-  String get backupSecurityWarning => 'காப்புப்பிரதி கோப்புகள் குறியாக்கம் செய்யப்படவில்லை. பாதுகாப்பான இடத்தில் வைக்கவும். மீட்டமைத்தல் தற்போதைய தரவை மாற்றும்.';
+  String get backupSecurityWarning => 'காப்புப்பிரதி கோப்புகளில் முக்கிய கடை மற்றும் பணியாளர் தரவுகள் உள்ளன. முடிந்தவரை கடவுச்சொல் குறியாக்கத்தை இயக்கி பாதுகாப்பான இடத்தில் வைக்கவும். மீட்டமைத்தல் இந்த சாதனத்தில் உள்ள அனைத்து தரவையும் மாற்றும்.';
 
   @override
   String get backupCreateAction => 'காப்புப்பிரதி எடு';
@@ -1216,4 +1216,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get shopSettingsSavedSuccess => 'கடை அமைப்புகள் சேமிக்கப்பட்டன.';
+
+  @override
+  String get productsLoadSampleCatalogCta => 'மாதிரி பொருட்கள் 40 சேர்';
+
+  @override
+  String productsSampleCatalogLoaded(int count) {
+    return '$count மாதிரி பொருட்கள் கடையில் சேர்க்கப்பட்டன.';
+  }
+
+  @override
+  String get cartInsufficientStockBadge => 'போதிய இருப்பு இல்லை';
+
+  @override
+  String cartInsufficientStockExplanation(String productName, String available, String requested, String unit) {
+    return '$productName: இருப்பில் $available $unit மட்டுமே உள்ளது, ஆனால் இந்த பில்லில் $requested $unit உள்ளது. அளவைக் குறைக்கவும் அல்லது பொருளை நீக்கவும்.';
+  }
+
+  @override
+  String cartInsufficientStockUseAvailableCta(String available, String unit) {
+    return '$available $unit பயன்படுத்து';
+  }
+
+  @override
+  String get cartCheckoutBlockedInsufficientStock => 'சில பொருட்களுக்கு போதிய இருப்பு இல்லை. கட்டணத்திற்கு முன் அளவைக் குறைக்கவும்.';
 }

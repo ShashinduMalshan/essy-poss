@@ -14,22 +14,26 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 
 /// Watches all categories (active & inactive) strictly for the live verified session shop.
 final allShopCategoriesProvider = StreamProvider<List<CategoryModel>>((ref) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
+  final shopId = ref.watch(
+    authenticatedSessionContextProvider.select((s) => s?.shopId),
+  );
+  if (shopId == null) {
     return const Stream<List<CategoryModel>>.empty();
   }
   return ref
       .watch(categoryRepositoryProvider)
-      .watchCategories(shopId: session.shopId, includeInactive: true);
+      .watchCategories(shopId: shopId, includeInactive: true);
 });
 
 /// Watches only active categories strictly for the live verified session shop.
 final activeShopCategoriesProvider = StreamProvider<List<CategoryModel>>((ref) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
+  final shopId = ref.watch(
+    authenticatedSessionContextProvider.select((s) => s?.shopId),
+  );
+  if (shopId == null) {
     return const Stream<List<CategoryModel>>.empty();
   }
   return ref
       .watch(categoryRepositoryProvider)
-      .watchCategories(shopId: session.shopId, includeInactive: false);
+      .watchCategories(shopId: shopId, includeInactive: false);
 });

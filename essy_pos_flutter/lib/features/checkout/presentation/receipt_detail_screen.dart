@@ -1,14 +1,20 @@
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
+import 'package:essy_pos_flutter/app/router/app_router.dart';
+import 'package:essy_pos_flutter/app/theme/essy_colors.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/database/database_providers.dart';
 import 'package:essy_pos_flutter/core/formatting/lkr_money.dart';
+import 'package:essy_pos_flutter/features/cart/presentation/cart_providers.dart';
 import 'package:essy_pos_flutter/features/checkout/domain/checkout_models.dart';
 import 'package:essy_pos_flutter/features/checkout/presentation/checkout_providers.dart';
+import 'package:essy_pos_flutter/shared/widgets/essy_empty_error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Displays an immutable completed sale receipt rendered strictly from persisted
-/// `sales` and `sale_items` snapshots (never from live mutable product prices).
+/// `sales` and `sale_items` snapshots (never from live mutable product prices),
+/// matching the Essy POS Sale Complete paper-receipt design.
 class ReceiptDetailScreen extends ConsumerWidget {
   const ReceiptDetailScreen({
     super.key,
@@ -18,127 +24,313 @@ class ReceiptDetailScreen extends ConsumerWidget {
   final String saleId;
 
   static const Key screenKey = Key('receipt_detail_screen');
+  static const Key newSaleButtonKey = Key('receipt_new_sale_button');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final spacing = context.essySpacing;
     final ext = context.essyColors;
+    final isDark = theme.brightness == Brightness.dark;
     final clock = ref.watch(timeProvider);
     final receiptAsync = ref.watch(saleReceiptDetailProvider(saleId));
 
     return Scaffold(
       key: ReceiptDetailScreen.screenKey,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(l10n.receiptDetailTitle),
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        elevation: 0,
+        centerTitle: true,
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.sell);
+            }
+          },
+        ),
+        title: Text(
+          l10n.receiptDetailTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
       body: receiptAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => Center(child: Text(l10n.statusStartupErrorTitle)),
+        loading: () => EssyEmptyErrorState.loading(
+          title: l10n.statusInitializingDb,
+        ),
+        error: (_, __) => EssyEmptyErrorState(
+          icon: Icons.error_outline_rounded,
+          title: l10n.statusStartupErrorTitle,
+          isError: true,
+        ),
         data: (receipt) {
           if (receipt == null) {
-            return Center(child: Text(l10n.receiptNotFoundMessage));
+            return EssyEmptyErrorState(
+              icon: Icons.receipt_long_outlined,
+              title: l10n.receiptNotFoundMessage,
+            );
           }
           return SingleChildScrollView(
-            padding: EdgeInsets.all(spacing.lg),
+            padding: EdgeInsets.fromLTRB(
+              spacing.md,
+              spacing.md,
+              spacing.md,
+              spacing.xl,
+            ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(spacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(spacing.md),
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Centered Green Checkmark Ring & Status Header
+                    Center(
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isDark
+                              ? EssyColors.darkGreen.withOpacity(0.55)
+                              : const Color(0xFFDCFCE7),
+                        ),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 48,
+                          height: 48,
                           decoration: BoxDecoration(
-                            color: ext.successContainer,
-                            borderRadius: EssyShapes.borderMedium,
+                            shape: BoxShape.circle,
+                            color: ext.success,
                           ),
-                          child: Column(
+                          child: const Icon(
+                            Icons.check_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.checkoutSuccessTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: isDark
+                            ? const Color(0xFF86EFAC)
+                            : EssyColors.darkGreen,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${l10n.statusOfflineReady} • ${l10n.checkoutSyncOutboxLabel}: ${receipt.syncStatus.name}',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? EssyColors.darkGreen.withOpacity(0.5)
+                              : const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.checkoutReceiptNumber(receipt.saleNumber),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: isDark
+                                ? const Color(0xFF86EFAC)
+                                : EssyColors.darkGreen,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Classic White Paper Receipt Card
+                    Container(
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: colors.outlineVariant),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            receipt.shopName,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${clock.formatDateTime(receipt.createdAtEpochMs)} • '
+                            '${l10n.receiptCashierLabel}: ${receipt.cashierName}',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _DottedReceiptDivider(color: colors.outlineVariant),
+                          const SizedBox(height: 12),
+
+                          // Purchased Items Table
+                          for (final item in receipt.items)
+                            _ReceiptLineRow(item: item),
+
+                          const SizedBox(height: 10),
+                          _DottedReceiptDivider(color: colors.outlineVariant),
+                          const SizedBox(height: 12),
+
+                          // Totals Breakdown
+                          _ReceiptSummaryRow(
+                            label: l10n.sellSubtotal,
+                            value: LkrMoney.format(receipt.subtotalCents),
+                          ),
+                          _ReceiptSummaryRow(
+                            label: l10n.sellDiscount,
+                            value: receipt.discountCents > 0
+                                ? '-${LkrMoney.format(receipt.discountCents)}'
+                                : LkrMoney.format(0),
+                          ),
+                          _ReceiptSummaryRow(
+                            label: l10n.sellTotal,
+                            value: LkrMoney.format(receipt.totalCents),
+                            bold: true,
+                          ),
+                          _ReceiptSummaryRow(
+                            label: l10n.checkoutCashReceived,
+                            value: LkrMoney.format(receipt.cashReceivedCents),
+                            valueColor: EssyColors.kadeEmeraldLight,
+                            bold: true,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Warm Amber CHANGE DUE Strip
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? const Color(0xFF451A03)
+                                  : const Color(0xFFFFF7ED),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.checkoutChangeToReturn.toUpperCase(),
+                                    style:
+                                        theme.textTheme.labelMedium?.copyWith(
+                                      color: isDark
+                                          ? const Color(0xFFFDBA74)
+                                          : const Color(0xFF9A3412),
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  LkrMoney.format(receipt.changeGivenCents),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: isDark
+                                        ? const Color(0xFFFDBA74)
+                                        : ext.accentOrange,
+                                    fontWeight: FontWeight.w900,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Payment Mode & Status Footer
+                          Row(
                             children: [
-                              Icon(
-                                Icons.check_circle_outline,
-                                size: 36,
-                                color: ext.success,
-                              ),
-                              SizedBox(height: spacing.xs),
-                              Text(
-                                l10n.checkoutSuccessTitle,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: ext.onSuccessContainer,
+                              Expanded(
+                                child: Text(
+                                  '${l10n.checkoutCashReceived}: Cash',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                              SizedBox(height: spacing.xs),
                               Text(
-                                l10n.checkoutReceiptNumber(receipt.saleNumber),
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: ext.onSuccessContainer,
+                                'Paid',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: ext.success,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        SizedBox(height: spacing.md),
-                        Text(
-                          receipt.shopName,
-                          style: theme.textTheme.titleLarge,
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: spacing.sm),
-                        _ReceiptMetaRow(
-                          label: l10n.receiptDateLabel,
-                          value: clock.formatDateTime(receipt.createdAtEpochMs),
-                        ),
-                        _ReceiptMetaRow(
-                          label: l10n.receiptCashierLabel,
-                          value: receipt.cashierName,
-                        ),
-                        _ReceiptMetaRow(
-                          label: l10n.checkoutSyncOutboxLabel,
-                          value: receipt.syncStatus.name,
-                        ),
-                        SizedBox(height: spacing.md),
-                        const Divider(),
-                        SizedBox(height: spacing.sm),
-                        Text(
-                          l10n.receiptItemsHeading,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        SizedBox(height: spacing.sm),
-                        for (final item in receipt.items)
-                          _ReceiptLineWidget(item: item),
-                        SizedBox(height: spacing.sm),
-                        const Divider(),
-                        SizedBox(height: spacing.sm),
-                        _ReceiptMetaRow(
-                          label: l10n.sellSubtotal,
-                          value: LkrMoney.format(receipt.subtotalCents),
-                        ),
-                        if (receipt.discountCents > 0)
-                          _ReceiptMetaRow(
-                            label: l10n.sellDiscount,
-                            value: '-${LkrMoney.format(receipt.discountCents)}',
-                          ),
-                        _ReceiptMetaRow(
-                          label: l10n.sellTotal,
-                          value: LkrMoney.format(receipt.totalCents),
-                          emphasized: true,
-                        ),
-                        _ReceiptMetaRow(
-                          label: l10n.checkoutCashReceived,
-                          value: LkrMoney.format(receipt.cashReceivedCents),
-                        ),
-                        _ReceiptMetaRow(
-                          label: l10n.checkoutChangeToReturn,
-                          value: LkrMoney.format(receipt.changeGivenCents),
-                          emphasized: true,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(height: 20),
+
+                    // Bottom Full-Width Emerald + New Sale Button
+                    SizedBox(
+                      height: 52,
+                      child: FilledButton.icon(
+                        key: ReceiptDetailScreen.newSaleButtonKey,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: EssyColors.kadeEmeraldLight,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () {
+                          // DEF-PILOT-01: Guarantee mobile Sell returns to the
+                          // product catalog rather than an empty cart overlay.
+                          ref
+                              .read(mobileCartOverlayVisibleProvider.notifier)
+                              .state = false;
+                          context.go(AppRoutes.sell);
+                        },
+                        icon: const Icon(Icons.add_box_outlined, size: 20),
+                        label: Text(
+                          l10n.checkoutNextCustomer,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -149,40 +341,80 @@ class ReceiptDetailScreen extends ConsumerWidget {
   }
 }
 
-class _ReceiptLineWidget extends StatelessWidget {
-  const _ReceiptLineWidget({required this.item});
+class _DottedReceiptDivider extends StatelessWidget {
+  const _DottedReceiptDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dashCount = (constraints.maxWidth / 8).floor().clamp(8, 80);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(
+            dashCount,
+            (_) => Container(
+              width: 4,
+              height: 1,
+              color: color,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ReceiptLineRow extends StatelessWidget {
+  const _ReceiptLineRow({required this.item});
 
   final ReceiptLineItem item;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final qty =
-        '${LkrMoney.formatQuantity(item.quantityMilli)} ${item.unitTypeSnapshot.displayLabel}';
+    final colors = theme.colorScheme;
+    final qty = LkrMoney.formatQuantity(item.quantityMilli);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
+            flex: 5,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.productNameSnapshot,
-                  style: theme.textTheme.titleSmall,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '$qty × ${LkrMoney.format(item.unitPriceCentsSnapshot)}',
-                  style: theme.textTheme.bodyMedium,
+                  '$qty ${item.unitTypeSnapshot.displayLabel} × '
+                  '${LkrMoney.format(item.unitPriceCentsSnapshot)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Text(
             LkrMoney.format(item.lineTotalCents),
-            style: theme.textTheme.titleSmall,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
@@ -190,20 +422,23 @@ class _ReceiptLineWidget extends StatelessWidget {
   }
 }
 
-class _ReceiptMetaRow extends StatelessWidget {
-  const _ReceiptMetaRow({
+class _ReceiptSummaryRow extends StatelessWidget {
+  const _ReceiptSummaryRow({
     required this.label,
     required this.value,
-    this.emphasized = false,
+    this.bold = false,
+    this.valueColor,
   });
 
   final String label;
   final String value;
-  final bool emphasized;
+  final bool bold;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -211,20 +446,19 @@ class _ReceiptMetaRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: emphasized
-                  ? theme.textTheme.titleMedium
-                  : theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: bold ? colors.onSurface : colors.onSurfaceVariant,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
           Text(
             value,
-            style: emphasized
-                ? theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700,
-                  )
-                : theme.textTheme.titleSmall,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: valueColor ?? colors.onSurface,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

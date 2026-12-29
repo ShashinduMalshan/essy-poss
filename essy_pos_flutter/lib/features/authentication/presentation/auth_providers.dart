@@ -670,19 +670,26 @@ class AuthSessionController extends Notifier<AuthSessionControllerState> {
     }
   }
 
-  /// Records user activity, updating SQLite throttled by [InactivitySessionService].
+  /// Records user activity, immediately resetting the in-memory inactivity
+  /// timer in [InactivitySessionService] while throttling SQLite writes (15s).
+  ///
+  /// Only updates [state.session.lastActivityEpochMs] when activity is actually
+  /// persisted so routine pointer taps never trigger unnecessary Riverpod
+  /// rebuilds or stream re-subscriptions across the app.
   Future<bool> recordUserActivity() async {
     final current = state.session;
     if (!state.isAuthenticated || current == null) {
       return false;
     }
-    final persisted =
-        await ref.read(inactivitySessionServiceProvider).recordActivity();
-    if (state.isAuthenticated && state.session != null) {
-      final now = ref.read(timeProvider).nowEpochMs();
-      state = state.copyWith(
-        session: state.session!.withLastActivity(now),
-      );
+    final inactivityService = ref.read(inactivitySessionServiceProvider);
+    final persisted = await inactivityService.recordActivity();
+    if (persisted && state.isAuthenticated && state.session != null) {
+      final persistedAt = inactivityService.lastPersistedActivityEpochMs;
+      if (state.session!.lastActivityEpochMs != persistedAt) {
+        state = state.copyWith(
+          session: state.session!.withLastActivity(persistedAt),
+        );
+      }
     }
     return persisted;
   }
@@ -844,8 +851,10 @@ final authenticatedSessionContextProvider =
 /// Convenience RBAC check derived strictly from [authenticatedSessionContextProvider].
 final hasPermissionProvider =
     Provider.family<bool, PosPermission>((ref, permission) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  return session?.hasPermission(permission) ?? false;
+  final role = ref.watch(
+    authenticatedSessionContextProvider.select((s) => s?.role),
+  );
+  return role != null && RolePermissionPolicy.allows(role, permission);
 });
 
 /// Loads active staff profiles (without `pinHash`) for the current local shop

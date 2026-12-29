@@ -147,7 +147,7 @@
   "settingsTitle": "සැකසුම්",
   "backupRestoreTitle": "දත්ත උපස්ථ කිරීම සහ ප්‍රතිසාධනය (Backup)",
   "backupRestoreDescription": "වෙළඳසැලේ භාණ්ඩ, විකුණුම්, ආපසු ගෙවීම්, තොග සහ කාර්ය මණ්ඩල වාර්තා ගොනුවකට සුරකින්න හෝ නැවත ලබාගන්න.",
-  "backupSecurityWarning": "උපස්ථ ගොනු සංකේතනය කර නොමැති බැවින් ආරක්ෂිත ස්ථානයක තබාගන්න. ප්‍රතිසාධනය කිරීමෙන් දැනට පවතින දත්ත ප්‍රතිස්ථාපනය වේ.",
+  "backupSecurityWarning": "උපස්ථ ගොනුවල සංවේදී වෙළඳසැල් සහ කාර්ය මණ්ඩල දත්ත අඩංගු වේ. හැකි සෑම විටම මුරපද සංකේතනය සක්‍රීය කර ආරක්ෂිත ස්ථානයක තබාගන්න. ප්‍රතිසාධනය කිරීමෙන් මෙම උපාංගයේ සියලුම දත්ත ප්‍රතිස්ථාපනය වේ.",
   "backupCreateAction": "උපස්ථයක් සාදන්න",
   "backupRestoreAction": "උපස්ථය ප්‍රතිසාධනය",
   "backupWorking": "දත්ත සකසමින් පවතී…",
@@ -372,5 +372,11 @@
   "shopSettingsTimeout10Min": "මිනි. 10",
   "shopSettingsTimeoutNever": "නැත",
   "shopSettingsSaveCta": "සැකසුම් සුරකින්න",
-  "shopSettingsSavedSuccess": "වෙළඳසැල් සැකසුම් සුරැකිණි."
+  "shopSettingsSavedSuccess": "වෙළඳසැල් සැකසුම් සුරැකිණි.",
+  "productsLoadSampleCatalogCta": "නියැදි භාණ්ඩ 40ක් එක් කරන්න",
+  "productsSampleCatalogLoaded": "නියැදි භාණ්ඩ {count}ක් ඔබේ වෙළඳසැලට එක් කරන ලදී.",
+  "cartInsufficientStockBadge": "තොගය ප්‍රමාණවත් නැත",
+  "cartInsufficientStockExplanation": "{productName}: තොගයේ ඇත්තේ {available} {unit} පමණි, නමුත් මෙම බිලේ {requested} {unit} ඇත. ප්‍රමාණය අඩු කරන්න හෝ භාණ්ඩය ඉවත් කරන්න.",
+  "cartInsufficientStockUseAvailableCta": "{available} {unit} භාවිතා කරන්න",
+  "cartCheckoutBlockedInsufficientStock": "සමහර භාණ්ඩ සඳහා තොගය ප්‍රමාණවත් නැත. ගෙවීමට පෙර ප්‍රමාණය අඩු කරන්න."
 }

@@ -2617,6 +2617,12 @@ class $ProductsTable extends Products
   late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
       'barcode', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _imageUrlMeta =
+      const VerificationMeta('imageUrl');
+  @override
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+      'image_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _sellingPriceCentsMeta =
       const VerificationMeta('sellingPriceCents');
   @override
@@ -2715,6 +2721,7 @@ class $ProductsTable extends Products
         nameSearchKey,
         sku,
         barcode,
+        imageUrl,
         sellingPriceCents,
         costPriceCents,
         currentStockMilli,
@@ -2777,6 +2784,10 @@ class $ProductsTable extends Products
     if (data.containsKey('barcode')) {
       context.handle(_barcodeMeta,
           barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta));
+    }
+    if (data.containsKey('image_url')) {
+      context.handle(_imageUrlMeta,
+          imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta));
     }
     if (data.containsKey('selling_price_cents')) {
       context.handle(
@@ -2882,6 +2893,8 @@ class $ProductsTable extends Products
           .read(DriftSqlType.string, data['${effectivePrefix}sku']),
       barcode: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}barcode']),
+      imageUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}image_url']),
       sellingPriceCents: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}selling_price_cents'])!,
       costPriceCents: attachedDatabase.typeMapping
@@ -2929,6 +2942,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final String nameSearchKey;
   final String? sku;
   final String? barcode;
+  final String? imageUrl;
   final int sellingPriceCents;
   final int? costPriceCents;
   final int currentStockMilli;
@@ -2950,6 +2964,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       required this.nameSearchKey,
       this.sku,
       this.barcode,
+      this.imageUrl,
       required this.sellingPriceCents,
       this.costPriceCents,
       required this.currentStockMilli,
@@ -2978,6 +2993,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     }
     if (!nullToAbsent || barcode != null) {
       map['barcode'] = Variable<String>(barcode);
+    }
+    if (!nullToAbsent || imageUrl != null) {
+      map['image_url'] = Variable<String>(imageUrl);
     }
     map['selling_price_cents'] = Variable<int>(sellingPriceCents);
     if (!nullToAbsent || costPriceCents != null) {
@@ -3019,6 +3037,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       barcode: barcode == null && nullToAbsent
           ? const Value.absent()
           : Value(barcode),
+      imageUrl: imageUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageUrl),
       sellingPriceCents: Value(sellingPriceCents),
       costPriceCents: costPriceCents == null && nullToAbsent
           ? const Value.absent()
@@ -3054,6 +3075,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       nameSearchKey: serializer.fromJson<String>(json['nameSearchKey']),
       sku: serializer.fromJson<String?>(json['sku']),
       barcode: serializer.fromJson<String?>(json['barcode']),
+      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
       sellingPriceCents: serializer.fromJson<int>(json['sellingPriceCents']),
       costPriceCents: serializer.fromJson<int?>(json['costPriceCents']),
       currentStockMilli: serializer.fromJson<int>(json['currentStockMilli']),
@@ -3083,6 +3105,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'nameSearchKey': serializer.toJson<String>(nameSearchKey),
       'sku': serializer.toJson<String?>(sku),
       'barcode': serializer.toJson<String?>(barcode),
+      'imageUrl': serializer.toJson<String?>(imageUrl),
       'sellingPriceCents': serializer.toJson<int>(sellingPriceCents),
       'costPriceCents': serializer.toJson<int?>(costPriceCents),
       'currentStockMilli': serializer.toJson<int>(currentStockMilli),
@@ -3108,6 +3131,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           String? nameSearchKey,
           Value<String?> sku = const Value.absent(),
           Value<String?> barcode = const Value.absent(),
+          Value<String?> imageUrl = const Value.absent(),
           int? sellingPriceCents,
           Value<int?> costPriceCents = const Value.absent(),
           int? currentStockMilli,
@@ -3129,6 +3153,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
         nameSearchKey: nameSearchKey ?? this.nameSearchKey,
         sku: sku.present ? sku.value : this.sku,
         barcode: barcode.present ? barcode.value : this.barcode,
+        imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
         sellingPriceCents: sellingPriceCents ?? this.sellingPriceCents,
         costPriceCents:
             costPriceCents.present ? costPriceCents.value : this.costPriceCents,
@@ -3162,6 +3187,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           : this.nameSearchKey,
       sku: data.sku.present ? data.sku.value : this.sku,
       barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
       sellingPriceCents: data.sellingPriceCents.present
           ? data.sellingPriceCents.value
           : this.sellingPriceCents,
@@ -3209,6 +3235,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('nameSearchKey: $nameSearchKey, ')
           ..write('sku: $sku, ')
           ..write('barcode: $barcode, ')
+          ..write('imageUrl: $imageUrl, ')
           ..write('sellingPriceCents: $sellingPriceCents, ')
           ..write('costPriceCents: $costPriceCents, ')
           ..write('currentStockMilli: $currentStockMilli, ')
@@ -3227,27 +3254,29 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      shopId,
-      categoryId,
-      name,
-      nameSearchKey,
-      sku,
-      barcode,
-      sellingPriceCents,
-      costPriceCents,
-      currentStockMilli,
-      minStockMilli,
-      unitType,
-      salesCount,
-      lastSoldAtEpochMs,
-      isActive,
-      failedPinAttempts,
-      pinLockedUntilEpochMs,
-      pinUpdatedAtEpochMs,
-      createdAtEpochMs,
-      updatedAtEpochMs);
+  int get hashCode => Object.hashAll([
+        id,
+        shopId,
+        categoryId,
+        name,
+        nameSearchKey,
+        sku,
+        barcode,
+        imageUrl,
+        sellingPriceCents,
+        costPriceCents,
+        currentStockMilli,
+        minStockMilli,
+        unitType,
+        salesCount,
+        lastSoldAtEpochMs,
+        isActive,
+        failedPinAttempts,
+        pinLockedUntilEpochMs,
+        pinUpdatedAtEpochMs,
+        createdAtEpochMs,
+        updatedAtEpochMs
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3259,6 +3288,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.nameSearchKey == this.nameSearchKey &&
           other.sku == this.sku &&
           other.barcode == this.barcode &&
+          other.imageUrl == this.imageUrl &&
           other.sellingPriceCents == this.sellingPriceCents &&
           other.costPriceCents == this.costPriceCents &&
           other.currentStockMilli == this.currentStockMilli &&
@@ -3282,6 +3312,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<String> nameSearchKey;
   final Value<String?> sku;
   final Value<String?> barcode;
+  final Value<String?> imageUrl;
   final Value<int> sellingPriceCents;
   final Value<int?> costPriceCents;
   final Value<int> currentStockMilli;
@@ -3304,6 +3335,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.nameSearchKey = const Value.absent(),
     this.sku = const Value.absent(),
     this.barcode = const Value.absent(),
+    this.imageUrl = const Value.absent(),
     this.sellingPriceCents = const Value.absent(),
     this.costPriceCents = const Value.absent(),
     this.currentStockMilli = const Value.absent(),
@@ -3327,6 +3359,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     required String nameSearchKey,
     this.sku = const Value.absent(),
     this.barcode = const Value.absent(),
+    this.imageUrl = const Value.absent(),
     required int sellingPriceCents,
     this.costPriceCents = const Value.absent(),
     required int currentStockMilli,
@@ -3358,6 +3391,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<String>? nameSearchKey,
     Expression<String>? sku,
     Expression<String>? barcode,
+    Expression<String>? imageUrl,
     Expression<int>? sellingPriceCents,
     Expression<int>? costPriceCents,
     Expression<int>? currentStockMilli,
@@ -3381,6 +3415,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (nameSearchKey != null) 'name_search_key': nameSearchKey,
       if (sku != null) 'sku': sku,
       if (barcode != null) 'barcode': barcode,
+      if (imageUrl != null) 'image_url': imageUrl,
       if (sellingPriceCents != null) 'selling_price_cents': sellingPriceCents,
       if (costPriceCents != null) 'cost_price_cents': costPriceCents,
       if (currentStockMilli != null) 'current_stock_milli': currentStockMilli,
@@ -3408,6 +3443,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       Value<String>? nameSearchKey,
       Value<String?>? sku,
       Value<String?>? barcode,
+      Value<String?>? imageUrl,
       Value<int>? sellingPriceCents,
       Value<int?>? costPriceCents,
       Value<int>? currentStockMilli,
@@ -3430,6 +3466,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       nameSearchKey: nameSearchKey ?? this.nameSearchKey,
       sku: sku ?? this.sku,
       barcode: barcode ?? this.barcode,
+      imageUrl: imageUrl ?? this.imageUrl,
       sellingPriceCents: sellingPriceCents ?? this.sellingPriceCents,
       costPriceCents: costPriceCents ?? this.costPriceCents,
       currentStockMilli: currentStockMilli ?? this.currentStockMilli,
@@ -3471,6 +3508,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     }
     if (barcode.present) {
       map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
     }
     if (sellingPriceCents.present) {
       map['selling_price_cents'] = Variable<int>(sellingPriceCents.value);
@@ -3529,6 +3569,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('nameSearchKey: $nameSearchKey, ')
           ..write('sku: $sku, ')
           ..write('barcode: $barcode, ')
+          ..write('imageUrl: $imageUrl, ')
           ..write('sellingPriceCents: $sellingPriceCents, ')
           ..write('costPriceCents: $costPriceCents, ')
           ..write('currentStockMilli: $currentStockMilli, ')
@@ -13547,6 +13588,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required String nameSearchKey,
   Value<String?> sku,
   Value<String?> barcode,
+  Value<String?> imageUrl,
   required int sellingPriceCents,
   Value<int?> costPriceCents,
   required int currentStockMilli,
@@ -13570,6 +13612,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String> nameSearchKey,
   Value<String?> sku,
   Value<String?> barcode,
+  Value<String?> imageUrl,
   Value<int> sellingPriceCents,
   Value<int?> costPriceCents,
   Value<int> currentStockMilli,
@@ -13702,6 +13745,9 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get barcode => $composableBuilder(
       column: $table.barcode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+      column: $table.imageUrl, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get sellingPriceCents => $composableBuilder(
       column: $table.sellingPriceCents,
@@ -13903,6 +13949,9 @@ class $$ProductsTableOrderingComposer
   ColumnOrderings<String> get barcode => $composableBuilder(
       column: $table.barcode, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+      column: $table.imageUrl, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get sellingPriceCents => $composableBuilder(
       column: $table.sellingPriceCents,
       builder: (column) => ColumnOrderings(column));
@@ -14016,6 +14065,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get barcode =>
       $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
 
   GeneratedColumn<int> get sellingPriceCents => $composableBuilder(
       column: $table.sellingPriceCents, builder: (column) => column);
@@ -14217,6 +14269,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<String> nameSearchKey = const Value.absent(),
             Value<String?> sku = const Value.absent(),
             Value<String?> barcode = const Value.absent(),
+            Value<String?> imageUrl = const Value.absent(),
             Value<int> sellingPriceCents = const Value.absent(),
             Value<int?> costPriceCents = const Value.absent(),
             Value<int> currentStockMilli = const Value.absent(),
@@ -14240,6 +14293,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             nameSearchKey: nameSearchKey,
             sku: sku,
             barcode: barcode,
+            imageUrl: imageUrl,
             sellingPriceCents: sellingPriceCents,
             costPriceCents: costPriceCents,
             currentStockMilli: currentStockMilli,
@@ -14263,6 +14317,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             required String nameSearchKey,
             Value<String?> sku = const Value.absent(),
             Value<String?> barcode = const Value.absent(),
+            Value<String?> imageUrl = const Value.absent(),
             required int sellingPriceCents,
             Value<int?> costPriceCents = const Value.absent(),
             required int currentStockMilli,
@@ -14286,6 +14341,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             nameSearchKey: nameSearchKey,
             sku: sku,
             barcode: barcode,
+            imageUrl: imageUrl,
             sellingPriceCents: sellingPriceCents,
             costPriceCents: costPriceCents,
             currentStockMilli: currentStockMilli,

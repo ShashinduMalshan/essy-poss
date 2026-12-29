@@ -13,23 +13,28 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 enum PlatformSecurityBacking {
   androidKeystoreEncryptedPrefs(
     isHardwareBackedWhenAvailable: true,
-    summary: 'Android Keystore AES encryption wrapping app-private preferences.',
+    summary:
+        'Android Keystore AES encryption wrapping app-private preferences.',
   ),
   iosKeychain(
     isHardwareBackedWhenAvailable: true,
-    summary: 'iOS Keychain Services scoped to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly.',
+    summary:
+        'iOS Keychain Services scoped to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly.',
   ),
   macosKeychain(
     isHardwareBackedWhenAvailable: true,
-    summary: 'macOS Keychain user login keyring (requires signed app entitlement in production).',
+    summary:
+        'macOS Keychain user login keyring (requires signed app entitlement in production).',
   ),
   windowsDpapi(
     isHardwareBackedWhenAvailable: false,
-    summary: 'Windows Data Protection API (DPAPI) tied to the logged-in OS user account.',
+    summary:
+        'Windows Data Protection API (DPAPI) tied to the logged-in OS user account.',
   ),
   linuxLibSecret(
     isHardwareBackedWhenAvailable: false,
-    summary: 'Linux Secret Service API (libsecret / GNOME Keyring / KWallet); falls back cleanly if headless/unlocked keyring is absent.',
+    summary:
+        'Linux Secret Service API (libsecret / GNOME Keyring / KWallet); falls back cleanly if headless/unlocked keyring is absent.',
   ),
   inMemoryFallback(
     isHardwareBackedWhenAvailable: false,

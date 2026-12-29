@@ -28,7 +28,8 @@ abstract final class LkrMoney {
   /// Safely adds two LKR cent values, throwing [MoneyOverflowException] on 64-bit overflow.
   static int safeAddCents(int leftCents, int rightCents) {
     final sum = BigInt.from(leftCents) + BigInt.from(rightCents);
-    return _requireInt64(sum, 'LKR addition overflow: $leftCents + $rightCents');
+    return _requireInt64(
+        sum, 'LKR addition overflow: $leftCents + $rightCents');
   }
 
   /// Safely subtracts [rightCents] from [leftCents], throwing [MoneyOverflowException] on 64-bit overflow.

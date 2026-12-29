@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:essy_pos_flutter/app/localization/generated/app_localizations.dart';
+import 'package:essy_pos_flutter/app/theme/essy_colors.dart';
 import 'package:essy_pos_flutter/app/theme/essy_theme.dart';
 import 'package:essy_pos_flutter/core/errors/pos_result.dart';
 import 'package:essy_pos_flutter/features/authentication/domain/auth_models.dart';
@@ -195,6 +196,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
 
     return Scaffold(
       key: PinLockScreen.screenKey,
+      backgroundColor: EssyColors.darkGreen,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -208,51 +210,81 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: colors.secondaryContainer,
-                      borderRadius: EssyShapes.borderLarge,
+                      color: Colors.white.withOpacity(0.14),
+                      shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.lock_outline_rounded,
-                      color: colors.secondary,
-                      size: 32,
+                    child: const Icon(
+                      Icons.lock_rounded,
+                      color: Colors.white,
+                      size: 30,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.authLockTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.authLockSubtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white.withOpacity(0.82),
                     ),
                     textAlign: TextAlign.center,
                   ),
                   if (lockedUser != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      lockedUser.fullName,
-                      key: PinLockScreen.cashierNameKey,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      localizeUserRole(l10n, lockedUser.role),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.6),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.person_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                lockedUser.fullName,
+                                key: PinLockScreen.cashierNameKey,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                localizeUserRole(l10n, lockedUser.role),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: Colors.white.withOpacity(0.78),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.authLockSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
                   const SizedBox(height: 12),
                   Container(
                     key: PinLockScreen.cartSavedNoticeKey,
@@ -262,13 +294,13 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: colors.primaryContainer,
+                      color: Colors.white.withOpacity(0.12),
                       borderRadius: EssyShapes.borderMedium,
                     ),
                     child: Text(
                       l10n.authLockCartSavedNotice,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: colors.onPrimaryContainer,
+                        color: Colors.white.withOpacity(0.92),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -297,22 +329,26 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   PinKeypadWidget(
                     pinLength: _pin.length,
                     isBusy: busy,
                     isDisabled: lockedUser == null || isLockedOut,
+                    onDarkSurface: true,
                     submitLabel: l10n.authLockUnlockCta,
                     onDigitPressed: _onDigitPressed,
                     onBackspacePressed: _onBackspacePressed,
                     onClearPressed: _onClearPressed,
                     onSubmitPressed: () => unawaited(_submitUnlock()),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   SizedBox(
                     height: 48,
                     child: TextButton(
                       key: PinLockScreen.switchCashierButtonKey,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white.withOpacity(0.92),
+                      ),
                       onPressed:
                           busy ? null : () => unawaited(_handleSwitchCashier()),
                       child: Text(l10n.authLockSwitchCashierCta),

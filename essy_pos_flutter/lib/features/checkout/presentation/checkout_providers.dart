@@ -24,14 +24,16 @@ final completeCashSaleUseCaseProvider =
 /// [authenticatedSessionContextProvider] (never from UI arguments).
 final authenticatedCheckoutContextProvider =
     Provider<AuthenticatedCheckoutContext?>((ref) {
-  final session = ref.watch(authenticatedSessionContextProvider);
-  if (session == null) {
-    return null;
-  }
-  return AuthenticatedCheckoutContext(
-    shopId: session.shopId,
-    deviceId: session.deviceId,
-    cashierId: session.userId,
+  return ref.watch(
+    authenticatedSessionContextProvider.select(
+      (s) => s == null
+          ? null
+          : AuthenticatedCheckoutContext(
+              shopId: s.shopId,
+              deviceId: s.deviceId,
+              cashierId: s.userId,
+            ),
+    ),
   );
 });
 

@@ -40,8 +40,7 @@ enum SaleStatus {
 enum PaymentMethod {
   CASH;
 
-  static PaymentMethod fromWire(String raw) =>
-      PaymentMethod.values.byName(raw);
+  static PaymentMethod fromWire(String raw) => PaymentMethod.values.byName(raw);
 }
 
 enum StockMovementType {
@@ -99,8 +98,7 @@ enum SyncOperation {
   UPDATE,
   REVERSE;
 
-  static SyncOperation fromWire(String raw) =>
-      SyncOperation.values.byName(raw);
+  static SyncOperation fromWire(String raw) => SyncOperation.values.byName(raw);
 }
 
 enum AuthSessionState {
