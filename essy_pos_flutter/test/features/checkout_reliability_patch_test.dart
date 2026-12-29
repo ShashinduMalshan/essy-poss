@@ -21,7 +21,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as raw_sqlite;
 
 void main() {
-  group('Phase 2B-2.1 — Conditional Stock Guard & Competing Checkouts (GAP-01)', () {
+  group('Phase 2B-2.1 — Conditional Stock Guard & Competing Checkouts (GAP-01)',
+      () {
     late EssyPosDatabase db;
     late FixedTimeProvider clock;
     late DriftProductRepository productRepo;
@@ -50,7 +51,9 @@ void main() {
       await db.close();
     });
 
-    test('two competing independent cashiers racing for the final stock units: only one succeeds, stock never goes negative, ledger matches, failed cart is preserved', () async {
+    test(
+        'two competing independent cashiers racing for the final stock units: only one succeeds, stock never goes negative, ledger matches, failed cart is preserved',
+        () async {
       // Seed a scarce item with exactly 5.000 units in stock.
       final now = clock.nowEpochMs();
       const scarceId = 'prod-scarce-last-5';
@@ -160,7 +163,8 @@ void main() {
         ),
       ]);
 
-      final successes = results.whereType<PosSuccess<CheckoutResult>>().toList();
+      final successes =
+          results.whereType<PosSuccess<CheckoutResult>>().toList();
       final failures = results.whereType<PosError<CheckoutResult>>().toList();
 
       expect(successes.length, 1);
@@ -206,7 +210,9 @@ void main() {
       expect(loserCart.items.single.quantityMilli, 4000);
     });
 
-    test('conditional SQL stock guard rolls back entire transaction if stock drops before UPDATE executes', () async {
+    test(
+        'conditional SQL stock guard rolls back entire transaction if stock drops before UPDATE executes',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -255,7 +261,8 @@ void main() {
       expect(await db.select(db.payments).get(), isEmpty);
       expect(
         await (db.select(db.stockMovements)
-              ..where((t) => t.movementType.equals(StockMovementType.SALE.name)))
+              ..where(
+                  (t) => t.movementType.equals(StockMovementType.SALE.name)))
             .get(),
         isEmpty,
       );
@@ -278,9 +285,14 @@ void main() {
     });
   });
 
-  group('Phase 2B-2.1 — Persistent Checkout Session Recovery & Token Lifecycle (DEF-01)', () {
-    test('persists transaction ID across retryable failures, recovers original receipt after simulated process restart, retries cleanly after DB reopen, and rotates ID for new sale', () async {
-      final tempDir = await Directory.systemTemp.createTemp('essy_recovery_v5_');
+  group(
+      'Phase 2B-2.1 — Persistent Checkout Session Recovery & Token Lifecycle (DEF-01)',
+      () {
+    test(
+        'persists transaction ID across retryable failures, recovers original receipt after simulated process restart, retries cleanly after DB reopen, and rotates ID for new sale',
+        () async {
+      final tempDir =
+          await Directory.systemTemp.createTemp('essy_recovery_v5_');
       addTearDown(() => tempDir.delete(recursive: true));
       final dbFile = File(p.join(tempDir.path, 'checkout_recovery.db'));
       final clock = FixedTimeProvider(
@@ -309,8 +321,10 @@ void main() {
         await container1
             .read(authSessionControllerProvider.notifier)
             .initializeSession(shopId: snap1.shopId, deviceId: snap1.deviceId);
-        final prodRepo1 = DriftProductRepository(database: db1, timeProvider: clock);
-        final cartRepo1 = DriftCartRepository(database: db1, timeProvider: clock);
+        final prodRepo1 =
+            DriftProductRepository(database: db1, timeProvider: clock);
+        final cartRepo1 =
+            DriftCartRepository(database: db1, timeProvider: clock);
         final scope = CartScope(
           shopId: snap1.shopId,
           cashierId: snap1.activeUserId,
@@ -327,7 +341,8 @@ void main() {
           quantityMilli: 2000, // Rs. 340.00
         );
 
-        final controller1 = container1.read(checkoutControllerProvider.notifier);
+        final controller1 =
+            container1.read(checkoutControllerProvider.notifier);
         persistedToken = (await controller1.ensureSessionToken())!;
         expect(persistedToken, isNotEmpty);
 
@@ -343,7 +358,8 @@ void main() {
 
         // Simulate a sale committing in SQLite, followed by an immediate process crash
         // BEFORE CheckoutController clears checkout_sessions or displays the receipt!
-        final rawRepo1 = DriftCheckoutRepository(database: db1, timeProvider: clock);
+        final rawRepo1 =
+            DriftCheckoutRepository(database: db1, timeProvider: clock);
         final commitRes = await rawRepo1.completeCashSale(
           context: AuthenticatedCheckoutContext(
             shopId: snap1.shopId,
@@ -399,7 +415,8 @@ void main() {
 
         // 2. CheckoutController.recoverPendingCheckout() recovers the original immutable
         //    receipt from checkout_sessions and clears the resolved session.
-        final controller2 = container2.read(checkoutControllerProvider.notifier);
+        final controller2 =
+            container2.read(checkoutControllerProvider.notifier);
         final recovered = await controller2.recoverPendingCheckout();
         expect(recovered, isNotNull);
         expect(recovered!.wasIdempotentReplay, isTrue);
@@ -414,7 +431,8 @@ void main() {
         expect(newToken, isNotEmpty);
         expect(newToken, isNot(persistedToken));
 
-        final cartRepo2 = DriftCartRepository(database: db2, timeProvider: clock);
+        final cartRepo2 =
+            DriftCartRepository(database: db2, timeProvider: clock);
         await cartRepo2.addProduct(
           scope: CartScope(
             shopId: snap1.shopId,
@@ -428,7 +446,8 @@ void main() {
           cashReceivedCents: 20000,
         );
         expect(secondSaleRes, isA<PosSuccess<CheckoutResult>>());
-        final receipt2 = (secondSaleRes as PosSuccess<CheckoutResult>).data.receipt;
+        final receipt2 =
+            (secondSaleRes as PosSuccess<CheckoutResult>).data.receipt;
         expect(receipt2.saleId, isNot(committedSaleId));
         expect(receipt2.clientTransactionId, newToken);
         expect((await db2.select(db2.sales).get()).length, 2);
@@ -444,7 +463,9 @@ void main() {
       }
     });
 
-    test('handles invalid/blank checkout session records safely without failing checkout', () async {
+    test(
+        'handles invalid/blank checkout session records safely without failing checkout',
+        () async {
       final db = EssyPosDatabase.inMemory();
       addTearDown(db.close);
       final clock = FixedTimeProvider(
@@ -492,7 +513,9 @@ void main() {
       expect((tokenRes as PosSuccess<String>).data.trim(), isNotEmpty);
     });
 
-    test('backward-compatible v4 -> v5 migration adds checkout_sessions while preserving existing v4 sales and cart data', () async {
+    test(
+        'backward-compatible v4 -> v5 migration adds checkout_sessions while preserving existing v4 sales and cart data',
+        () async {
       final tempDir = await Directory.systemTemp.createTemp('essy_mig_v4_v5_');
       addTearDown(() => tempDir.delete(recursive: true));
       final dbFile = File(p.join(tempDir.path, 'legacy_v4.db'));
@@ -505,8 +528,10 @@ void main() {
       await DatabaseInitializer(database: seedDb, timeProvider: clock)
           .ensureInitialized();
       final snap = (await seedDb.loadFoundationSnapshot())!;
-      final prodRepo = DriftProductRepository(database: seedDb, timeProvider: clock);
-      final cartRepo = DriftCartRepository(database: seedDb, timeProvider: clock);
+      final prodRepo =
+          DriftProductRepository(database: seedDb, timeProvider: clock);
+      final cartRepo =
+          DriftCartRepository(database: seedDb, timeProvider: clock);
       final biscuit = (await prodRepo.findByExactBarcode(
         shopId: snap.shopId,
         barcode: '4791016001190',

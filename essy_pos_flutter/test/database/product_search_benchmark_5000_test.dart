@@ -17,7 +17,8 @@ void main() {
     setUpAll(() async {
       db = EssyPosDatabase.inMemory();
       final clock = FixedTimeProvider(1766721600000);
-      final initializer = DatabaseInitializer(database: db, timeProvider: clock);
+      final initializer =
+          DatabaseInitializer(database: db, timeProvider: clock);
       productRepo = DriftProductRepository(database: db, timeProvider: clock);
       shopId = await initializer.ensureInitialized();
       final categories = await db.select(db.categories).get();
@@ -61,10 +62,13 @@ void main() {
       await db.close();
     });
 
-    test('EXPLAIN QUERY PLAN confirms B-Tree index usage without full table scans', () async {
+    test(
+        'EXPLAIN QUERY PLAN confirms B-Tree index usage without full table scans',
+        () async {
       Future<String> explain(String sql, List<Variable<Object>> vars) async {
-        final rows =
-            await db.customSelect('EXPLAIN QUERY PLAN $sql', variables: vars).get();
+        final rows = await db
+            .customSelect('EXPLAIN QUERY PLAN $sql', variables: vars)
+            .get();
         return rows.map((r) => r.read<String>('detail')).join(' | ');
       }
 
@@ -108,7 +112,9 @@ void main() {
       expect(namePlan, isNot(contains('SCAN products')));
     });
 
-    test('executes exact barcode, prefix barcode, SKU, name, and paginated category search rapidly across 5,000+ SKUs', () async {
+    test(
+        'executes exact barcode, prefix barcode, SKU, name, and paginated category search rapidly across 5,000+ SKUs',
+        () async {
       // 1. Exact barcode lookup
       final swExact = Stopwatch()..start();
       final exact = await productRepo.findByExactBarcode(
@@ -174,7 +180,10 @@ void main() {
       expect(page1.length, 80);
       expect(page2.length, 80);
       expect(
-        page1.map((p) => p.id).toSet().intersection(page2.map((p) => p.id).toSet()),
+        page1
+            .map((p) => p.id)
+            .toSet()
+            .intersection(page2.map((p) => p.id).toSet()),
         isEmpty,
       );
       expect(swPage.elapsedMilliseconds, lessThan(100));

@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Products & Categories Management UI Flows', () {
-    testWidgets('searches products, creates a product with validation, opens detail, edits, and manages categories', (tester) async {
+    testWidgets(
+        'searches products, creates a product with validation, opens detail, edits, and manages categories',
+        (tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -37,7 +39,8 @@ void main() {
       expect(find.byKey(ProductsScreen.screenKey), findsOneWidget);
 
       // Search by Sri Lankan name term ("parippu" -> Red Dhal)
-      await tester.enterText(find.byKey(ProductsScreen.searchFieldKey), 'parippu');
+      await tester.enterText(
+          find.byKey(ProductsScreen.searchFieldKey), 'parippu');
       await tester.pumpAndSettle();
       expect(find.text('Red Dhal (Mysore Parippu)'), findsOneWidget);
       expect(find.text('Rs. 310.00'), findsOneWidget);
@@ -55,10 +58,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Submit empty form -> shows clear inline validation banner
-      await tester.ensureVisible(find.byKey(const Key('product_form_save_button')));
+      await tester
+          .ensureVisible(find.byKey(const Key('product_form_save_button')));
       await tester.tap(find.byKey(const Key('product_form_save_button')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('product_form_error_banner')), findsOneWidget);
+      expect(
+          find.byKey(const Key('product_form_error_banner')), findsOneWidget);
 
       // Fill valid product with SKU, barcode, LKR selling/cost price, opening stock
       await tester.enterText(
@@ -85,7 +90,8 @@ void main() {
         find.byKey(const Key('product_form_opening_stock')),
         '12',
       );
-      await tester.ensureVisible(find.byKey(const Key('product_form_save_button')));
+      await tester
+          .ensureVisible(find.byKey(const Key('product_form_save_button')));
       await tester.tap(find.byKey(const Key('product_form_save_button')));
       await tester.pumpAndSettle();
 
@@ -104,7 +110,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Product Details'), findsOneWidget);
       expect(find.text('JAM-KIST-200'), findsOneWidget);
-      expect(find.text('Rs. 70.00'), findsOneWidget); // Exact integer margin: 480 - 410
+      expect(find.text('Rs. 70.00'),
+          findsOneWidget); // Exact integer margin: 480 - 410
 
       // Navigate back to Products and open Categories screen
       await tester.pageBack();
@@ -133,7 +140,9 @@ void main() {
       await tester.pump(Duration.zero);
     });
 
-    testWidgets('renders Products and Categories cleanly in Sinhala and Tamil at 1.3x text scale on 360dp width', (tester) async {
+    testWidgets(
+        'renders Products and Categories cleanly in Sinhala and Tamil at 1.3x text scale on 360dp width',
+        (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -165,14 +174,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Switch to Sinhala and verify Products screen has zero overflow
-      container.read(localeControllerProvider.notifier).setLocale(EssyLocales.sinhala);
+      container
+          .read(localeControllerProvider.notifier)
+          .setLocale(EssyLocales.sinhala);
       await tester.pumpAndSettle();
       await tester.tap(find.text('භාණ්ඩ').last);
       await tester.pumpAndSettle();
       expect(find.byKey(ProductsScreen.screenKey), findsOneWidget);
 
       // Switch to Tamil and verify Products screen has zero overflow
-      container.read(localeControllerProvider.notifier).setLocale(EssyLocales.tamil);
+      container
+          .read(localeControllerProvider.notifier)
+          .setLocale(EssyLocales.tamil);
       await tester.pumpAndSettle();
       expect(find.byKey(ProductsScreen.screenKey), findsOneWidget);
 

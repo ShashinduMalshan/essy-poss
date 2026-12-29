@@ -21,7 +21,9 @@ import 'package:path/path.dart' as p;
 
 void main() {
   group('Phase 2B-2.2 — Final Edge-Case Verification (Tests A, B, C)', () {
-    test('Test A: clearing Cashier A / Device A session preserves Cashier B, other devices, and Shop B sessions', () async {
+    test(
+        'Test A: clearing Cashier A / Device A session preserves Cashier B, other devices, and Shop B sessions',
+        () async {
       final db = EssyPosDatabase.inMemory();
       addTearDown(db.close);
       final clock = FixedTimeProvider(
@@ -113,9 +115,9 @@ void main() {
         cashierId: cashierCId,
       );
 
-      final tokenA =
-          (await repo.getOrCreateCheckoutSession(context: ctxA) as PosSuccess<String>)
-              .data;
+      final tokenA = (await repo.getOrCreateCheckoutSession(context: ctxA)
+              as PosSuccess<String>)
+          .data;
       await db.into(db.authSessions).insert(
             AuthSessionsCompanion.insert(
               deviceId: deviceBId,
@@ -128,10 +130,9 @@ void main() {
             ),
             mode: InsertMode.insertOrReplace,
           );
-      final tokenADeviceB =
-          (await repo.getOrCreateCheckoutSession(context: ctxADeviceB)
-                  as PosSuccess<String>)
-              .data;
+      final tokenADeviceB = (await repo.getOrCreateCheckoutSession(
+              context: ctxADeviceB) as PosSuccess<String>)
+          .data;
       await db.into(db.authSessions).insert(
             AuthSessionsCompanion.insert(
               deviceId: deviceBId,
@@ -144,9 +145,9 @@ void main() {
             ),
             mode: InsertMode.insertOrReplace,
           );
-      final tokenB =
-          (await repo.getOrCreateCheckoutSession(context: ctxB) as PosSuccess<String>)
-              .data;
+      final tokenB = (await repo.getOrCreateCheckoutSession(context: ctxB)
+              as PosSuccess<String>)
+          .data;
       await db.into(db.authSessions).insert(
             AuthSessionsCompanion.insert(
               deviceId: deviceCId,
@@ -159,9 +160,9 @@ void main() {
             ),
             mode: InsertMode.insertOrReplace,
           );
-      final tokenC =
-          (await repo.getOrCreateCheckoutSession(context: ctxC) as PosSuccess<String>)
-              .data;
+      final tokenC = (await repo.getOrCreateCheckoutSession(context: ctxC)
+              as PosSuccess<String>)
+          .data;
 
       expect({tokenA, tokenADeviceB, tokenB, tokenC}.length, 4);
       expect((await db.select(db.checkoutSessions).get()).length, 4);
@@ -226,7 +227,9 @@ void main() {
       );
     });
 
-    test('Test B: cross-shop product in Shop A cart is rejected, Shop B stock is unchanged, and conditional SQL guard blocks cross-shop decrement', () async {
+    test(
+        'Test B: cross-shop product in Shop A cart is rejected, Shop B stock is unchanged, and conditional SQL guard blocks cross-shop decrement',
+        () async {
       final db = EssyPosDatabase.inMemory();
       addTearDown(db.close);
       final clock = FixedTimeProvider(
@@ -335,7 +338,8 @@ void main() {
       expect(await db.select(db.payments).get(), isEmpty);
       expect(
         await (db.select(db.stockMovements)
-              ..where((t) => t.movementType.equals(StockMovementType.SALE.name)))
+              ..where(
+                  (t) => t.movementType.equals(StockMovementType.SALE.name)))
             .get(),
         isEmpty,
       );
@@ -388,7 +392,9 @@ void main() {
       expect(prodBAfterSql.currentStockMilli, initialStockB);
     });
 
-    test('Test C: unresolved checkout session survives file-backed DB restart, preserves cart & token, and completes cleanly on retry', () async {
+    test(
+        'Test C: unresolved checkout session survives file-backed DB restart, preserves cart & token, and completes cleanly on retry',
+        () async {
       final tempDir =
           await Directory.systemTemp.createTemp('essy_unresolved_restart_');
       addTearDown(() => tempDir.delete(recursive: true));
@@ -417,7 +423,8 @@ void main() {
             .initializeSession(shopId: snap1.shopId, deviceId: snap1.deviceId);
         final prodRepo1 =
             DriftProductRepository(database: db1, timeProvider: clock);
-        final cartRepo1 = DriftCartRepository(database: db1, timeProvider: clock);
+        final cartRepo1 =
+            DriftCartRepository(database: db1, timeProvider: clock);
         final biscuit = (await prodRepo1.findByExactBarcode(
           shopId: snap1.shopId,
           barcode: '4791016001190', // Rs. 170.00
@@ -432,7 +439,8 @@ void main() {
           quantityMilli: 3000, // Rs. 510.00
         );
 
-        final controller1 = container1.read(checkoutControllerProvider.notifier);
+        final controller1 =
+            container1.read(checkoutControllerProvider.notifier);
         originalToken = (await controller1.ensureSessionToken())!;
         expect(originalToken, isNotEmpty);
 
@@ -460,7 +468,8 @@ void main() {
         await container2
             .read(authSessionControllerProvider.notifier)
             .initializeSession();
-        final controller2 = container2.read(checkoutControllerProvider.notifier);
+        final controller2 =
+            container2.read(checkoutControllerProvider.notifier);
 
         // 1. No sale exists before checkout; recoverPendingCheckout returns null without losing session
         expect(await db2.select(db2.sales).get(), isEmpty);
@@ -474,7 +483,8 @@ void main() {
         expect(sessionRows.single.clientTransactionId, originalToken);
 
         // 3. Cart remains intact after restart
-        final cartRepo2 = DriftCartRepository(database: db2, timeProvider: clock);
+        final cartRepo2 =
+            DriftCartRepository(database: db2, timeProvider: clock);
         final cart = await cartRepo2.getCart(
           CartScope(
             shopId: snap1.shopId,
@@ -505,7 +515,9 @@ void main() {
       }
     });
 
-    test('Test C (Empty-Cart Recovery): persisted unresolved session with empty cart recovers safely across restart', () async {
+    test(
+        'Test C (Empty-Cart Recovery): persisted unresolved session with empty cart recovers safely across restart',
+        () async {
       final tempDir =
           await Directory.systemTemp.createTemp('essy_empty_cart_sess_');
       addTearDown(() => tempDir.delete(recursive: true));
@@ -552,7 +564,8 @@ void main() {
         await container2
             .read(authSessionControllerProvider.notifier)
             .initializeSession();
-        final controller2 = container2.read(checkoutControllerProvider.notifier);
+        final controller2 =
+            container2.read(checkoutControllerProvider.notifier);
 
         expect(await controller2.recoverPendingCheckout(), isNull);
         expect(await controller2.ensureSessionToken(), persistedToken);
@@ -566,7 +579,8 @@ void main() {
         expect(await db2.select(db2.payments).get(), isEmpty);
         expect(
           await (db2.select(db2.stockMovements)
-                ..where((t) => t.movementType.equals(StockMovementType.SALE.name)))
+                ..where(
+                    (t) => t.movementType.equals(StockMovementType.SALE.name)))
               .get(),
           isEmpty,
         );

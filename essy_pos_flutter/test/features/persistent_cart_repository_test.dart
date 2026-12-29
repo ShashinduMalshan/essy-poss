@@ -46,7 +46,9 @@ void main() {
       await db.close();
     });
 
-    test('adds products, prevents duplicates, increases/decreases, sets exact fractional qty, and removes/clears', () async {
+    test(
+        'adds products, prevents duplicates, increases/decreases, sets exact fractional qty, and removes/clears',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190', // Munchee Cream Cracker: Rs. 170.00 (PACK)
@@ -120,7 +122,9 @@ void main() {
       expect(cart.isEmpty, isTrue);
     });
 
-    test('prevents invalid, zero, negative, non-decimal-unit fractional, and overflow quantities', () async {
+    test(
+        'prevents invalid, zero, negative, non-decimal-unit fractional, and overflow quantities',
+        () async {
       final egg = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '8901001000042', // Farm Fresh Egg (PCS - whole numbers only)
@@ -239,7 +243,9 @@ void main() {
       expect(afterRollback.items.single.productId, pA.id);
     });
 
-    test('preserves deactivated product in cart as unavailable, blocks checkout, and allows removal', () async {
+    test(
+        'preserves deactivated product in cart as unavailable, blocks checkout, and allows removal',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -286,7 +292,9 @@ void main() {
       expect(removed.isEmpty, isTrue);
     });
 
-    test('detects catalog price changes without silently altering total until cashier confirms', () async {
+    test(
+        'detects catalog price changes without silently altering total until cashier confirms',
+        () async {
       final milk = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791045001123', // Anchor Milk: Rs. 1,050.00
@@ -372,13 +380,16 @@ void main() {
         quantityMilli: 5000,
       );
 
-      expect((await cartRepo.getCart(ownerScope)).items.single.quantityMilli, 2000);
-      expect((await cartRepo.getCart(cashier2Scope)).items.single.quantityMilli, 5000);
+      expect((await cartRepo.getCart(ownerScope)).items.single.quantityMilli,
+          2000);
+      expect((await cartRepo.getCart(cashier2Scope)).items.single.quantityMilli,
+          5000);
 
       // Clearing Owner's cart does not affect Cashier 2's cart
       await cartRepo.clearCart(ownerScope);
       expect((await cartRepo.getCart(ownerScope)).isEmpty, isTrue);
-      expect((await cartRepo.getCart(cashier2Scope)).items.single.quantityMilli, 5000);
+      expect((await cartRepo.getCart(cashier2Scope)).items.single.quantityMilli,
+          5000);
 
       // Second shop isolation
       const shopBId = 'shop-b-cart-iso';
@@ -404,7 +415,9 @@ void main() {
       expect((crossShopAdd as PosError<CartSummary>).code, 'productNotFound');
     });
 
-    test('handles 10 concurrent cart modifications deterministically with zero lost updates', () async {
+    test(
+        'handles 10 concurrent cart modifications deterministically with zero lost updates',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -432,7 +445,9 @@ void main() {
     });
   });
 
-  group('Persistent Cart — File Reconnection, Simulated Restart & v3 -> v4 Migration', () {
+  group(
+      'Persistent Cart — File Reconnection, Simulated Restart & v3 -> v4 Migration',
+      () {
     late Directory tempDir;
 
     setUp(() async {
@@ -445,7 +460,9 @@ void main() {
       }
     });
 
-    test('persists cart across cold database reconnection and simulated Riverpod app restart', () async {
+    test(
+        'persists cart across cold database reconnection and simulated Riverpod app restart',
+        () async {
       final dbFile = File(p.join(tempDir.path, 'cart_restart.db'));
       final clock = FixedTimeProvider(1766721600000);
 
@@ -466,7 +483,8 @@ void main() {
             shopId: snapshot1.shopId,
             deviceId: snapshot1.deviceId,
           );
-      final prodRepo1 = DriftProductRepository(database: db1, timeProvider: clock);
+      final prodRepo1 =
+          DriftProductRepository(database: db1, timeProvider: clock);
       final biscuit = (await prodRepo1.findByExactBarcode(
         shopId: snapshot1.shopId,
         barcode: '4791016001190',
@@ -512,7 +530,9 @@ void main() {
       }
     });
 
-    test('migrates v3 cart_draft_items non-destructively to v4 and backfills unit_price_cents_snapshot', () async {
+    test(
+        'migrates v3 cart_draft_items non-destructively to v4 and backfills unit_price_cents_snapshot',
+        () async {
       final dbFile = File(p.join(tempDir.path, 'v3_to_v4_cart.db'));
 
       final raw = raw_sqlite.sqlite3.open(dbFile.path);
@@ -550,7 +570,7 @@ void main() {
       try {
         final vRow =
             await upgraded.customSelect('PRAGMA user_version').getSingle();
-        expect(vRow.read<int>('user_version'), 7);
+        expect(vRow.read<int>('user_version'), 8);
 
         final cartRepo = DriftCartRepository(
           database: upgraded,

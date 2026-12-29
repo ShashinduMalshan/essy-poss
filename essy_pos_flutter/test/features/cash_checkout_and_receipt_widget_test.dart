@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('completes Rs. 850.00 cash checkout with Rs. 1,000.00 paid -> Rs. 150.00 change and reopens immutable receipt', (tester) async {
+  testWidgets(
+      'completes Rs. 850.00 cash checkout with Rs. 1,000.00 paid -> Rs. 150.00 change and reopens immutable receipt',
+      (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

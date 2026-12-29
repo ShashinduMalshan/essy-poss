@@ -41,8 +41,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%' ORDER BY name",
           )
           .get();
-      final actualTables =
-          tableRows.map((r) => r.read<String>('name')).toSet();
+      final actualTables = tableRows.map((r) => r.read<String>('name')).toSet();
 
       expect(actualTables.length, 18);
       expect(
@@ -113,7 +112,9 @@ void main() {
       expect(actualIndexes, containsAll(expectedIndexes));
     });
 
-    test('seeds starter Sri Lankan shop idempotently and verifies stock ledger balance parity', () async {
+    test(
+        'seeds starter Sri Lankan shop idempotently and verifies stock ledger balance parity',
+        () async {
       // Concurrent initialization calls must serialize and seed exactly one shop.
       final results = await Future.wait<String>([
         initializer.ensureInitialized(),
@@ -151,7 +152,7 @@ void main() {
       expect(categories.length, 6);
 
       final products = await db.select(db.products).get();
-      expect(products.length, 15);
+      expect(products.length, 55);
 
       for (final product in products) {
         final ledgerSum = await db.calculateLedgerBalanceMilli(product.id);
@@ -164,13 +165,15 @@ void main() {
 
       final snapshot = await db.loadFoundationSnapshot();
       expect(snapshot, isNotNull);
-      expect(snapshot!.activeProductCount, 15);
+      expect(snapshot!.activeProductCount, 55);
       expect(snapshot.categoryCount, 6);
-      expect(snapshot.stockMovementCount, 15);
+      expect(snapshot.stockMovementCount, 55);
       expect(snapshot.cashierCount, 2);
     });
 
-    test('enforces foreign keys (RESTRICT, CASCADE, SET NULL) and unique constraints', () async {
+    test(
+        'enforces foreign keys (RESTRICT, CASCADE, SET NULL) and unique constraints',
+        () async {
       final shopId = await initializer.ensureInitialized();
       final now = clock.nowEpochMs();
 
@@ -222,8 +225,7 @@ void main() {
 
       // 3. ON DELETE RESTRICT prevents deleting a product referenced by stock_movements
       await expectLater(
-        (db.delete(db.products)
-              ..where((t) => t.id.equals(existingMilk!.id)))
+        (db.delete(db.products)..where((t) => t.id.equals(existingMilk!.id)))
             .go(),
         throwsA(anything),
       );
@@ -269,7 +271,8 @@ void main() {
       expect(remainingDrafts, isEmpty);
     });
 
-    test('rolls back multi-table transaction atomically when an error occurs', () async {
+    test('rolls back multi-table transaction atomically when an error occurs',
+        () async {
       final shopId = await initializer.ensureInitialized();
       final device = (await db.getPrimaryDeviceForShop(shopId))!;
       final owner = (await db.select(db.users).get())
@@ -317,7 +320,9 @@ void main() {
       }
     });
 
-    test('persists shop, catalog, and cart draft across cold database close and reopen', () async {
+    test(
+        'persists shop, catalog, and cart draft across cold database close and reopen',
+        () async {
       final dbFile = File(p.join(tempDir.path, 'essy_pos_reopen.db'));
       final clock = FixedTimeProvider(1766721600000);
 
@@ -358,7 +363,9 @@ void main() {
       }
     });
 
-    test('migrates 14-table Room v1 database to 16-table Drift v2 without losing data', () async {
+    test(
+        'migrates 14-table Room v1 database to 16-table Drift v2 without losing data',
+        () async {
       final dbFile = File(p.join(tempDir.path, 'essy_pos_v1_to_v2.db'));
 
       // 1. Build an authentic 14-table v1 SQLite database (PRAGMA user_version = 1)
@@ -545,7 +552,7 @@ void main() {
 
         final versionRow =
             await upgradedDb.customSelect('PRAGMA user_version').getSingle();
-        expect(versionRow.read<int>('user_version'), 7);
+        expect(versionRow.read<int>('user_version'), 8);
 
         final preservedSales = await upgradedDb.select(upgradedDb.sales).get();
         expect(preservedSales.length, 1);

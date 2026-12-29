@@ -658,7 +658,7 @@ void main() {
         try {
           final vRow =
               await db2.customSelect('PRAGMA user_version').getSingle();
-          expect(vRow.read<int>('user_version'), 7);
+          expect(vRow.read<int>('user_version'), 8);
 
           // Existing cart draft and checkout session survived v6 -> v7 intact
           final preservedCart = await DriftCartRepository(

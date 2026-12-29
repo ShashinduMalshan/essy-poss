@@ -67,8 +67,7 @@ void main() {
           ],
         );
         try {
-          final snap =
-              (await c1.read(shopFoundationBootstrapProvider.future))!;
+          final snap = (await c1.read(shopFoundationBootstrapProvider.future))!;
           shopId = snap.shopId;
           deviceId = snap.deviceId;
           ownerId = snap.activeUserId;

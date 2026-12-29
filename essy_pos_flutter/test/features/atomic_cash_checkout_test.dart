@@ -22,7 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
-  group('Atomic Offline Cash Checkout — Core Validation, Ledger & Payments', () {
+  group('Atomic Offline Cash Checkout — Core Validation, Ledger & Payments',
+      () {
     late EssyPosDatabase db;
     late FixedTimeProvider clock;
     late DriftProductRepository productRepo;
@@ -39,7 +40,8 @@ void main() {
       clock = FixedTimeProvider(
         DateTime.utc(2026, 12, 26, 4, 0, 0).millisecondsSinceEpoch,
       );
-      final initializer = DatabaseInitializer(database: db, timeProvider: clock);
+      final initializer =
+          DatabaseInitializer(database: db, timeProvider: clock);
       productRepo = DriftProductRepository(database: db, timeProvider: clock);
       cartRepo = DriftCartRepository(database: db, timeProvider: clock);
       checkoutRepo = DriftCheckoutRepository(database: db, timeProvider: clock);
@@ -63,7 +65,9 @@ void main() {
       await db.close();
     });
 
-    test('completes exact cash payment and overpayment (Rs. 850 total, Rs. 1,000 paid -> Rs. 150 change) with ledger, payment & outbox', () async {
+    test(
+        'completes exact cash payment and overpayment (Rs. 850 total, Rs. 1,000 paid -> Rs. 150 change) with ledger, payment & outbox',
+        () async {
       // 5 * Rs. 170.00 = Rs. 850.00
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
@@ -176,7 +180,9 @@ void main() {
       expect(receipt2.changeGivenCents, 0);
     });
 
-    test('rejects empty cart, zero/negative cash, insufficient cash, inactive product, missing product, price change, and insufficient stock while preserving cart', () async {
+    test(
+        'rejects empty cart, zero/negative cash, insufficient cash, inactive product, missing product, price change, and insufficient stock while preserving cart',
+        () async {
       // 1. Empty cart
       final emptyRes = await checkoutUseCase.execute(
         context: authCtx,
@@ -282,7 +288,8 @@ void main() {
       expect((await cartRepo.getCart(cartScope)).itemCount, 1);
 
       // Confirm price change, then deactivate product -> inactiveProduct blocks checkout
-      await cartRepo.confirmPriceChange(scope: cartScope, productId: biscuit.id);
+      await cartRepo.confirmPriceChange(
+          scope: cartScope, productId: biscuit.id);
       await productRepo.setProductActiveStatus(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
@@ -326,7 +333,9 @@ void main() {
       expect((missingRes as PosError<CheckoutResult>).code, 'missingProduct');
     });
 
-    test('rolls back entire SQLite transaction and preserves cart if failure occurs right before commit', () async {
+    test(
+        'rolls back entire SQLite transaction and preserves cart if failure occurs right before commit',
+        () async {
       final failingRepo = DriftCheckoutRepository(
         database: db,
         timeProvider: clock,
@@ -362,7 +371,8 @@ void main() {
       expect(await db.select(db.payments).get(), isEmpty);
       expect(
         await (db.select(db.stockMovements)
-              ..where((t) => t.movementType.equals(StockMovementType.SALE.name)))
+              ..where(
+                  (t) => t.movementType.equals(StockMovementType.SALE.name)))
             .get(),
         isEmpty,
       );
@@ -381,7 +391,9 @@ void main() {
       expect(preservedCart.items.single.quantityMilli, 3000);
     });
 
-    test('handles 6-way concurrent checkout requests, duplicate taps, and idempotent retries without duplicate sales', () async {
+    test(
+        'handles 6-way concurrent checkout requests, duplicate taps, and idempotent retries without duplicate sales',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -440,7 +452,8 @@ void main() {
           cashReceivedCents: 50000,
         ),
       );
-      expect((retryRes as PosSuccess<CheckoutResult>).data.wasIdempotentReplay, isTrue);
+      expect((retryRes as PosSuccess<CheckoutResult>).data.wasIdempotentReplay,
+          isTrue);
       expect(retryRes.data.receipt.saleId, saleIds.single);
 
       // Layer-1 CheckoutController synchronous duplicate-tap guard
@@ -462,11 +475,14 @@ void main() {
       final tap2 = controller.submitCashCheckout(cashReceivedCents: 20000);
       final tapResults = await Future.wait([tap1, tap2]);
       expect(tapResults[0], isA<PosSuccess<CheckoutResult>>());
-      expect(tapResults[1], isNull); // Blocked synchronously by Layer-1 in-flight guard
+      expect(tapResults[1],
+          isNull); // Blocked synchronously by Layer-1 in-flight guard
       expect((await db.select(db.sales).get()).length, 2);
     });
 
-    test('preserves immutable receipt snapshots after product rename and price change', () async {
+    test(
+        'preserves immutable receipt snapshots after product rename and price change',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -510,12 +526,15 @@ void main() {
         requestingUserId: shopCtx.activeUserId,
       );
       expect(reopened, isNotNull);
-      expect(reopened!.items.single.productNameSnapshot, 'Munchee Cream Cracker 190g');
+      expect(reopened!.items.single.productNameSnapshot,
+          'Munchee Cream Cracker 190g');
       expect(reopened.items.single.unitPriceCentsSnapshot, 17000);
       expect(reopened.totalCents, 34000);
     });
 
-    test('enforces shop isolation, cashier authorization, and 64-bit integer overflow safety', () async {
+    test(
+        'enforces shop isolation, cashier authorization, and 64-bit integer overflow safety',
+        () async {
       final now = clock.nowEpochMs();
       const shopBId = 'shop-b-checkout-iso';
       await db.into(db.shops).insert(
@@ -548,7 +567,8 @@ void main() {
           cashReceivedCents: 50000,
         ),
       );
-      expect((crossShopRes as PosError<CheckoutResult>).code, 'cashierUnauthorized');
+      expect((crossShopRes as PosError<CheckoutResult>).code,
+          'cashierUnauthorized');
 
       // Inactive cashier rejected
       await db.into(db.users).insert(
@@ -642,7 +662,9 @@ void main() {
   });
 
   group('Crash Recovery After Committed Cash Checkout', () {
-    test('completed sale appears exactly once and cart stays empty after immediate app restart', () async {
+    test(
+        'completed sale appears exactly once and cart stays empty after immediate app restart',
+        () async {
       final tempDir = await Directory.systemTemp.createTemp('essy_crash_rec_');
       addTearDown(() => tempDir.delete(recursive: true));
       final dbFile = File(p.join(tempDir.path, 'crash_recovery.db'));
@@ -655,7 +677,8 @@ void main() {
       final init1 = DatabaseInitializer(database: db1, timeProvider: clock);
       await init1.ensureInitialized();
       final snap1 = (await db1.loadFoundationSnapshot())!;
-      final prodRepo1 = DriftProductRepository(database: db1, timeProvider: clock);
+      final prodRepo1 =
+          DriftProductRepository(database: db1, timeProvider: clock);
       final cartRepo1 = DriftCartRepository(database: db1, timeProvider: clock);
       final checkoutRepo1 =
           DriftCheckoutRepository(database: db1, timeProvider: clock);

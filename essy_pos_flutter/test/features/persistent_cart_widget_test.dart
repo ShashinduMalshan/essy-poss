@@ -13,7 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Persistent Cart UI Flows & Localization', () {
-    testWidgets('adds items, adjusts exact fractional qty, handles price change & unavailable item, and confirms clear cart', (tester) async {
+    testWidgets(
+        'adds items, adjusts exact fractional qty, handles price change & unavailable item, and confirms clear cart',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -74,7 +76,8 @@ void main() {
       // Open exact quantity dialog and enter fractional 0.75 kg -> Rs. 232.50
       await tester.tap(find.byKey(Key('cart_qty_${dhal.id}')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('cart_exact_qty_field')), '0.75');
+      await tester.enterText(
+          find.byKey(const Key('cart_exact_qty_field')), '0.75');
       await tester.tap(find.byKey(const Key('cart_exact_qty_apply')));
       await tester.pumpAndSettle();
       expect(find.text('Rs. 232.50'), findsWidgets);
@@ -132,7 +135,9 @@ void main() {
       await tester.pump(Duration.zero);
     });
 
-    testWidgets('renders mobile Cart UI cleanly in Sinhala and Tamil at 1.3x text scale on 360dp width', (tester) async {
+    testWidgets(
+        'renders mobile Cart UI cleanly in Sinhala and Tamil at 1.3x text scale on 360dp width',
+        (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);

@@ -42,7 +42,8 @@ void main() {
           .ensureInitialized();
       shopCtx = (await db.loadFoundationSnapshot())!;
       productRepo = DriftProductRepository(database: db, timeProvider: clock);
-      inventoryRepo = DriftInventoryRepository(database: db, timeProvider: clock);
+      inventoryRepo =
+          DriftInventoryRepository(database: db, timeProvider: clock);
       receiveStock = ReceiveStockUseCase(inventoryRepo);
       adjustStock = AdjustStockUseCase(inventoryRepo);
       opCtx = InventoryOperationContext(
@@ -56,7 +57,9 @@ void main() {
       await db.close();
     });
 
-    test('records opening stock, purchase receiving, manual in/out, damaged, expired, and maintains strict ledger parity', () async {
+    test(
+        'records opening stock, purchase receiving, manual in/out, damaged, expired, and maintains strict ledger parity',
+        () async {
       // 1. Opening stock via CreateProductInput (fractional KG product)
       final created = (await productRepo.createProduct(
         CreateProductInput(
@@ -105,7 +108,12 @@ void main() {
           reason: 'Stock count surplus',
         ),
       );
-      expect((adjIn as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 16750);
+      expect(
+          (adjIn as PosSuccess<StockAdjustmentResult>)
+              .data
+              .movement
+              .balanceAfterMilli,
+          16750);
 
       // 4. Manual adjustment OUT (-2.000 kg -> 14.750 kg)
       clock.setEpochMs(clock.nowEpochMs() + 60000);
@@ -119,7 +127,12 @@ void main() {
           reason: 'Audit correction',
         ),
       );
-      expect((adjOut as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 14750);
+      expect(
+          (adjOut as PosSuccess<StockAdjustmentResult>)
+              .data
+              .movement
+              .balanceAfterMilli,
+          14750);
 
       // 5. Damaged goods (-0.750 kg -> 14.000 kg)
       clock.setEpochMs(clock.nowEpochMs() + 30000);
@@ -133,7 +146,12 @@ void main() {
           reason: 'Water damaged sack',
         ),
       );
-      expect((dmg as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 14000);
+      expect(
+          (dmg as PosSuccess<StockAdjustmentResult>)
+              .data
+              .movement
+              .balanceAfterMilli,
+          14000);
 
       // 6. Expired goods (-10.000 kg -> 4.000 kg, now low-stock!)
       clock.setEpochMs(clock.nowEpochMs() + 30000);
@@ -154,7 +172,12 @@ void main() {
           reason: 'Spoiled batch',
         ),
       );
-      expect((exp as PosSuccess<StockAdjustmentResult>).data.movement.balanceAfterMilli, 4000);
+      expect(
+          (exp as PosSuccess<StockAdjustmentResult>)
+              .data
+              .movement
+              .balanceAfterMilli,
+          4000);
 
       // Verify exact stock balance & stock_movements SUM parity
       final stock = await inventoryRepo.getProductStock(
@@ -186,7 +209,8 @@ void main() {
       );
 
       // Verify low-stock & out-of-stock queries
-      final lowList = await inventoryRepo.getLowStockProducts(shopId: shopCtx.shopId);
+      final lowList =
+          await inventoryRepo.getLowStockProducts(shopId: shopCtx.shopId);
       expect(lowList.any((p) => p.productId == created.id), isTrue);
 
       // Reduce remaining 4.000 kg to 0 -> appears in out-of-stock query
@@ -200,7 +224,8 @@ void main() {
           quantityMilli: 4000,
         ),
       );
-      final outList = await inventoryRepo.getOutOfStockProducts(shopId: shopCtx.shopId);
+      final outList =
+          await inventoryRepo.getOutOfStockProducts(shopId: shopCtx.shopId);
       expect(outList.any((p) => p.productId == created.id), isTrue);
       expect(await db.calculateLedgerBalanceMilli(created.id), 0);
 
@@ -216,12 +241,15 @@ void main() {
       );
       expect(todayMovements.length, 7);
 
-      final catTotals = await inventoryRepo.getCategoryStockTotals(shopId: shopCtx.shopId);
+      final catTotals =
+          await inventoryRepo.getCategoryStockTotals(shopId: shopCtx.shopId);
       expect(catTotals, isNotEmpty);
       expect(catTotals.every((c) => c.retailValueCents >= 0), isTrue);
     });
 
-    test('rejects zero/negative quantities, fractional qty on whole-unit items, insufficient stock, inactive products, and cross-shop access', () async {
+    test(
+        'rejects zero/negative quantities, fractional qty on whole-unit items, insufficient stock, inactive products, and cross-shop access',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190', // PCS, whole units only
@@ -371,10 +399,13 @@ void main() {
         productId: biscuit.id, // Belongs to Shop A!
         quantityMilli: 5000,
       );
-      expect((crossShopRes as PosError<StockAdjustmentResult>).code, 'productNotFound');
+      expect((crossShopRes as PosError<StockAdjustmentResult>).code,
+          'productNotFound');
     });
 
-    test('enforces duplicate operation protection, concurrent stock adjustment safety, and atomic rollback', () async {
+    test(
+        'enforces duplicate operation protection, concurrent stock adjustment safety, and atomic rollback',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190',
@@ -492,11 +523,14 @@ void main() {
             .currentStockMilli,
         beforeStock,
       );
-      expect((await db.select(db.stockMovements).get()).length, beforeMovements);
+      expect(
+          (await db.select(db.stockMovements).get()).length, beforeMovements);
       expect((await db.select(db.syncEvents).get()).length, beforeOutbox);
     });
 
-    test('maintains full checkout compatibility: stock receipt -> cash sale -> damaged adjustment all match ledger sum', () async {
+    test(
+        'maintains full checkout compatibility: stock receipt -> cash sale -> damaged adjustment all match ledger sum',
+        () async {
       final biscuit = (await productRepo.findByExactBarcode(
         shopId: shopCtx.shopId,
         barcode: '4791016001190', // Rs. 170.00
@@ -561,7 +595,9 @@ void main() {
   });
 
   group('Phase 3A — Schema v5 -> v6 Migration & File-Backed Persistence', () {
-    test('migrates v5 database to v6 non-destructively, backfills business_timestamp_epoch_ms, and persists movements across restart', () async {
+    test(
+        'migrates v5 database to v6 non-destructively, backfills business_timestamp_epoch_ms, and persists movements across restart',
+        () async {
       final tempDir = await Directory.systemTemp.createTemp('essy_mig_v5_v6_');
       addTearDown(() => tempDir.delete(recursive: true));
       final dbFile = File(p.join(tempDir.path, 'inventory_v5_to_v6.db'));
@@ -589,7 +625,8 @@ void main() {
 
       // Reopen at schema v6 -> triggers _migrateFrom5To6()
       final db2 = EssyPosDatabase.openFileSync(dbFile);
-      final invRepo2 = DriftInventoryRepository(database: db2, timeProvider: clock);
+      final invRepo2 =
+          DriftInventoryRepository(database: db2, timeProvider: clock);
       final opCtx = InventoryOperationContext(
         shopId: snap.shopId,
         deviceId: snap.deviceId,
@@ -597,7 +634,7 @@ void main() {
       );
       try {
         final vRow = await db2.customSelect('PRAGMA user_version').getSingle();
-        expect(vRow.read<int>('user_version'), 7);
+        expect(vRow.read<int>('user_version'), 8);
 
         final recv = await ReceiveStockUseCase(invRepo2).execute(
           context: opCtx,
@@ -613,7 +650,8 @@ void main() {
 
       // Reopen a 3rd time (simulated restart) -> movement persisted and opId still idempotent
       final db3 = EssyPosDatabase.openFileSync(dbFile);
-      final invRepo3 = DriftInventoryRepository(database: db3, timeProvider: clock);
+      final invRepo3 =
+          DriftInventoryRepository(database: db3, timeProvider: clock);
       try {
         final replay = await ReceiveStockUseCase(invRepo3).execute(
           context: opCtx,
@@ -623,7 +661,9 @@ void main() {
           referenceId: 'PO-900',
         );
         expect(
-          (replay as PosSuccess<StockAdjustmentResult>).data.wasIdempotentReplay,
+          (replay as PosSuccess<StockAdjustmentResult>)
+              .data
+              .wasIdempotentReplay,
           isTrue,
         );
         expect(

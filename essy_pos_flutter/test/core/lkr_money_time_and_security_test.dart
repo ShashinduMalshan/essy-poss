@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('LkrMoney exact integer arithmetic and formatting', () {
-    test('formats Sri Lankan rupee cents identically to Kotlin LkrMoney without double drift', () {
+    test(
+        'formats Sri Lankan rupee cents identically to Kotlin LkrMoney without double drift',
+        () {
       expect(LkrMoney.format(0), 'Rs. 0.00');
       expect(LkrMoney.format(4800), 'Rs. 48.00');
       expect(LkrMoney.format(125050), 'Rs. 1,250.50');
@@ -25,7 +27,9 @@ void main() {
       );
     });
 
-    test('parses user decimal strings to exact cents and rejects invalid scale or overflow', () {
+    test(
+        'parses user decimal strings to exact cents and rejects invalid scale or overflow',
+        () {
       expect(LkrMoney.parseToCentsOrNull(''), 0);
       expect(LkrMoney.parseToCentsOrNull('   '), 0);
       expect(LkrMoney.parseToCentsOrNull('1,250.75'), 125075);
@@ -43,7 +47,9 @@ void main() {
       expect(LkrMoney.parseToCentsOrNull('9999999999999999999999'), isNull);
     });
 
-    test('calculates exact line totals for whole and fractional milli-quantities using HALF_UP', () {
+    test(
+        'calculates exact line totals for whole and fractional milli-quantities using HALF_UP',
+        () {
       // Reference Kotlin vectors from Phase1CoreFoundationTest.kt:
       // 5 packets * Rs. 170.00 = Rs. 850.00
       expect(LkrMoney.lineTotalCents(17000, 5000), 85000);
@@ -114,7 +120,9 @@ void main() {
   });
 
   group('TimeProvider Asia/Colombo business timezone', () {
-    test('evaluates dates, receipts, and daily cutoffs in Asia/Colombo (UTC+05:30)', () {
+    test(
+        'evaluates dates, receipts, and daily cutoffs in Asia/Colombo (UTC+05:30)',
+        () {
       // 2026-12-25T18:47:58.000Z == 2026-12-26T00:17:58.000+05:30
       // Demonstrates midnight boundary crossing where UTC is Dec 25 while Sri Lanka is Dec 26!
       final utcInstant = DateTime.utc(2026, 12, 25, 18, 47, 58);
@@ -150,7 +158,8 @@ void main() {
   });
 
   group('CredentialHasher PBKDF2-HMAC-SHA256 & Kotlin wire compatibility', () {
-    test('generates unique salted PBKDF2 hashes and never leaks plaintext PINs', () {
+    test('generates unique salted PBKDF2 hashes and never leaks plaintext PINs',
+        () {
       final hash1 = CredentialHasher.hashSecret('1234');
       final hash2 = CredentialHasher.hashSecret('1234');
 
@@ -163,7 +172,9 @@ void main() {
       expect(CredentialHasher.verifySecret('0000', hash1), isFalse);
     });
 
-    test('verifies real Java/Kotlin SecretKeyFactory PBKDF2WithHmacSHA256 vectors bit-for-bit', () {
+    test(
+        'verifies real Java/Kotlin SecretKeyFactory PBKDF2WithHmacSHA256 vectors bit-for-bit',
+        () {
       // Generated directly via Java 21 javax.crypto.SecretKeyFactory("PBKDF2WithHmacSHA256")
       // using the exact algorithm in Kotlin CredentialHasher.kt:
       const kotlinPin1234Hash =
@@ -185,7 +196,9 @@ void main() {
       );
     });
 
-    test('rejects malformed hashes, empty secrets, and non-URL-safe Base64 tampering', () {
+    test(
+        'rejects malformed hashes, empty secrets, and non-URL-safe Base64 tampering',
+        () {
       expect(() => CredentialHasher.hashSecret(''), throwsArgumentError);
       expect(
         () => CredentialHasher.deriveKey(
@@ -211,7 +224,9 @@ void main() {
       );
     });
 
-    test('InMemorySecureCredentialStore reads, writes, deletes, and clears tokens safely', () async {
+    test(
+        'InMemorySecureCredentialStore reads, writes, deletes, and clears tokens safely',
+        () async {
       final store = InMemorySecureCredentialStore();
       expect(
         store.securityBacking,

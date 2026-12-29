@@ -36,7 +36,9 @@ void main() {
       await db.close();
     });
 
-    test('validates product name, SKU, barcode, exact cent prices, and milli-unit rules', () async {
+    test(
+        'validates product name, SKU, barcode, exact cent prices, and milli-unit rules',
+        () async {
       final badName = await productRepo.createProduct(
         CreateProductInput(
           shopId: shopCtx.shopId,
@@ -99,8 +101,11 @@ void main() {
       );
     });
 
-    test('creates product atomically with opening stock ledger and sync event, and rejects duplicate barcode/SKU', () async {
-      final categories = await categoryRepo.listCategories(shopId: shopCtx.shopId);
+    test(
+        'creates product atomically with opening stock ledger and sync event, and rejects duplicate barcode/SKU',
+        () async {
+      final categories =
+          await categoryRepo.listCategories(shopId: shopCtx.shopId);
       final riceCat = categories.first;
 
       final createRes = await productRepo.createProduct(
@@ -173,7 +178,9 @@ void main() {
       expect((dupSku as PosError<ProductModel>).code, 'duplicateSku');
     });
 
-    test('edits product, deactivates (clearing cart draft), and reactivates cleanly', () async {
+    test(
+        'edits product, deactivates (clearing cart draft), and reactivates cleanly',
+        () async {
       final created = (await productRepo.createProduct(
         CreateProductInput(
           shopId: shopCtx.shopId,
@@ -232,7 +239,8 @@ void main() {
         productId: created.id,
         isActive: false,
       );
-      expect((deactivatedRes as PosSuccess<ProductModel>).data.isActive, isFalse);
+      expect(
+          (deactivatedRes as PosSuccess<ProductModel>).data.isActive, isFalse);
 
       // Phase 2B-1 safety rule: cart draft row is preserved (never silently deleted)
       // so the cashier sees an explicit unavailable-product warning and removes it.
@@ -266,7 +274,9 @@ void main() {
       expect((reactivated as PosSuccess<ProductModel>).data.isActive, isTrue);
     });
 
-    test('manages categories, blocks deleting non-empty categories, and handles inactive categories safely', () async {
+    test(
+        'manages categories, blocks deleting non-empty categories, and handles inactive categories safely',
+        () async {
       final createdCatRes = await categoryRepo.createCategory(
         shopId: shopCtx.shopId,
         deviceId: shopCtx.deviceId,
@@ -380,7 +390,8 @@ void main() {
       expect(deletedEmpty, isA<PosSuccess<void>>());
     });
 
-    test('enforces strict shop-level data isolation across two shops', () async {
+    test('enforces strict shop-level data isolation across two shops',
+        () async {
       final now = clock.nowEpochMs();
       const shopBId = 'shop-b-uuid';
       const deviceBId = 'device-b-uuid';
@@ -486,7 +497,9 @@ void main() {
       expect((crossEdit as PosError<ProductModel>).code, 'notFound');
     });
 
-    test('migrates v2 database non-destructively to v3 adding indexed sku column', () async {
+    test(
+        'migrates v2 database non-destructively to v3 adding indexed sku column',
+        () async {
       final tempDir = await Directory.systemTemp.createTemp('essy_v2_to_v3_');
       addTearDown(() => tempDir.delete(recursive: true));
       final dbFile = File(p.join(tempDir.path, 'v2_shop.db'));
@@ -521,14 +534,16 @@ void main() {
 
       final upgraded = EssyPosDatabase.openFileSync(dbFile);
       try {
-        final vRow = await upgraded.customSelect('PRAGMA user_version').getSingle();
-        expect(vRow.read<int>('user_version'), 7);
+        final vRow =
+            await upgraded.customSelect('PRAGMA user_version').getSingle();
+        expect(vRow.read<int>('user_version'), 8);
 
         final migratedRepo = DriftProductRepository(
           database: upgraded,
           timeProvider: clock,
         );
-        final p1 = await migratedRepo.getProductById(shopId: 's1', productId: 'p1');
+        final p1 =
+            await migratedRepo.getProductById(shopId: 's1', productId: 'p1');
         expect(p1, isNotNull);
         expect(p1!.name, 'V2 Tea');
         expect(p1.sku, isNull);

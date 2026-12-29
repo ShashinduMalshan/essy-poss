@@ -18,7 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('EssyTheme Material 3 design system', () {
-    test('configures Kade Emerald primary, Harvest Amber secondary, tabular figures, and touch targets', () {
+    test(
+        'configures Kade Emerald primary, Harvest Amber secondary, tabular figures, and touch targets',
+        () {
       final light = EssyTheme.light();
       final dark = EssyTheme.dark();
 
@@ -50,7 +52,8 @@ void main() {
     });
   });
 
-  group('Adaptive GoRouter navigation, bootstrap, and trilingual localization', () {
+  group('Adaptive GoRouter navigation, bootstrap, and trilingual localization',
+      () {
     ProviderScope buildTestApp({
       required EssyPosDatabase database,
       List<Override> extraOverrides = const <Override>[],
@@ -68,7 +71,9 @@ void main() {
       );
     }
 
-    testWidgets('launches on Sell primary screen with mobile bottom NavigationBar (< 720dp) and switches all 5 tabs', (tester) async {
+    testWidgets(
+        'launches on Sell primary screen with mobile bottom NavigationBar (< 720dp) and switches all 5 tabs',
+        (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -79,8 +84,10 @@ void main() {
       await tester.pumpWidget(buildTestApp(database: db));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(AdaptivePosScaffold.mobileNavigationBarKey), findsOneWidget);
-      expect(find.byKey(AdaptivePosScaffold.desktopNavigationRailKey), findsNothing);
+      expect(find.byKey(AdaptivePosScaffold.mobileNavigationBarKey),
+          findsOneWidget);
+      expect(find.byKey(AdaptivePosScaffold.desktopNavigationRailKey),
+          findsNothing);
 
       // Sell is the primary initial destination
       expect(find.byKey(SellCartWorkspaceScreen.screenKey), findsOneWidget);
@@ -106,7 +113,9 @@ void main() {
       await tester.pump(Duration.zero);
     });
 
-    testWidgets('upgrades automatically to desktop NavigationRail when viewport width >= 720dp', (tester) async {
+    testWidgets(
+        'upgrades automatically to desktop NavigationRail when viewport width >= 720dp',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -117,15 +126,19 @@ void main() {
       await tester.pumpWidget(buildTestApp(database: db));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(AdaptivePosScaffold.desktopNavigationRailKey), findsOneWidget);
-      expect(find.byKey(AdaptivePosScaffold.mobileNavigationBarKey), findsNothing);
+      expect(find.byKey(AdaptivePosScaffold.desktopNavigationRailKey),
+          findsOneWidget);
+      expect(
+          find.byKey(AdaptivePosScaffold.mobileNavigationBarKey), findsNothing);
       expect(find.byKey(SellCartWorkspaceScreen.screenKey), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(Duration.zero);
     });
 
-    testWidgets('resolves English, Sinhala, and Tamil ARB resources and survives 1.3x text scaling on 360dp screen without overflow', (tester) async {
+    testWidgets(
+        'resolves English, Sinhala, and Tamil ARB resources and survives 1.3x text scaling on 360dp screen without overflow',
+        (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -187,7 +200,13 @@ void main() {
       expect(find.text('භාණ්ඩ'), findsOneWidget);
 
       // Visit every tab in Sinhala at 1.3x text scale to verify zero layout overflow
-      for (final navLabel in <String>['විකුණුම්', 'භාණ්ඩ', 'තොග', 'බිල්පත්', 'තවත්']) {
+      for (final navLabel in <String>[
+        'විකුණුම්',
+        'භාණ්ඩ',
+        'තොග',
+        'බිල්පත්',
+        'තවත්'
+      ]) {
         await tester.tap(find.text(navLabel).last);
         await tester.pumpAndSettle();
       }
@@ -201,7 +220,13 @@ void main() {
       expect(find.text('பொருட்கள்'), findsOneWidget);
 
       // Visit every tab in Tamil at 1.3x text scale to verify zero layout overflow
-      for (final navLabel in <String>['விற்பனை', 'பொருட்கள்', 'இருப்பு', 'பில்கள்', 'மேலும்']) {
+      for (final navLabel in <String>[
+        'விற்பனை',
+        'பொருட்கள்',
+        'இருப்பு',
+        'பில்கள்',
+        'மேலும்'
+      ]) {
         await tester.tap(find.text(navLabel).last);
         await tester.pumpAndSettle();
       }

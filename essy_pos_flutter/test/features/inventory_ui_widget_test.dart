@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('navigates inventory overview, receive stock, adjust stock, low-stock, and movement history in English, Sinhala, and Tamil without overflow', (tester) async {
+  testWidgets(
+      'navigates inventory overview, receive stock, adjust stock, low-stock, and movement history in English, Sinhala, and Tamil without overflow',
+      (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -76,12 +78,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Sinhala and Tamil render cleanly on 360dp width without overflow
-    container.read(localeControllerProvider.notifier).setLocale(EssyLocales.sinhala);
+    container
+        .read(localeControllerProvider.notifier)
+        .setLocale(EssyLocales.sinhala);
     await tester.pumpAndSettle();
     expect(find.byKey(InventoryOverviewScreen.screenKey), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    container.read(localeControllerProvider.notifier).setLocale(EssyLocales.tamil);
+    container
+        .read(localeControllerProvider.notifier)
+        .setLocale(EssyLocales.tamil);
     await tester.pumpAndSettle();
     expect(find.byKey(InventoryOverviewScreen.screenKey), findsOneWidget);
     expect(tester.takeException(), isNull);
